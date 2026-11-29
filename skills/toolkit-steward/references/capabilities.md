@@ -15,16 +15,16 @@
 | `principle-maintenance` / `decision-maintenance` | 提炼与入库项目 principle 草稿；在用户显式触发时提炼、修订与演进项目决策记录 |
 | `answer-me-with-html` / `smell-check` | 外部必需全局依赖，分别负责可视化架构报告与代码坏味道审计。应用项目装配时补齐缺项 |
 
-## 公共工具
+## CLI
 
-四个公共 CLI 使用统一版本。用 `<工具> --help` 查询子命令、参数与输入输出结构。业务命令在目标项目根执行。
+四个 CLI 共用一个包版本。运行 `<命令> --help` 可查看子命令、参数和输入输出结构。在目标项目根执行业务命令。
 
-| 公共工具 | 职责 |
-| --- | --- |
-| `plan-toolkit` | 面向 `flow` 模式编译 Plan 快照、检查任务依赖、查询可执行任务并维护 Plan 与 Task 状态 |
-| `project-state` | 登记和查询项目内 Module、Feature、Artifact 的身份与关系 |
-| `handbook` | 发现、加载和校验核心、扩展与项目自建的 workbook 及 principle，并将已审定原则草稿入库 |
-| `harness-install` | 预览并装配项目扩展资源快照，补齐全局 Skill，保护受管文件并归档指定项目内路径 |
+| 用途 | 命令 | 职责 |
+| --- | --- | --- |
+| 常用 CLI | `handbook` | 发现、加载和校验核心、扩展与项目自建的 workbook 及 principle，并将已审定原则草稿入库 |
+| 常用 CLI | `project-state` | 登记和查询项目内 Module、Feature、Artifact 的身份与关系 |
+| 专项 CLI | `plan-toolkit` | 在 `flow` 模式的 Plan 工作流中编译快照、校验依赖、查询就绪 Task 并维护 Plan 与 Task 状态 |
+| 专项 CLI | `harness-install` | 在项目接入和扩展管理时预览与应用装配、补齐全局 Skill 并保护受管文件。在迁移时归档指定的项目内路径 |
 
 ## 工作流分工与扩展协作
 

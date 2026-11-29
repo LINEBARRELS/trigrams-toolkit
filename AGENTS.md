@@ -10,6 +10,8 @@
 | --- | --- | --- |
 | 开发与接入 | [docs/getting-started.md](docs/getting-started.md) | 开发环境准备、源码校验与目标项目三段接入流程；搭建环境或核对接入方式时读取 |
 | 维护与发布 | [docs/maintenance.md](docs/maintenance.md) | 唯一维护源、定向验证矩阵、CI 与标签发布步骤；修改维护源或发布版本时读取 |
+| 技术设计 | [DEVTECH.md](DEVTECH.md) | 技术栈、CLI 工具层、模块依赖与命令协议入口 |
+| 架构职责 | [docs/ARD.md](docs/ARD.md) | 查询四个 CLI 的 Module、Feature 及登记 ID |
 
 
 | 路径 | 用途与读取时机 |
@@ -26,7 +28,7 @@
 | --- | --- |
 | `skills/` | 通用 core Skill 唯一维护源；核心 workbook 与 principle 随对应 Skill 维护 |
 | `extensions/` | 官方扩展唯一维护源（`extensions/game/`、`extensions/toolkit-maintenance/`）；各扩展通过 `skills/extension-setup-<extension>/assets/` 维护自身的 `extension.json`、`principles/` 与 `workbooks/` |
-| `src/trigrams_toolkit/` | 统一 Python CLI 包源码（`project-state`、`plan-toolkit`、`handbook`、`harness-install`）；协议与核心类型随 `src/trigrams_toolkit/resources/` 交付 |
+| `src/trigrams_toolkit/` | 统一 Python CLI 包源码。协议与核心类型随 `src/trigrams_toolkit/resources/` 交付。命令入口见 [DEVTECH.md](DEVTECH.md) |
 | `scripts/` | 仓库只读校验与发行包验收脚本（`verify_toolkit.py`、`check_protocols.py`、`check_package.py`） |
 | `tests/` | 单元测试、运行时测试（`tests/runtime/`）与多工具源码验收测试 |
 | `tasks.py`、`toolkit.json` | 跨平台检查、测试、构建与发布统一入口，以及源码仓清单 |
@@ -53,14 +55,13 @@
 ### 项目术语
 
 - **core 资料**：随全局 `principles`、`workbook` Skill 分发的通用原则与工作方法，资源 ID 前缀为 `core:`。
-- **扩展快照（extension snapshot）**：由 `harness-install` 固化到目标项目 `.agents/extensions/<extension>/` 的扩展清单、原则与工作方法副本。
+- **扩展快照（extension snapshot）** 指目标项目 `.agents/extensions/<extension>/` 中保存的扩展清单、原则和工作方法副本。
 
-### 公共工具与项目配置
+### 常用 CLI
 
-三个公共 CLI 的帮助（`-h`）可在任意层级查看。
+以下命令的帮助（`-h`）可在任意目录查看。
 
 | 命令 | 用途 |
 | --- | --- |
 | `handbook` | workbook 与 principle 的发现和加载 |
 | `project-state` | 项目内架构实体、成果与关系的登记和查询 |
-| `harness-install` | 项目资源装配、全局 Skill 补齐与旧运行状态归档 |

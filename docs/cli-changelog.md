@@ -1,6 +1,6 @@
 # CLI 更新记录
 
-四个公共 CLI 共用 `trigrams-toolkit` Python 包。版本号以 `pyproject.toml` 为准。
+四个 CLI 共用 `trigrams-toolkit` Python 包。版本号以 `pyproject.toml` 为准。
 
 ## 0.6.0
 

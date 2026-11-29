@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | 通用 Skill 与资料 | `skills/` | 保留 Skill 名称；workbook、principle 随各自 Skill 维护 |
 | 扩展 Skill | `extensions/<extension>/skills/` | setup 的 `assets/extension.json`、`principles/`、`workbooks/` 携带资源 |
-| 公共工具 | `src/trigrams_toolkit/` | 项目上下文、Registry、Plan、资料与安装服务 |
+| CLI 包 | `src/trigrams_toolkit/` | 项目上下文、Registry、Plan、资料与安装服务 |
 | 核心类型 | `src/trigrams_toolkit/resources/state/core-types.json` | 唯一类型声明；通过包资源读取 |
 | 源码索引 | `toolkit.json`、`skills/resources.json` | 供仓库校验（`scripts/verify_toolkit.py`）定位源码资料；安装后由已安装 Skill 与项目快照独立发现 |
 
@@ -48,7 +48,7 @@ python tasks.py check
 | 工具包 Skill 与资源 | `toolkit.json`、core 资源清单和各扩展清单 | [工具包更新记录](../CHANGELOG.md) | `vX.Y.Z` |
 | CLI 包及随包交付的协议与类型 | `pyproject.toml` 的 `[project].version` | [CLI 更新记录](cli-changelog.md) | `vcli-X.Y.Z` |
 
-两个版本号各自递增。四个公共 CLI 的 `--version` 读取 CLI 包版本。数据协议和运行状态的版本字段由各自契约维护。
+两个版本号各自递增。四个 CLI 的 `--version` 读取 CLI 包版本。数据协议和运行状态的版本字段由各自契约维护。
 
 修订 Skill、workbook 或 principle 时，可单独发布工具包。依赖新 CLI 能力的 Skill 应在该 CLI 发布后再合入 `main`，因为默认 Skill 安装入口读取 `main`。历史标签沿用发布时的版本含义。
 

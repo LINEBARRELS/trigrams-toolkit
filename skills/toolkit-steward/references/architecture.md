@@ -14,7 +14,8 @@
 | **Artifact** | 保存正式设计与交付物；正文单点维护，身份与关系进入登记库 |
 | **Plan / Stub / Task** | Plan 统筹目标与 Stub 范围边界；`agile` 模式以单份 `summary.md` 规划、执行期按 Stub 建 `Sxx/` 子目录沉淀交付与审核，`flow` 模式额外拆分为 `tasks/Txx/` 并由 `plan-toolkit` 校验拓扑 |
 | **项目知识** | 保存项目 principle、规划决策、关键变更和模块建议，按用途维护 |
-| **公共工具** | 维护身份、定位、Flow Plan 状态、资料检索与安装归属 |
+| **常用 CLI** | `handbook` 提供资料检索与加载，`project-state` 提供架构身份登记与成果定位 |
+| **专项 CLI** | `plan-toolkit` 服务于 `flow` 模式的 Plan 工作流，`harness-install` 服务于项目接入、扩展装配与旧状态归档 |
 | **extensions** | 扩展补充领域 Skill、workbook、principle 与可选成果类型 |
 
 简单问答和单步工作不必强行创建 plan。多阶段工作、跨角色交接或持续追踪通过 Plan 组织：日常开发工作默认采用 `agile` 模式，复杂多模块开发按需采用 `flow` 模式。
@@ -52,7 +53,7 @@ Agent 按任务相关性从索引中选择原则；固定流程的必读原则�
 | 层次 | 职责与分发方式 |
 | --- | --- |
 | **core Skill** | 通用行为 Skill 及随 `principles`、`workbook` 携带的核心资料；通过 Vercel skills 全局安装到目标 agent |
-| **公共 CLI 工具** | 四个统一 Python CLI（`plan-toolkit`、`project-state`、`handbook`、`harness-install`）；通过包管理器安装，契约与核心类型随包交付 |
+| **CLI 包** | `trigrams-toolkit` 通过包管理器统一安装四个命令，随包交付契约和核心类型 |
 | **外部必需 Skill** | `answer-me-with-html` 与 `smell-check`。`harness-install install apply` 在首次装配、增补或同步时通过 Vercel skills 补齐目标 `agent` 的全局安装 |
 | **项目扩展与快照** | 扩展 Skill（含 `extension-setup-<extension>`）通过 Vercel skills 安装到项目；`harness-install` 将 `assets/` 装配为 `.agents/extensions/<extension>/` 快照，`.agents/harness.json` 记录版本与文件基线 |
 | **项目自有内容** | 正式成果、Plan、知识、自建资料（`docs/resources.json`）与本地配置 |

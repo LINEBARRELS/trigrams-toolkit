@@ -48,12 +48,11 @@
 - 设计或实现涉及全局技术术语时，读取 `DEVTECH.md` 中对应定义；涉及模块术语时，读取对应 `docs/implementation-specs/` 内的定义。
 <!-- 按已启用扩展的 extension-setup-<extension> 补充领域局部术语检索入口（例如 game 补充 gameplay-spec 局部术语路由）。 -->
 
-### 公共工具与项目配置
+### 常用 CLI
 
-三个公共 CLI 的帮助（`-h`）可在任意层级查看。
+以下命令的帮助（`-h`）可在任意目录查看。
 
 | 命令 | 用途 |
 | --- | --- |
 | `handbook` | workbook 与 principle 的发现和加载 |
 | `project-state` | 项目内架构实体、成果与关系的登记和查询 |
-| `harness-install` | 项目工具包资源装配 |

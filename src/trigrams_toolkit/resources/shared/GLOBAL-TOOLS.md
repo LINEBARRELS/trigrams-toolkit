@@ -1,6 +1,6 @@
-# 公共工具与项目接入
+# CLI 与项目接入
 
-公共源码位于 `src/trigrams_toolkit/`。四个公共命令为 plan-toolkit、project-state、handbook、harness-install，由同一 Python 包的标准 console script 提供。
+`src/trigrams_toolkit/` 下的 Python 包提供四个 CLI。`handbook` 和 `project-state` 用于日常资料查阅与架构登记。`plan-toolkit` 用于 `flow` 模式的 Plan 工作流，`harness-install` 用于项目接入、扩展装配和旧状态归档。
 
 ## 分发与运行边界
 
@@ -20,7 +20,9 @@ Python 最低版本为 3.11，运行与开发依赖在 `pyproject.toml` 单点�
 
 ## 项目根
 
-四个公共 CLI 以进程当前目录的实际路径作为项目根。业务命令须在目标项目根执行，各 Git worktree 使用各自根目录。可从任意目录用 `-h` 或 `--help` 查看帮助，用 `-v` 或 `--version` 查看版本。Plan 的成果查询将同一个根交给 Project State 服务。
+`handbook`、`project-state` 和 `plan-toolkit` 向上查找 `.agents/harness.json`，未找到时使用当前目录。`harness-install` 以当前目录为项目根。各 Git worktree 使用各自的项目根。Plan 的成果查询将同一个根交给 Project State 服务。
+
+四个 CLI 均可在任意目录用 `-h` 或 `--help` 查看帮助，用 `-v` 或 `--version` 查看版本。
 
 ## 资料与安装
 

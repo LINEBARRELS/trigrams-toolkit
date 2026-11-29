@@ -10,7 +10,8 @@ metadata:
 
 只读评估变更如何波及现有成果、实际使用方与在途工作，识别真实风险与待验证前提。
 
-- **取证入口**：从变更前后内容与已知使用方出发，结合源码、文稿及 `docs/implementation-specs/`、`docs/knowledge/decisions/`、`docs/knowledge/retrospectives/` 排查实际依赖。按需只读调用 `project-state`、`plan-toolkit` 或 `handbook`。
+- 从变更前后内容与已知使用方出发，结合源码、文稿及 `docs/implementation-specs/`、`docs/knowledge/decisions/`、`docs/knowledge/retrospectives/` 排查实际依赖。按需用 `project-state` 只读查询身份和关系，用 `handbook` 查阅资料。
+- 查询 Plan 进度时，`agile` 模式直接读取 `summary.md` 和相关交付记录。`flow` 模式只读调用 `plan-toolkit`。未声明 `plan-type` 的历史 Plan 按 `flow` 模式查询。
 - **关键约束**：
   - 除显式差异外，排查隐含语义变化与 Registry 之外的实际使用方，不局限于已登记关系。
   - 区分已确认影响、已排除风险与待验证前提；需要补查当前机制或历史依据时，分别转 `how`、`why`。
