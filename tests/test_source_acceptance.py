@@ -156,28 +156,35 @@ class SourceAcceptanceTests(unittest.TestCase):
         entry.write_text("---\ndescription: Local contract boundary.\n---\n# Local judgment\n", encoding="utf-8")
         scopes = self.invoke("handbook", ["scopes", "--kind", "principle"])["scopes"]
         self.assertTrue({"programming-workflow", "programming-workflow-local", "gameplay-rules", "maintenance"} <= set(scopes))
+        definitions = self.invoke("handbook", ["list", "--kind", "judgement"])["resources"]
+        questions = {item["resourceId"]: item["description"] for item in definitions}
+        for name in ("abstraction-and-boundary-depth", "codebase-change-strategy", "state-and-behavior-modeling"):
+            self.assertIn(f"core:judgement:{name}", questions)
         for kind in ("principle", "workbook"):
             listed = self.invoke("handbook", ["list", "--kind", kind])
             values = listed["resources"]
             self.assertTrue(values)
             self.assertTrue(all(set(item) == {"resourceId", "description"} for item in values))
             if kind == "principle":
-                self.assertEqual([item["decision"] for item in listed["decisions"]], [
-                    "abstraction-and-boundary-depth",
-                    "codebase-change-strategy",
-                    "state-and-behavior-modeling",
-                ])
+                for group in listed["judgements"]:
+                    self.assertEqual(set(group), {"question", "branches"})
+                    self.assertIn(group["question"], questions.values())
+                    self.assertTrue(all(set(b) == {"when", "resources"} and isinstance(b["when"], list)
+                                        for b in group["branches"]))
         workflow = self.invoke("handbook", ["list", "--kind", "principle", "--scope", "programming-workflow"])
         self.assertEqual([item["resourceId"] for item in workflow["resources"]], [
             "core:principle:programming-workflow/define-contracts-before-implementation",
             "core:principle:programming-workflow/trace-source-declarations-to-plan-stubs",
         ])
-        self.assertEqual([item["decision"] for item in workflow["decisions"]], ["codebase-change-strategy"])
-        self.assertEqual(len(workflow["decisions"][0]["branches"]), 2)
+        self.assertEqual([g["question"] for g in workflow["judgements"]], [questions["core:judgement:codebase-change-strategy"]])
+        convention = "core:principle:programming-design-repo/follow-existing-repository-conventions"
+        self.assertEqual(len(workflow["judgements"][0]["branches"]), 2)
+        for branch in workflow["judgements"][0]["branches"]:
+            self.assertIn(convention, [r["resourceId"] for r in branch["resources"]])
         union = self.invoke("handbook", ["list", "--kind", "principle", "--scope", "programming-workflow",
                                         "--scope", "programming-workflow-local"])
         self.assertEqual(len(union["resources"]), 3)
-        self.assertEqual([item["decision"] for item in union["decisions"]], ["codebase-change-strategy"])
+        self.assertEqual(union["judgements"], workflow["judgements"])
         loaded = self.invoke("handbook", ["load", "core:workbook:programming-development"])["resources"]
         self.assertTrue(all({"content", "source", "entryPath", "name"} <= item.keys() for item in loaded))
         self.assertGreater(len(loaded), 1)

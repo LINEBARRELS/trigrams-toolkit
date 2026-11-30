@@ -54,5 +54,5 @@
 
 | 命令 | 用途 |
 | --- | --- |
-| `handbook` | workbook 与 principle 的发现和加载 |
+| `handbook` | workbook、principle 与 judgement 的发现和加载 |
 | `project-state` | 项目内架构实体、成果与关系的登记和查询 |

@@ -96,23 +96,16 @@ class SourceCatalogTests(unittest.TestCase):
             self.packages()
         self.assertEqual(target.read_bytes(), before)
 
-    def test_single_branch_source_decision_is_rejected(self):
-        principle = (
-            self.root
-            / "skills/principles/principles/programming-workflow/define-contracts-before-implementation/PRINCIPLE.md"
-        )
-        original = principle.read_text(encoding="utf-8")
-        updated = original.replace(
-            "---\n\n#",
-            "decision: lonely-axis\nquestion: Single branch?\nsuitable:\n  - Always\n---\n\n#",
-            1,
-        )
-        if updated == original:
-            updated = original.replace(
-                "---\n#",
-                "decision: lonely-axis\nquestion: Single branch?\nsuitable:\n  - Always\n---\n#",
-                1,
-            )
-        principle.write_text(updated, encoding="utf-8")
-        with self.assertRaisesRegex(ProtocolError, "at least two distinct branches"):
+    def test_source_validation_accepts_one_populated_branch_and_rejects_dangling_refs(self):
+        definitions = self.root / "skills/principles/judgements"
+        path = definitions / "fixture" / "JUDGEMENT.md"
+        path.parent.mkdir()
+        path.write_text("---\nquestion: Where?\nbranches:\n- branchId: one\n  when: [Here]\n---\n", encoding="utf-8")
+        rule = self.root / "skills/principles/principles/fixture/rule/PRINCIPLE.md"
+        rule.parent.mkdir(parents=True)
+        header = "---\ndescription: Rule.\njudgementBranches:\n- judgement: fixture\n  branchId: one\n---\n"
+        rule.write_text(header, encoding="utf-8")
+        validate_source_catalog(self.root)
+        rule.write_text(header.replace("branchId: one", "branchId: missing"), encoding="utf-8")
+        with self.assertRaisesRegex(ProtocolError, "fixture/missing"):
             validate_source_catalog(self.root)

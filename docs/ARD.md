@@ -29,11 +29,11 @@ artifact-id: artifact_9O4lkgby9h
 
 ### handbook（module_Pt5qVN2BUA）
 
-提供 workbook 与 principle 的资料目录和正文，维护项目的正式原则入口。
+提供 workbook、principle 与 judgement 的资料目录和正文，维护项目的正式原则入口。
 
 - **resource-discovery（feature_rQAo5JcTnZ）** 从全局 core Skill、扩展快照和项目声明发现资料，按类型或 scope 枚举。
 - **resource-loading（feature_wbruouB6JZ）** 按 ID 或唯一短名批量加载正文，解析 workbook 的递归 `includes`。
-- **resource-validation（feature_rhl5IHnVD4）** 校验资料目录结构、文件头、身份及 `includes` 引用。
+- **resource-validation（feature_rhl5IHnVD4）** 校验资料目录结构、文件头、身份、judgement 分支引用及 workbook 的 `includes`。
 - **principle-import（feature_AdWOtucY6H）** 将已审定的原则草稿写入项目正式库，维护项目资源声明。
 
 ### harness-install（module_0PrfHPUumY）

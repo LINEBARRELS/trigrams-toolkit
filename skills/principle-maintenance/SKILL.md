@@ -16,7 +16,7 @@ metadata:
    - 比较目标、结果、偏差与适用前提，提炼跨任务复用的判断准则候选。
    - 拟定英文小写连字符 `scope` 与 `name`：新增原则时，先运行 `handbook scopes --kind principle` 核对既有 `scope`。新原则契合既有 `scope` 时宜优先复用，使项目原则随同名 `scope` 合并检索；无匹配 `scope` 时再新建 `scope`。同 `scope` 下的项目原则与既有原则并存而不覆盖。宜运行 `handbook list --kind principle --scope <scope>` 核对已有条目，选用不重名的 `name`，以免短名加载冲突。修订已有原则时沿用原身份。
    - 将候选草稿写入 `docs/research/principle-drafts/<scope>/<name>.md`（有真实候选时创建），正式身份为 `project:principle:<scope>/<name>`。
-   - 草稿采用完整原则格式：YAML 头必填 `description`，存在需前置分支抉择的取舍关系时按 Schema 成套声明 `decision`、`question`、`suitable`（同 `decision` 下的 `question` 须与既有条目一致）；正文包含判断准则、适用条件、必要理由、例外与来源。草稿属于研究记录，不参与正式索引与发现。
+   - 草稿的 YAML 头必填 `description`。需要按场景发现时，先用 `handbook list --kind judgement` 和 `handbook load core:judgement:<name>` 核对定义，再在 `judgementBranches` 中填入对应的 `{judgement, branchId}`。正文保存判断准则、适用条件、必要理由、例外与来源。草稿保存在研究目录。
    - 按正式入口位置核对正文中的相对引用与附件，修正引用并安排附件位置，再提交审定。CLI 原样写入正文，不改写引用或搬运附件。
 3. **修订影响分析**：
    - 修订或特化已有原则时，在正文注明对象、条件与保留要求，并梳理受影响的使用方、未完成工作与重验需求；影响不能确认的范围单列，连同草稿提交用户审定。

@@ -5,20 +5,29 @@ import os
 from pathlib import Path
 import tempfile
 import time
+from typing import Literal
 
 from .errors import require
 
 
 def atomic_write(path: Path, raw: bytes, *, immutable: bool = False) -> None:
-    """Publish one file using a same-directory temporary and finite retries.
+    """Replace the file, or accept an identical existing file in immutable mode."""
+    _atomic_publish(path, raw, "immutable" if immutable else "replace")
 
-    Preserve atomic publication invariants: fsync the file, replace (or
-    publish immutable), fsync the parent on POSIX, and remove the temporary.
-    OSError survives; immutable conflicts use ProtocolError(basis_changed).
-    Multi-file installation transactions own their rollback policy.
+
+def atomic_create(path: Path, raw: bytes) -> None:
+    """Publish a new file. An existing destination raises FileExistsError."""
+    _atomic_publish(path, raw, "create")
+
+
+def _atomic_publish(path: Path, raw: bytes, mode: Literal["replace", "create", "immutable"]) -> None:
+    """Flush a same-directory temporary file before publishing it atomically.
+
+    Create requires a new destination. Immutable publication also accepts an
+    identical existing file. On POSIX, flush the directory after publication.
     """
     path.parent.mkdir(parents=True, exist_ok=True)
-    if immutable and path.exists():
+    if mode == "immutable" and path.exists():
         require(path.read_bytes() == raw, "basis_changed", f"Immutable record differs: {path}")
         return
     descriptor, name = tempfile.mkstemp(prefix=".harness-", suffix=".tmp", dir=path.parent)
@@ -28,10 +37,10 @@ def atomic_write(path: Path, raw: bytes, *, immutable: bool = False) -> None:
             handle.write(raw)
             handle.flush()
             os.fsync(handle.fileno())
-        if immutable:
-            _publish_new(temporary, path, raw)
-        else:
+        if mode == "replace":
             _replace(temporary, path)
+        else:
+            _publish_new(temporary, path, raw if mode == "immutable" else None)
         if os.name != "nt":
             directory = os.open(path.parent, os.O_RDONLY)
             try:
@@ -54,13 +63,15 @@ def _replace(temporary: Path, path: Path) -> None:
             time.sleep(0.02 * 2 ** attempt)
 
 
-def _publish_new(temporary: Path, path: Path, raw: bytes) -> None:
+def _publish_new(temporary: Path, path: Path, permitted_existing: bytes | None) -> None:
     try:
         if os.name == "nt":
             os.rename(temporary, path)
         else:
             os.link(temporary, path)
     except FileExistsError:
-        require(path.read_bytes() == raw, "basis_changed", f"Immutable record differs: {path}")
+        if permitted_existing is None:
+            raise
+        require(path.read_bytes() == permitted_existing, "basis_changed", f"Immutable record differs: {path}")
 
 

@@ -18,7 +18,6 @@ from trigrams_toolkit.project_context import discover_project_root
 from trigrams_toolkit.project_context.paths import resolve_project_path
 from trigrams_toolkit.resources import schema_paths
 from trigrams_toolkit.shared.schema import SchemaCatalog
-from trigrams_toolkit.shared.serialization import read_json
 from trigrams_toolkit.shared.skill_installations import AGENTS
 
 
@@ -38,17 +37,17 @@ def _parser() -> Parser:
     _agent_option(parser)
     parser.add_argument("-v", "--version", action="store_true", help="Show the deployed toolkit version.")
     commands = parser.add_subparsers(dest="command", parser_class=Parser, title="Commands")
-    descriptions = {"scopes": "List principle scope directories and workbook prefixes in the current project.",
-                    "list": "List resourceId and description for each guide, grouping decision branches.",
+    descriptions = {"scopes": "List visible scopes. Judgement scopes come from their referring principles.",
+                    "list": "List candidate resources and group conditional principles by judgement.",
                     "load": "Read full IDs or unique short names, following workbook includes, with content and sources.",
-                    "validate": "Check guide layout, headers, identities and includes references.",
+                    "validate": "Check guide layout, headers, identities, includes and judgement branch references.",
                     "import-principle": "Import an approved draft into the project principle library."}
     for command, description in descriptions.items():
         child = commands.add_parser(command, help=description, description=description,
                                     formatter_class=HelpFormatter)
         _agent_option(child)
         if command in ("scopes", "list"):
-            child.add_argument("--kind", choices=("workbook", "principle"), help="Only list this kind.")
+            child.add_argument("--kind", choices=("workbook", "principle", "judgement"), help="Only list this kind.")
         if command == "list":
             child.add_argument("--scope", action="extend", nargs="+", default=[],
                                help="Match one or more exact scopes from 'handbook scopes'. "

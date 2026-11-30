@@ -26,7 +26,7 @@
 
 | 路径 | 职责 |
 | --- | --- |
-| `skills/` | 通用 core Skill 唯一维护源；核心 workbook 与 principle 随对应 Skill 维护 |
+| `skills/` | 通用 core Skill 唯一维护源；核心 workbook、principle 与 judgement 随对应 Skill 维护 |
 | `extensions/` | 官方扩展唯一维护源（`extensions/game/`、`extensions/toolkit-maintenance/`）；各扩展通过 `skills/extension-setup-<extension>/assets/` 维护自身的 `extension.json`、`principles/` 与 `workbooks/` |
 | `src/trigrams_toolkit/` | 统一 Python CLI 包源码。协议与核心类型随 `src/trigrams_toolkit/resources/` 交付。命令入口见 [DEVTECH.md](DEVTECH.md) |
 | `scripts/` | 仓库只读校验与发行包验收脚本（`verify_toolkit.py`、`check_protocols.py`、`check_package.py`） |
@@ -54,7 +54,7 @@
 
 ### 项目术语
 
-- **core 资料**：随全局 `principles`、`workbook` Skill 分发的通用原则与工作方法，资源 ID 前缀为 `core:`。
+- **core 资料**：全局 `principles` Skill 携带原则与场景判断文档，`workbook` Skill 携带工作方法。资源 ID 前缀为 `core:`。
 - **扩展快照（extension snapshot）** 指目标项目 `.agents/extensions/<extension>/` 中保存的扩展清单、原则和工作方法副本。
 
 ### 常用 CLI
@@ -63,5 +63,5 @@
 
 | 命令 | 用途 |
 | --- | --- |
-| `handbook` | workbook 与 principle 的发现和加载 |
+| `handbook` | workbook、principle 与 judgement 的发现和加载 |
 | `project-state` | 项目内架构实体、成果与关系的登记和查询 |

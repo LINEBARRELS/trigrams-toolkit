@@ -6,7 +6,7 @@
 | 调度快照与当前状态 | `agile`：`summary.md` YAML 头 `status`；`flow`：Plan 目录的 `plan.json`（定义从文稿编译） | `agile` 模式由调度者直接维护 `status`；`flow` 模式由 `plan-toolkit` 同步快照、计算可执行任务并更新状态 |
 | 实际交付与审核 | `agile`：Plan 目录下按 Stub 划分的 `Sxx/`（`result.md`、按需 `handoff.md`、`stub-review.md`、按需 `findings/Rxx.md`）与根级 `review.md`（及按需 `findings/Rxx.md`）；`flow`：Task 目录及明确引用的源码和证据 | 普通文件，由对应执行与审核入口消费 |
 | 架构身份与关系 | `.project-state/state.json` 及文稿头维护的身份与归属元数据 | `project-state` 统一维护文稿头与索引，提供定位与关系查询 |
-| workbook 与 principle | `WORKBOOK.md`、`PRINCIPLE.md` 的正文和头信息 | `handbook` 发现、加载、校验与原则入库 |
+| workbook、principle 与 judgement | `WORKBOOK.md`、`PRINCIPLE.md`、`JUDGEMENT.md` 的正文和头信息 | `handbook` 发现、加载、校验及项目原则入库 |
 | 资源声明与安装归属 | 扩展 `assets/extension.json`、`docs/resources.json`、`.agents/harness.json`、`skills-lock.json` | `harness-install` 负责快照装配与受管文件基线保护；Skill 目录由 Vercel skills 管理 |
 | 迁移清单 | 项目根 `migration/` | 按初始化流程调查、经用户确认与明确开工后执行并更新进度 |
 | 退役项目资料 | `docs/archives/` 下的分类目录 | 按已确认清单移动原件，保留来源对应关系 |

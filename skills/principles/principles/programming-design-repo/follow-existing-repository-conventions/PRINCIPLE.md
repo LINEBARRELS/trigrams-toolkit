@@ -1,9 +1,10 @@
 ---
-description: 新增目录、模块或接口前对齐仓库既有结构与复用现有能力时使用。
-decision: codebase-change-strategy
-question: 本次任务属于存量代码局部演进，还是新模块构建与显式架构重构？
-suitable:
-  - 在既有模块契约与目录约定内执行缺陷修复、局部特性开发或小范围调整
+description: 在已有仓库中修改实现或设计新模块时，查找可复用的能力，核对受影响目录的组织、命名和分层约定。
+judgementBranches:
+  - judgement: codebase-change-strategy
+    branchId: preserve-boundary
+  - judgement: codebase-change-strategy
+    branchId: design-boundary
 ---
 # Follow Existing Repository Conventions
 

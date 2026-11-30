@@ -41,7 +41,8 @@ class RuntimeCase(unittest.TestCase):
         self.package.mkdir()
         self.schemas = SchemaCatalog(schema_paths())
         self.manifest = {"schemaVersion": 1, "source": "core", "version": "1.0.0",
-                         "resourceRoots": ["guides", "principles", "skills"], "install": []}
+                         "resourceRoots": ["guides", "principles", "judgements", "skills"], "install": []}
+        (self.package / "judgements").mkdir()
         self.guide("research", "workbook", {"includes": ["core:principle:scale/limits"]})
         self.guide("programming", "workbook")
         self.guide("scale/limits", "principle")
@@ -51,9 +52,13 @@ class RuntimeCase(unittest.TestCase):
         self.refresh()
 
     def guide(self, name: str, kind: str, fields: dict | None = None) -> Path:
-        path = self.package / ("principles" if kind == "principle" else "guides") / name / (kind.upper() + ".md")
+        root = {"workbook": "guides", "principle": "principles", "judgement": "judgements"}[kind]
+        path = self.package / root / name / (kind.upper() + ".md")
         path.parent.mkdir(parents=True, exist_ok=True)
-        header = {"description": "Use " + name + ".", **({"name": name} if kind == "workbook" else {}), **(fields or {})}
+        header = {} if kind == "judgement" else {"description": "Use " + name + "."}
+        if kind == "workbook":
+            header["name"] = name
+        header.update(fields or {})
         path.write_text("---\n" + yaml.safe_dump(header, sort_keys=False) + "---\n\n# " + name + "\n", encoding="utf-8")
         return path
 
@@ -68,10 +73,18 @@ class RuntimeCase(unittest.TestCase):
                                          ("workbook", "workbooks", "guides")):
             shutil.copytree(self.package / source, root / name / directory)
             (root / name / "SKILL.md").write_text(f"---\nname: {name}\ndescription: Core fixture\n---\n", encoding="utf-8")
+        shutil.copytree(self.package / "judgements", root / "principles/judgements")
         return root, {"USERPROFILE" if os.name == "nt" else "HOME": str(profile)}
 
     def refresh(self) -> None:
         self.catalog = GuideCatalog.discover([self.package], self.project, self.schemas)
+
+    def directory_link(self, link: Path, target: Path) -> None:
+        if os.name == "nt":
+            from _winapi import CreateJunction
+            CreateJunction(str(target), str(link))
+        else:
+            link.symlink_to(target, target_is_directory=True)
 
     def assert_code(self, code: str, callback) -> ProtocolError:
         with self.assertRaises(ProtocolError) as failure:

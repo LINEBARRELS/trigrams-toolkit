@@ -1,10 +1,8 @@
 ---
 description: 分离纯规则计算与文件、网络、状态修改等副作用时使用。
-decision: state-and-behavior-modeling
-question: 当前目标代码的核心状态与业务行为采用哪种组织方式？
-suitable:
-  - 核心业务实体的状态定义、跨实体规则计算或主循环纯逻辑演进
-  - 需支持不可变传递、快照序列化或多阶段数据变换流水线的领域模型
+judgementBranches:
+  - judgement: state-and-behavior-modeling
+    branchId: calculate-next-state
 ---
 # Push Side Effects to Orchestration Edges
 

@@ -1,9 +1,5 @@
 ---
 description: 划分模块或评估需求变更影响面时，判断哪些职责应共同维护。
-decision: codebase-change-strategy
-question: 本次任务属于存量代码局部演进，还是新模块构建与显式架构重构？
-suitable:
-  - 初始化项目结构、规划全新业务模块，或执行已明确授权的跨模块重构
 ---
 # Group Module Responsibilities by Reason to Change
 

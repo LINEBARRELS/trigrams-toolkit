@@ -1,9 +1,8 @@
 ---
-description: 管理可变状态、共享资源释放生命周期或并发同步策略时使用。
-decision: state-and-behavior-modeling
-question: 当前目标代码的核心状态与业务行为采用哪种组织方式？
-suitable:
-  - 管理局部可变不变量、并发同步或资源生命周期的内聚状态拥有者与通用基础设施
+description: 确定谁有权修改可变状态、谁负责释放资源，以及并发访问由谁协调。
+judgementBranches:
+  - judgement: state-and-behavior-modeling
+    branchId: commit-owned-state
 ---
 # Assign a Single Owner to Mutable State
 

@@ -117,67 +117,107 @@ class GuideTests(RuntimeCase):
                 path.unlink()
         for fields in ({"name": "Redundant"}, {"resourceId": "core:principle:scope/rule"},
                        {"includes": []}, {"includes": ["core:principle:scale/limits"]},
-                       {"decision": "only-decision"},
-                       {"question": "Only question?"},
-                       {"suitable": ["Only scenario"]},
-                       {"decision": "missing-suitable", "question": "Missing suitable?"},
-                       {"decision": "empty-suitable", "question": "Empty?", "suitable": []},
-                       {"decision": "blank-suitable", "question": "Blank?", "suitable": ["   "]},
-                       {"decision": "dup-suitable", "question": "Duplicate?", "suitable": ["Same", "Same"]}):
+                       {"decision": "old", "question": "Old?", "suitable": ["Legacy"]},
+                       {"judgementBranches": []}, {"judgementBranches": [{"judgement": "style"}]},
+                       {"judgementBranches": [{"judgement": "style", "branchId": "bad--id"}]}):
             path = self.guide("scope/rule", "principle", fields)
             self.assert_code("invalid_schema", lambda: self.schemas.validate(
                 "urn:harness:guides#/$defs/principleHeader", {"description": "Rule.", **fields}))
-            self.assert_code("invalid_schema", self.refresh)
+            error = self.assert_code("invalid_schema", self.refresh)
+            self.assertIn(str(path), error.conflicts)
             path.unlink()
-        padded = self.guide("scope/rule", "principle", {
-            "decision": "dup-suitable", "question": "Duplicate?", "suitable": [" Same ", "Same"]})
+        self.guide("scope/rule", "principle", {"judgementBranches": [
+            {"judgement": "style", "branchId": "a"}, {"judgement": " style ", "branchId": "a "}]})
         self.assert_code("invalid_schema", self.refresh)
-        padded.unlink()
 
-    def test_list_groups_decision_principles_completes_cross_scope_branches_and_rejects_question_conflicts(self) -> None:
-        self.assertNotIn("decisions", self.catalog.list(kind="workbook"))
-        self.assertNotIn("decisions", self.catalog.list(kind="principle"))
-        self.guide("design-a/fp-style", "principle", {
-            "description": "Use pure functions.",
-            "decision": "modeling-style",
-            "question": "Which modeling style fits the target module?",
-            "suitable": ["  Domain calculation  ", "Pipeline transforms"],
-        })
-        self.guide("design-b/oop-style", "principle", {
-            "description": "Encapsulate mutable state.",
-            "decision": "modeling-style",
-            "question": "Which modeling style fits the target module?",
-            "suitable": ["Stateful infrastructure"],
-        })
+    def test_judgement_headers_require_unique_branch_ids_and_nonblank_scenarios(self) -> None:
+        for branches in ([], [{"branchId": "x", "when": []}], [{"branchId": "X", "when": ["a"]}],
+                         [{"branchId": "a", "when": [" "]}], [{"branchId": "a", "when": ["x", " x "]}],
+                         [{"branchId": "a", "when": ["x"]}, {"branchId": " a ", "when": ["y"]}],
+                         [{"branchId": "a", "when": ["x"], "choice": "Do this"}]):
+            with self.subTest(branches=branches):
+                path = self.guide("style", "judgement", {"question": "Which?", "branches": branches})
+                self.assertIn(str(path), self.assert_code("invalid_schema", self.refresh).conflicts)
+        path.unlink()
+        fields = {"question": "Where?", "branches": [{"branchId": "one", "when": ["Here"]}]}
+        misplaced = self.guide("extra/level", "judgement", fields)
+        self.assert_code("invalid_schema", self.refresh)
+        misplaced.unlink()
+        self.guide("style", "judgement", fields)
+        self.manifest["source"] = "extra"
+        self.save_manifest()
+        self.assert_code("identity_conflict", self.refresh)
+
+    def test_judgement_menu_and_direct_queries_have_distinct_projections(self) -> None:
+        pure = {"judgement": "style", "branchId": "pure"}
+        mutable = {"judgement": "style", "branchId": "mutable"}
+        self.guide("style", "judgement", {"question": " How does this operation change state? ", "branches": [
+            {"branchId": "pure", "when": [" From inputs ", "Replay"]},
+            {"branchId": "unused", "when": ["Other"]}, {"branchId": "mutable", "when": ["Commit"]}]})
+        self.guide("spare", "judgement", {"question": "Unbound?", "branches": [{"branchId": "a", "when": ["A"]}]})
+        self.guide("design-a/value", "principle", {"judgementBranches": [pure]})
+        self.guide("design-b/shared", "principle", {"judgementBranches": [mutable, pure]})
+        self.guide("research", "workbook", {"includes": ["core:judgement:style"]})
         self.refresh()
-        full = self.catalog.list(kind="principle")
-        self.assertEqual([item["resourceId"] for item in full["resources"]], ["core:principle:scale/limits"])
-        self.assertEqual(full["decisions"], [{
-            "decision": "modeling-style",
-            "question": "Which modeling style fits the target module?",
-            "branches": [
-                {"when": "Domain calculation",
-                 "resources": [{"resourceId": "core:principle:design-a/fp-style", "description": "Use pure functions."}]},
-                {"when": "Pipeline transforms",
-                 "resources": [{"resourceId": "core:principle:design-a/fp-style", "description": "Use pure functions."}]},
-                {"when": "Stateful infrastructure",
-                 "resources": [{"resourceId": "core:principle:design-b/oop-style", "description": "Encapsulate mutable state."}]},
-            ],
-        }])
-        scoped = self.catalog.list(kind="principle", scopes=["design-a"])
-        self.assertEqual(scoped["resources"], [])
-        self.assertEqual(scoped["decisions"], full["decisions"])
-        self.assertNotIn("decisions", self.catalog.list(kind="principle", scopes=["scale"]))
-        self.guide("design-b/oop-style", "principle", {
-            "description": "Encapsulate mutable state.",
-            "decision": "modeling-style",
-            "question": "Conflicting question text?",
-            "suitable": ["Stateful infrastructure"],
-        })
+        a = {"resourceId": "core:principle:design-a/value", "description": "Use design-a/value."}
+        b = {"resourceId": "core:principle:design-b/shared", "description": "Use design-b/shared."}
+        question = "How does this operation change state?"
+        menu = [{"question": question, "branches": [
+            {"when": ["From inputs", "Replay"], "resources": [a, b]}, {"when": ["Commit"], "resources": [b]}]}]
+        self.assertEqual(self.catalog.list("principle", ["design-a"]), {"ok": True, "resources": [], "judgements": menu})
+        self.assertEqual(self.catalog.list()["judgements"], menu)
+        self.assertFalse(any(":judgement:" in r["resourceId"] for r in self.catalog.list()["resources"]))
+        self.assertNotIn("judgements", self.catalog.list("workbook"))
+        self.assertNotIn("judgements", self.catalog.list("principle", ["scale"]))
+        direct = {"resourceId": "core:judgement:style", "description": question}
+        self.assertEqual(self.catalog.scopes("judgement")["scopes"], ["design-a", "design-b"])
+        self.assertEqual(self.catalog.list("judgement", ["design-b"])["resources"], [direct])
+        self.assertEqual(self.catalog.list("judgement")["resources"], [
+            {"resourceId": "core:judgement:spare", "description": "Unbound?"}, direct])
+        [loaded] = self.catalog.load("style")["resources"]
+        self.assertEqual((loaded["name"], loaded["kind"], loaded["description"]), ("style", "judgement", question))
+        self.assertIn("branchId", loaded["content"])
+        self.assertEqual(len(self.catalog.load("design-a/value")["resources"]), 1)
+        self.assertEqual([g["resourceId"] for g in self.catalog.load("research")["resources"]],
+                         ["core:judgement:style", "core:workbook:research"])
+        self.assertIn("core:judgement:spare", self.catalog.validate()["resourceIds"])
+
+    def test_branch_rewording_keeps_members_and_scope_expansion_stops_at_the_matched_judgement(self) -> None:
+        first = {"judgement": "boundary", "branchId": "shared"}
+        second = {"judgement": "lifetime", "branchId": "shared"}
+        for ref in (first, second):
+            self.guide(ref["judgement"], "judgement", {"question": ref["judgement"], "branches": [
+                {"branchId": "shared", "when": ["Separate owners"]}]})
+        self.guide("local/rule", "principle", {"judgementBranches": [first]})
+        self.guide("remote/rule", "principle", {"judgementBranches": [first, second]})
         self.refresh()
-        error = self.assert_code("resource_conflict", self.catalog.validate)
-        self.assertEqual(error.conflicts, ("core:principle:design-a/fp-style", "core:principle:design-b/oop-style"))
-        self.assert_code("resource_conflict", lambda: self.catalog.list(kind="principle", scopes=["design-a"]))
+        [before] = self.catalog.list("principle", ["local"])["judgements"]
+        self.assertEqual(before["question"], "boundary")
+        [branch] = before["branches"]
+        self.assertEqual([r["resourceId"] for r in branch["resources"]],
+                         ["core:principle:local/rule", "core:principle:remote/rule"])
+
+        self.guide("boundary", "judgement", {"question": "Which boundary?", "branches": [
+            {"branchId": "shared", "when": ["Separate owners."]}]})
+        self.refresh()
+        [after] = self.catalog.list("principle", ["local"])["judgements"]
+        self.assertEqual(after, {"question": "Which boundary?", "branches": [
+            {"when": ["Separate owners."], "resources": branch["resources"]}]})
+        self.assertEqual([j["question"] for j in self.catalog.list("principle", ["remote"])["judgements"]],
+                         ["Which boundary?", "lifetime"])
+
+    def test_missing_judgement_or_branch_identifies_the_referring_principle(self) -> None:
+        self.guide("style", "judgement", {"question": "Which?", "branches": [{"branchId": "kept", "when": ["A"]}]})
+        self.guide("a/one", "principle", {"judgementBranches": [{"judgement": "style", "branchId": "kept"}]})
+        for name in ("style", "unknown"):
+            self.guide("b/two", "principle", {"judgementBranches": [{"judgement": name, "branchId": "missing"}]})
+            self.refresh()
+            for action in (self.catalog.validate, lambda: self.catalog.list("principle", ["b"])):
+                error = self.assert_code("invalid_reference", action)
+                self.assertIn("core:principle:b/two", error.conflicts)
+                self.assertIn(f"{name}/missing", str(error))
+            if name == "style":
+                self.assert_code("invalid_reference", lambda: self.catalog.list("principle", ["a"]))
 
     def test_principle_rename_changes_identity_and_short_names_require_unique_provider(self) -> None:
         path = self.guide("programming/rule", "principle")
@@ -210,9 +250,11 @@ class GuideTests(RuntimeCase):
 
     def test_shared_resource_references_accept_the_same_new_identity(self) -> None:
         definition = "urn:harness:common#/$defs/ref"
-        for identity in ("core:principle:programming-design/contract-boundaries", "core:workbook:research"):
+        for identity in ("core:principle:programming-design/contract-boundaries", "core:workbook:research",
+                         "core:judgement:boundary-depth"):
             self.schemas.validate(definition, {"kind": "resource", "id": identity})
-        for identity in ("core:principle:legacy", "core:principle:scope/extra/leaf", "core:workbook:scope/leaf"):
+        for identity in ("core:principle:legacy", "core:principle:scope/extra/leaf", "core:workbook:scope/leaf",
+                         "other:judgement:depth", "core:judgement:bad--name", "core:judgement:scope/nested"):
             self.assert_code("invalid_schema", lambda: self.schemas.validate(definition, {"kind": "resource", "id": identity}))
 
     def test_package_requires_the_complete_current_declaration(self) -> None:

@@ -1,10 +1,5 @@
 ---
-description: 设计模块调用方式、收拢内部算法格式或消除固定调用顺序时使用。
-decision: state-and-behavior-modeling
-question: 当前目标代码的核心状态与业务行为采用哪种组织方式？
-suitable:
-  - 管理局部可变不变量、并发同步或资源生命周期的内聚状态拥有者与通用基础设施
-  - 收拢内部算法、存储格式或固定调用时序契约的模块公开边界
+description: 设计模块接口时，判断哪些算法、存储格式或固定调用顺序可以封装在模块内部。
 ---
 # Hide Decision Complexity Inside Deep Modules
 

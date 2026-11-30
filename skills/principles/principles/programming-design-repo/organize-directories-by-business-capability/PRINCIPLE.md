@@ -1,9 +1,8 @@
 ---
 description: 组织顶层目录结构与特性子目录划分时使用。
-decision: codebase-change-strategy
-question: 本次任务属于存量代码局部演进，还是新模块构建与显式架构重构？
-suitable:
-  - 初始化项目结构、规划全新业务模块，或执行已明确授权的跨模块重构
+judgementBranches:
+  - judgement: codebase-change-strategy
+    branchId: design-boundary
 ---
 # Organize Directories by Business Capability
 

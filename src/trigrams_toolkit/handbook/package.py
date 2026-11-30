@@ -9,7 +9,7 @@ from pathlib import Path
 import yaml
 
 from trigrams_toolkit.shared.errors import ProtocolError, require
-from .model import JsonObject
+from .model import ENTRY_KINDS, JsonObject
 from trigrams_toolkit.shared.paths import confined, files_under, path_key
 from .sources import ProviderSource
 from trigrams_toolkit.shared.schema import SchemaCatalog
@@ -107,7 +107,8 @@ def resource_root(root: Path, relative: str) -> Path:
     return start
 
 
-def resource_paths(root: Path, roots: list[str] | None, *, split: bool = False) -> tuple[Path, ...]:
+def resource_paths(root: Path, roots: list[str] | None, *, split: bool = False,
+                   pending_file: Path | None = None) -> tuple[Path, ...]:
     """Find guide entries within each declared physical source boundary."""
     root = root.resolve()
     if roots is None:
@@ -117,7 +118,7 @@ def resource_paths(root: Path, roots: list[str] | None, *, split: bool = False) 
         start = resource_root(root, relative)
         if split and not start.exists():
             continue
-        for path in files_under(root, start, exclude=_generated):
+        for path in files_under(root, start, exclude=_generated, pending_file=pending_file):
             name = path.relative_to(root).as_posix()
             if runtime_cache(name):
                 continue
@@ -125,7 +126,7 @@ def resource_paths(root: Path, roots: list[str] | None, *, split: bool = False) 
                     "invalid_reference", "Generated content cannot be a guide source.", str(path))
             require(path.name not in ("resource.json", "resource.yaml", "resource.yml", "provider.json", "package.json", "extension.json", "resources.json"),
                     "invalid_schema", f"Unsupported guide declaration: {path}. Archive previous state and rebuild.")
-            if path.name in ("WORKBOOK.md", "PRINCIPLE.md"):
+            if path.name in ENTRY_KINDS:
                 key = path_key(path)
                 require(key not in paths, "resource_conflict", "Guide entry has multiple physical paths.", str(path))
                 paths[key] = path
