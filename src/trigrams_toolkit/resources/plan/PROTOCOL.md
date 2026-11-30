@@ -66,7 +66,7 @@ Task inspect 将同一项目根与 specs ID 交给 Project State 定位服务，
 
 ## 输出
 
-成功输出一行 UTF-8 JSON：`{"ok":true,"data":{...}}`，退出 0；参数、业务或 IO 失败退出 1。帮助与版本输出纯文本。
+业务命令输出一行 UTF-8 JSON，结果在 `data` 中。帮助与版本输出纯文本。
 
 | 调用 | data |
 | --- | --- |
@@ -82,7 +82,7 @@ waiting 的前置阻因格式为 `{"type":"task或stub","id":"编号","required"
 
 inspect 默认省略调度声明数组、空集合与重复路径。整体查询只保留 Plan 根目录，不重复 Task 路径或 summary 路径；Task 查询保留 task.md 的精确绝对 path，省略 directory、body、contents 和 Stub 正文。任务定义和正文从 `tasks/<Task ID>/task.md` 读取，Stub 正文从 `summary.md` 对应块读取。两种视图均不返回 ready；可开工项仍由 get-task 计算。
 
-协议失败返回 `{"ok":false,"error":{"code":"...","message":"...","issues":[...]}}`。issues 提供字段路径、Task、Stub 或依赖链；IO 失败仅有 code 与 message。调用方检查退出码与 ok，validate 另检查 data.valid。
+`error.code` 和 `error.message` 给出失败原因。协议错误另含 `error.issues`，用于定位字段路径、Task、Stub 或依赖链。
 
 原先无 Stub 的精简状态只允许显式 --sync 补齐，并保留已有状态。更早的版本化状态或冻结文稿返回 unsupported_plan，应通过 project-setup 归档重建。
 

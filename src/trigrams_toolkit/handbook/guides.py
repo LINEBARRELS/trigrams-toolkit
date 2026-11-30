@@ -1,17 +1,17 @@
-"""Read-only workbook and principle discovery and includes loading."""
+"""Discover workbooks, principles and judgements and load their declared dependencies."""
 from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Sequence
+from typing import Mapping, Sequence
 
 from trigrams_toolkit.shared.errors import require
-from .guide_headers import guide_header
-from .package import ProviderPackage, load_packages, manifest_owner
 from trigrams_toolkit.shared.paths import path_key
 from trigrams_toolkit.shared.schema import SchemaCatalog
-
-ENTRY_KINDS = {"WORKBOOK.md": "workbook", "PRINCIPLE.md": "principle"}
+from .guide_headers import guide_header
+from .model import ENTRY_KINDS
+from .package import ProviderPackage, load_packages, manifest_owner
+from .sources import ProviderSource
 
 
 @dataclass(frozen=True)
@@ -23,23 +23,24 @@ class Guide:
     header: dict
 
     @property
-    def scope(self) -> str:
+    def scope(self) -> str | None:
         if self.kind == "principle":
             return self.path.parent.parent.name
-        return self.path.parent.name.split("-", 1)[0]
+        if self.kind == "workbook":
+            return self.path.parent.name.split("-", 1)[0]
+        return None
 
-    def description(self) -> dict:
-        name = self.path.parent.name if self.kind == "principle" else self.header["name"]
-        result = {"resourceId": self.resource_id, "kind": self.kind, "name": name,
-                  "description": self.header["description"], "entryPath": str(self.path), "source": str(self.source)}
-        if self.header.get("includes"):
-            result["includes"] = self.header["includes"]
-        return result
+    @property
+    def judgement_branches(self) -> list[dict[str, str]]:
+        return self.header.get("judgementBranches", [])
+
+    def summary(self) -> dict[str, str]:
+        description = self.header["question"] if self.kind == "judgement" else self.header["description"]
+        return {"resourceId": self.resource_id, "description": description}
 
 
-def _guide(path: Path, package: ProviderPackage, schemas: SchemaCatalog, source: Path) -> Guide:
+def _guide(path: Path, package: ProviderPackage, schemas: SchemaCatalog, source: ProviderSource, header: dict) -> Guide:
     kind = ENTRY_KINDS[path.name]
-    header = guide_header(path, schemas)
     provider = manifest_owner(package.manifest)
     if kind == "principle":
         require(path.parent.parent.parent.name == "principles", "invalid_schema",
@@ -47,31 +48,48 @@ def _guide(path: Path, package: ProviderPackage, schemas: SchemaCatalog, source:
         for name in (path.parent.parent.name, path.parent.name):
             schemas.validate("urn:harness:common#/$defs/token", name)
         identity = f"{provider}:principle:{path.parent.parent.name}/{path.parent.name}"
+    elif kind == "judgement":
+        require(provider == "core", "identity_conflict", "Judgement definitions belong to core.", str(path))
+        roots = [source.root / "judgements"]
+        if source.kind == "package":
+            roots.append(source.root / "principles/judgements")
+        require(any(path_key(path.parent.parent) == path_key(root) for root in roots),
+                "invalid_schema", "Judgements require judgements/<name>/JUDGEMENT.md in the principles Skill.", str(path))
+        identity = f"core:judgement:{path.parent.name}"
     else:
         identity = header.get("resourceId", f"{provider}:{kind}:{path.parent.name}")
     schemas.validate("urn:harness:guides#/$defs/guideId", identity)
     require(identity.split(":")[:2] == [provider, kind], "identity_conflict",
             f"Guide ID must match its package and entry kind: {identity}", str(path))
-    return Guide(identity, kind, path, source, header)
+    return Guide(identity, kind, path, source.root, header)
 
 
 class GuideCatalog:
-    def __init__(self, packages: dict[str, ProviderPackage], schemas: SchemaCatalog) -> None:
+    def __init__(self, packages: dict[str, ProviderPackage], schemas: SchemaCatalog, *,
+                 pending_headers: Mapping[Path, dict] | None = None) -> None:
         self.packages = packages
         self._guides: dict[str, Guide] = {}
         physical: set[str] = set()
+        headers = {path_key(path): header for path, header in (pending_headers or {}).items()}
         for package in packages.values():
-            self._index_package(package, schemas, physical)
+            self._index_package(package, schemas, physical, headers)
+        self._guides = dict(sorted(self._guides.items()))
+        self._branches = {(guide.path.parent.name, branch["branchId"])
+                          for guide in self._guides.values() if guide.kind == "judgement"
+                          for branch in guide.header["branches"]}
 
-    def _index_package(self, package: ProviderPackage, schemas: SchemaCatalog, physical: set[str]) -> None:
+    def _index_package(self, package: ProviderPackage, schemas: SchemaCatalog, physical: set[str],
+                       pending_headers: Mapping[str, dict]) -> None:
         for source in package.sources:
             for path in source.resource_paths:
-                guide = _guide(path, package, schemas, source.root)
+                physical_key = path_key(path)
+                header = pending_headers[physical_key] if physical_key in pending_headers else guide_header(path, schemas)
+                guide = _guide(path, package, schemas, source, header)
                 require(guide.resource_id not in self._guides, "resource_conflict",
                         f"Duplicate guide ID: {guide.resource_id}", str(guide.path))
-                require(path_key(guide.path) not in physical, "resource_conflict",
+                require(physical_key not in physical, "resource_conflict",
                         f"Guide entry has multiple source paths: {guide.path}")
-                physical.add(path_key(guide.path))
+                physical.add(physical_key)
                 self._guides[guide.resource_id] = guide
 
     @classmethod
@@ -83,8 +101,7 @@ class GuideCatalog:
         exact = self._guides.get(identity)
         if exact is not None:
             return exact
-        candidates = [self._guides[key] for key in sorted(self._guides)
-                      if key.rsplit(":", 1)[-1] == identity]
+        candidates = [guide for key, guide in self._guides.items() if key.rsplit(":", 1)[-1] == identity]
         require(bool(candidates), "invalid_reference", f"Guide unavailable: {identity}. Use handbook list.")
         require(len(candidates) == 1, "resource_conflict",
                 f"Guide name is ambiguous: {identity}. Use a full ID.",
@@ -92,20 +109,63 @@ class GuideCatalog:
         return candidates[0]
 
     def scopes(self, kind: str | None = None) -> dict:
-        return {"ok": True, "scopes": sorted({guide.scope for guide in self._guides.values()
-                                             if kind is None or guide.kind == kind})}
+        scopes: set[str] = set()
+        for guide in self._guides.values():
+            if kind == "judgement":
+                if not guide.judgement_branches:
+                    continue
+                self.validate_principle_references(guide)
+            elif kind is not None and kind != guide.kind:
+                continue
+            if guide.scope is not None:
+                scopes.add(guide.scope)
+        return {"scopes": sorted(scopes)}
+
+    def _require_branch(self, principle_id: str, judgement: str, branch_id: str) -> None:
+        require((judgement, branch_id) in self._branches,
+                "invalid_reference", f"{principle_id} references unknown judgement branch {judgement}/{branch_id}.",
+                principle_id, f"core:judgement:{judgement}", branch_id)
+
+    def validate_principle_references(self, guide: Guide) -> None:
+        for ref in guide.judgement_branches:
+            self._require_branch(guide.resource_id, ref["judgement"], ref["branchId"])
+
+    def _judgement_menu(self, names: set[str]) -> list[dict]:
+        members: dict[str, dict[str, list[dict[str, str]]]] = {name: {} for name in names}
+        for guide in self._guides.values():
+            for ref in guide.judgement_branches:
+                name, branch_id = ref["judgement"], ref["branchId"]
+                if name in members:
+                    self._require_branch(guide.resource_id, name, branch_id)
+                    members[name].setdefault(branch_id, []).append(guide.summary())
+        menu = []
+        for name in sorted(names):
+            definition = self._guides[f"core:judgement:{name}"].header
+            resources = members[name]
+            branches = [{"when": branch["when"], "resources": resources[branch["branchId"]]}
+                        for branch in definition["branches"] if branch["branchId"] in resources]
+            menu.append({"question": definition["question"], "branches": branches})
+        return menu
 
     def list(self, kind: str | None = None, scopes: Sequence[str] = ()) -> dict:
         requested = set(scopes)
-        values = []
-        for identity in sorted(self._guides):
-            guide = self._guides[identity]
-            if kind is not None and kind != guide.kind:
-                continue
-            if requested and guide.scope not in requested:
-                continue
-            values.append({"resourceId": guide.resource_id, "description": guide.header["description"]})
-        return {"ok": True, "resources": values}
+        scope_kind = "principle" if kind == "judgement" else kind
+        scoped = [guide for guide in self._guides.values() if guide.scope is not None
+                  and (scope_kind is None or guide.kind == scope_kind)
+                  and (not requested or guide.scope in requested)]
+        names = {ref["judgement"] for guide in scoped for ref in guide.judgement_branches}
+        if kind == "judgement":
+            definitions = [guide for guide in self._guides.values() if guide.kind == kind]
+            if requested:
+                for guide in scoped:
+                    self.validate_principle_references(guide)
+                definitions = [guide for guide in definitions if guide.path.parent.name in names]
+            return {"resources": [guide.summary() for guide in definitions]}
+
+        result = {"resources": [guide.summary() for guide in scoped if not guide.judgement_branches]}
+        if names:
+            result["judgements"] = self._judgement_menu(names)
+        return result
 
     def _closure(self, identity: str, ancestors: tuple[str, ...], selected: dict[str, Guide]) -> None:
         require(identity not in ancestors, "invalid_reference",
@@ -127,15 +187,14 @@ class GuideCatalog:
         selected: dict[str, Guide] = {}
         for identity in selected_ids:
             self._closure(identity, (), selected)
-        values = [{**item.description(), "content": item.path.read_text(encoding="utf-8-sig")}
-                  for item in selected.values()]
-        result = {"ok": True, "selectedIds": selected_ids, "resources": values}
-        if len(inputs) == 1:
-            result["selected"] = selected_ids[0]
-        return result
+        return {"resources": [
+            {"resourceId": guide.resource_id, "content": guide.path.read_text(encoding="utf-8-sig")}
+            for guide in selected.values()
+        ]}
 
     def validate(self) -> dict:
         for identity in self._guides:
             self._closure(identity, (), {})
-        return {"ok": True, "checkedSources": sorted({str(package.root) for package in self.packages.values()}),
+            self.validate_principle_references(self._guides[identity])
+        return {"checkedSources": sorted({str(package.root) for package in self.packages.values()}),
                 "resourceIds": sorted(self._guides)}

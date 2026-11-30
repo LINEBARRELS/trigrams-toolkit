@@ -1,6 +1,6 @@
-# 公共工具与项目接入
+# CLI 与项目接入
 
-公共源码位于 `src/trigrams_toolkit/`。四个公共命令为 plan-toolkit、project-state、handbook、harness-install，由同一 Python 包的标准 console script 提供。
+`src/trigrams_toolkit/` 下的 Python 包提供四个 CLI。`handbook` 和 `project-state` 用于日常资料查阅与架构登记。`plan-toolkit` 用于 `flow` 模式的 Plan 工作流，`harness-install` 用于项目接入、扩展装配和旧状态归档。
 
 ## 分发与运行边界
 
@@ -20,11 +20,13 @@ Python 最低版本为 3.11，运行与开发依赖在 `pyproject.toml` 单点�
 
 ## 项目根
 
-四个公共 CLI 以进程当前目录的实际路径作为项目根。业务命令须在目标项目根执行，各 Git worktree 使用各自根目录。可从任意目录用 `-h` 或 `--help` 查看帮助，用 `-v` 或 `--version` 查看版本。Plan 的成果查询将同一个根交给 Project State 服务。
+`handbook`、`project-state` 和 `plan-toolkit` 向上查找 `.agents/harness.json`，未找到时使用当前目录。`harness-install` 以当前目录为项目根。各 Git worktree 使用各自的项目根。Plan 的成果查询将同一个根交给 Project State 服务。
+
+四个 CLI 均可在任意目录用 `-h` 或 `--help` 查看帮助，用 `-v` 或 `--version` 查看版本。
 
 ## 资料与安装
 
-handbook 只发现 WORKBOOK.md 和 PRINCIPLE.md。workbook 头维护 name、description 及按需 resourceId、includes；includes 可递归包含 workbook 与 principle。principle 采用 principles/<scope>/<principle>/PRINCIPLE.md，名称、scope 和 ID 从包与目录派生，头信息只接受 description；单条加载只返回自身。list 每项只返回 resourceId、description；load 可批量读取入口，保留正文、来源、入口和 workbook 依赖。Package 声明来源、资料根、成果类型、关系和安装材料。Skill 由宿主发现。
+handbook 发现 WORKBOOK.md、PRINCIPLE.md 和 JUDGEMENT.md。全局 principles Skill 的 judgements/<name>/JUDGEMENT.md 维护 question 与分支。各来源的原则可通过 judgementBranches 引用稳定的 judgement 与 branchId。list 在 resources[] 列出常规候选，在 judgements[] 按场景补齐跨 scope 的条件候选。list --kind judgement 可查定义。load 在 resources[] 中返回完整 ID 和全文，仅 workbook 的 includes 会递归加载显式依赖。Package 声明来源、资料根、成果类型、关系和安装材料。Skill 由宿主发现。
 
 `harness-install install preview` 预览项目快照变更，`harness-install install apply` 核对来源声明、路径归属及安装基线后应用。最近一次备份与回执保存在 `.harness/previous`，捕获写入错误后回退。`harness-install archive PATH...` 把明确选择的项目内相对路径原样移入当前项目的 `.harness-archive`，再使用当前工具重建。
 

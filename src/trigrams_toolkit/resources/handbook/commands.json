@@ -5,12 +5,12 @@
     {
       "name": "scopes",
       "mutation": false,
-      "usage": "scopes [--kind workbook|principle]"
+      "usage": "scopes [--kind workbook|principle|judgement]"
     },
     {
       "name": "list",
       "mutation": false,
-      "usage": "list [--kind workbook|principle] [--scope SCOPE]"
+      "usage": "list [--kind workbook|principle|judgement] [--scope SCOPE [SCOPE ...]]"
     },
     {
       "name": "load",

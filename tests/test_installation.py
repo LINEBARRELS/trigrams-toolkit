@@ -125,8 +125,8 @@ class InstallationTests(unittest.TestCase):
                                     env=environment, cwd=self.project if cwd is None else cwd, timeout=30)
             self.assertTrue(result.stdout, result.stderr.decode(errors="replace"))
             response = json.loads(result.stdout)
-            self.assertEqual(response["ok"], ok, response)
-            self.assertEqual(result.returncode, 0 if ok else 1)
+            self.assertEqual(result.returncode, 0 if ok else 1, response)
+            self.assertEqual(set(response), {"operation", "requestId", "data" if ok else "error"})
             return response["data"] if ok else response["error"]
 
         preview = run(["preview"], self.parameters)

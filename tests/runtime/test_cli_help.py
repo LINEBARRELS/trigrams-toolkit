@@ -122,7 +122,7 @@ class PublicCliHelpTests(unittest.TestCase):
         archive = self.invoke(installation_main, ["archive", "-h"])[1]
         self.assertIn("Arguments:\n", archive)
         self.assertIn("archive PATH [PATH ...]", archive)
-        self.assertIn("exit 0", archive.lower())
+        self.assertIn("archive directory and original relative paths", archive)
         for command in ("scopes", "list", "load", "validate", "import-principle"):
             text = self.invoke(global_main, [command, "-h"])[1]
             self.assertNotIn("--config", text)

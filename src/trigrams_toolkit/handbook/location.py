@@ -11,6 +11,7 @@ from trigrams_toolkit.shared.schema import SchemaCatalog
 from trigrams_toolkit.shared.serialization import read_json
 from .package import ProviderPackage, load_packages, manifest_owner, package_manifest
 from .skill_sources import global_core
+from .model import ENTRY_KINDS
 from .sources import ProviderSource
 
 
@@ -49,7 +50,7 @@ def _installed_extension(project: Path, item: dict, managed: list[dict],
         return ProviderPackage(container, manifest, ())
     starts = [PurePosixPath(prefix, name) for name in manifest["resourceRoots"]]
     entries = tuple(_snapshot_file(project, rel) for rel in sorted(records)
-                    if PurePosixPath(rel).name in ("WORKBOOK.md", "PRINCIPLE.md")
+                    if PurePosixPath(rel).name in ENTRY_KINDS
                     and any(PurePosixPath(rel).is_relative_to(start) for start in starts))
     return ProviderPackage(container, manifest, (ProviderSource(container, "installed-resource", entries),))
 
@@ -62,8 +63,8 @@ def installed_extensions(project: Path, record: dict | None, schemas: SchemaCata
             for item in record["extensions"]]
 
 
-def sources_for_project(project: Path, schemas: SchemaCatalog,
-                        agent: str | None = None) -> dict[str, ProviderPackage]:
+def sources_for_project(project: Path, schemas: SchemaCatalog, agent: str | None = None, *,
+                        project_package: ProviderPackage | None = None) -> dict[str, ProviderPackage]:
     """Resolve current provider declarations without Plan or Registry reads."""
     project = project.resolve()
     record = read_installation(project, schemas)
@@ -73,7 +74,8 @@ def sources_for_project(project: Path, schemas: SchemaCatalog,
         packages["core"] = core
     for package in installed_extensions(project, record, schemas):
         packages[manifest_owner(package.manifest)] = package
-    local = project_provider_root(project)
-    if local is not None:
+    if project_package is not None:
+        packages["project"] = project_package
+    elif (local := project_provider_root(project)) is not None:
         packages.update(load_packages([local], project, schemas))
     return dict(sorted(packages.items()))

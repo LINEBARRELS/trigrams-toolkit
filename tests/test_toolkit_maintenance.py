@@ -60,7 +60,7 @@ class MaintenanceContentTests(unittest.TestCase):
             self.assertLessEqual(non_empty_lines, 15, item["resourceId"])
             self.assertLessEqual(len(body), 800, item["resourceId"])
 
-        self.assertTrue(catalog.validate()["ok"])
+        self.assertIn(guide.resource_id, catalog.validate()["resourceIds"])
 
     def test_references_resolve_inside_current_source(self) -> None:
         extension = ROOT / "extensions/toolkit-maintenance"

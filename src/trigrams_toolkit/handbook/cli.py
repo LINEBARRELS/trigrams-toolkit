@@ -18,7 +18,6 @@ from trigrams_toolkit.project_context import discover_project_root
 from trigrams_toolkit.project_context.paths import resolve_project_path
 from trigrams_toolkit.resources import schema_paths
 from trigrams_toolkit.shared.schema import SchemaCatalog
-from trigrams_toolkit.shared.serialization import read_json
 from trigrams_toolkit.shared.skill_installations import AGENTS
 
 
@@ -38,20 +37,21 @@ def _parser() -> Parser:
     _agent_option(parser)
     parser.add_argument("-v", "--version", action="store_true", help="Show the deployed toolkit version.")
     commands = parser.add_subparsers(dest="command", parser_class=Parser, title="Commands")
-    descriptions = {"scopes": "List principle scope directories and workbook prefixes in the current project.",
-                    "list": "List only resourceId and description for each guide.",
-                    "load": "Read full IDs or unique short names, following workbook includes, with content and sources.",
-                    "validate": "Check guide layout, headers, identities and includes references.",
+    descriptions = {"scopes": "List visible scopes. Judgement scopes come from their referring principles.",
+                    "list": "List candidate resources and group conditional principles by judgement.",
+                    "load": "Return resource IDs and full content, following workbook includes.",
+                    "validate": "Check guide layout, headers, identities, includes and judgement branch references.",
                     "import-principle": "Import an approved draft into the project principle library."}
     for command, description in descriptions.items():
         child = commands.add_parser(command, help=description, description=description,
                                     formatter_class=HelpFormatter)
         _agent_option(child)
         if command in ("scopes", "list"):
-            child.add_argument("--kind", choices=("workbook", "principle"), help="Only list this kind.")
+            child.add_argument("--kind", choices=("workbook", "principle", "judgement"), help="Only list this kind.")
         if command == "list":
-            child.add_argument("--scope", action="append", default=[],
-                               help="Match an exact scope from scopes; repeat for a union; omit for all guides.")
+            child.add_argument("--scope", action="extend", nargs="+", default=[],
+                               help="Match one or more exact scopes from 'handbook scopes'. "
+                                    "Repeat to add scopes. Omit to skip scope filtering.")
         if command == "load":
             child.add_argument("id", nargs="+", metavar="ID",
                                help="Full guide IDs or unique short names (scope/principle for principles).")
@@ -60,9 +60,9 @@ def _parser() -> Parser:
             child.add_argument("--scope", required=True, help="Principle scope, using lowercase hyphenated tokens.")
             child.add_argument("--name", required=True, help="Principle name, using lowercase hyphenated tokens.")
             child.add_argument("--replace", action="store_true", help="Replace an existing principle; fail if absent.")
-        child.epilog = ("Output: JSON with resourceId, entryPath and operation; exit 0 on success, 1 on error. "
+        child.epilog = ("Output: JSON with resourceId, entryPath and operation. "
                         "Existing targets require --replace. Write failures report error.current."
-                        if command == "import-principle" else "Output: JSON; exit 0 on success, 1 on error.")
+                        if command == "import-principle" else "Output: JSON.")
     return parser
 
 
@@ -109,13 +109,13 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(result, ensure_ascii=False))
         return 0
     except ProtocolError as error:
-        result = {"ok": False, "error": {"code": error.code, "message": str(error)}}
+        result = {"error": {"code": error.code, "message": str(error)}}
         if error.conflicts:
             result["error"]["conflicts"] = list(error.conflicts)
         if error.current is not None:
             result["error"]["current"] = error.current
     except (OSError, ValueError) as error:
-        result = {"ok": False, "error": {"code": "io_error", "message": str(error)}}
+        result = {"error": {"code": "io_error", "message": str(error)}}
     print(json.dumps(result, ensure_ascii=False))
     return 1
 

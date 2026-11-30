@@ -2,17 +2,18 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from io import BytesIO
 from pathlib import Path
 from typing import Literal
 
 from trigrams_toolkit.shared.errors import ProtocolError, require
-from trigrams_toolkit.shared.files import atomic_write
-from .guide_headers import guide_header
+from trigrams_toolkit.shared.files import atomic_create, atomic_write
+from trigrams_toolkit.shared.paths import confined, path_key
+from trigrams_toolkit.shared.schema import SchemaCatalog
+from .guide_headers import read_guide_header
 from .guides import GuideCatalog
 from .location import sources_for_project
-from trigrams_toolkit.shared.paths import confined, path_key
 from .project_resources import prepare_project_resources
-from trigrams_toolkit.shared.schema import SchemaCatalog
 
 
 @dataclass(frozen=True)
@@ -22,8 +23,7 @@ class PrincipleImportResult:
     operation: Literal["created", "updated"]
 
     def as_dict(self) -> dict:
-        return {"ok": True, "resourceId": self.resource_id,
-                "entryPath": str(self.entry_path), "operation": self.operation}
+        return {"resourceId": self.resource_id, "entryPath": str(self.entry_path), "operation": self.operation}
 
 
 def import_principle(project: Path, source: Path, scope: str, name: str,
@@ -38,6 +38,7 @@ def import_principle(project: Path, source: Path, scope: str, name: str,
             schemas.validate("urn:harness:common#/$defs/token", token)
         except ProtocolError as error:
             raise ProtocolError("invalid_arguments", f"Invalid principle {label}: {token}") from error
+    identity = f"project:principle:{scope}/{name}"
     try:
         project, source = project.resolve(), source.resolve()
         entry = confined(project, f"docs/knowledge/principles/{scope}/{name}/PRINCIPLE.md")
@@ -45,30 +46,38 @@ def import_principle(project: Path, source: Path, scope: str, name: str,
         exists = entry.exists()
         require(not exists or not source.samefile(entry), "invalid_arguments",
                 "The draft and formal entry must be different files.", str(source))
-        raw = _draft_bytes(source, schemas)
+        raw, header = _read_draft(source, schemas)
         if replace:
             require(entry.is_file(), "invalid_reference", f"Replacement target is unavailable: {entry}", str(entry))
         else:
             require(not exists, "resource_conflict", f"Principle already exists; use --replace: {entry}", str(entry))
         declaration = prepare_project_resources(project, ["knowledge/principles"], schemas)
+        packages = sources_for_project(project, schemas, agent, project_package=declaration.package_with_entry(entry))
+        candidate_catalog = GuideCatalog(packages, schemas, pending_headers={entry: header})
+        _check_entry(candidate_catalog, identity, entry)
     except OSError as error:
         raise ProtocolError("io_error", f"Cannot prepare principle import: {error}") from error
 
-    identity = f"project:principle:{scope}/{name}"
     current = {"packagePath": str(declaration.path), "packageWritten": False,
                "entryPath": str(entry), "entryWritten": False}
     try:
         current["packageWritten"] = declaration.write()
         try:
-            atomic_write(entry, raw)
+            publish = atomic_write if replace else atomic_create
+            publish(entry, raw)
+        except FileExistsError as error:
+            if not replace and entry.is_file():
+                raise ProtocolError("resource_conflict", f"Principle already exists; use --replace: {entry}",
+                                    conflicts=(str(entry),)) from error
+            current["entryWritten"] = _written(entry, raw)
+            raise
         except OSError:
             current["entryWritten"] = _written(entry, raw)
             raise
         current["entryWritten"] = True
         packages = sources_for_project(project, schemas, agent)
         catalog = GuideCatalog.discover(list(packages.values()), project, schemas)
-        require(path_key(catalog.resolve(identity).path) == path_key(entry), "identity_conflict",
-                f"Imported identity resolves to another entry: {identity}")
+        _check_entry(catalog, identity, entry)
     except ProtocolError as error:
         raise ProtocolError(error.code, str(error), conflicts=error.conflicts,
                             current={**current, **(error.current or {})}) from error
@@ -77,18 +86,25 @@ def import_principle(project: Path, source: Path, scope: str, name: str,
     return PrincipleImportResult(identity, entry, "updated" if replace else "created")
 
 
-def _draft_bytes(source: Path, schemas: SchemaCatalog) -> bytes:
+def _check_entry(catalog: GuideCatalog, identity: str, entry: Path) -> None:
+    guide = catalog.resolve(identity)
+    require(path_key(guide.path) == path_key(entry), "identity_conflict",
+            f"Imported identity resolves to another entry: {identity}")
+    catalog.validate_principle_references(guide)
+
+
+def _read_draft(source: Path, schemas: SchemaCatalog) -> tuple[bytes, dict]:
     """Validate principle metadata and a nonblank UTF-8 body without rewriting."""
-    guide_header(source, schemas, kind="principle")
     raw = source.read_bytes()
+    stream = BytesIO(raw)
+    header = read_guide_header(stream, source, schemas, "principle")
     try:
-        lines = raw.decode("utf-8-sig").splitlines()
+        body = stream.read().decode("utf-8")
     except UnicodeError as error:
         raise ProtocolError("invalid_schema", f"Draft must be UTF-8: {source}", conflicts=(str(source),)) from error
-    closing = next(index for index, line in enumerate(lines[1:], 1) if line == "---")
-    require(bool("\n".join(lines[closing + 1:]).strip()), "invalid_schema",
+    require(bool(body.strip()), "invalid_schema",
             f"Principle draft body is empty: {source}", str(source))
-    return raw
+    return raw, header
 
 
 def _written(path: Path, raw: bytes) -> bool | None:

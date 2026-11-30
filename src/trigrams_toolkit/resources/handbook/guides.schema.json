@@ -4,8 +4,7 @@
   "title": "Work guide headers and resource manifests",
   "$defs": {
     "guideId": {
-      "type": "string",
-      "pattern": "^[a-z][a-z0-9-]*:(?:workbook:[a-z][a-z0-9-]*|principle:[a-z][a-z0-9]*(?:-[a-z0-9]+)*/[a-z][a-z0-9]*(?:-[a-z0-9]+)*)$"
+      "$ref": "urn:harness:common#/$defs/resourceId"
     },
     "version": {
       "type": "string",
@@ -235,9 +234,67 @@
       ],
       "properties": {
         "description": {
-          "type": "string",
-          "minLength": 1,
-          "pattern": "\\S"
+          "$ref": "urn:harness:common#/$defs/text"
+        },
+        "judgementBranches": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "judgement",
+              "branchId"
+            ],
+            "properties": {
+              "judgement": {
+                "$ref": "urn:harness:common#/$defs/token"
+              },
+              "branchId": {
+                "$ref": "urn:harness:common#/$defs/token"
+              }
+            }
+          }
+        }
+      }
+    },
+    "judgementHeader": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "question",
+        "branches"
+      ],
+      "properties": {
+        "question": {
+          "$ref": "urn:harness:common#/$defs/text"
+        },
+        "branches": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "branchId",
+              "when"
+            ],
+            "properties": {
+              "branchId": {
+                "$ref": "urn:harness:common#/$defs/token"
+              },
+              "when": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "$ref": "urn:harness:common#/$defs/text"
+                }
+              }
+            }
+          }
         }
       }
     }

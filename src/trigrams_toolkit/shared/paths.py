@@ -71,19 +71,34 @@ def is_link(path: Path) -> bool:
             (sys.platform == "win32" and info.st_reparse_tag == stat.IO_REPARSE_TAG_MOUNT_POINT))
 
 
-def files_under(root: Path, start: Path, *, exclude: Callable[[str], bool] | None = None) -> Iterator[Path]:
-    """Follow internal directory links once; reject cycles and outside targets."""
+def files_under(root: Path, start: Path, *, exclude: Callable[[str], bool] | None = None,
+                pending_file: Path | None = None) -> Iterator[Path]:
+    """Walk logical paths, optionally including a prospective file and its missing parents."""
+    pending = inside(root, pending_file) if pending_file is not None else None
+
     def visit(path: Path, ancestors: frozenset[str]) -> Iterator[Path]:
         if exclude is not None and exclude(path.relative_to(root).as_posix()):
             return
         resolved = inside(root, path)
         key = path_key(resolved)
         require(key not in ancestors, "invalid_reference", f"Directory link cycle: {path}")
-        if resolved.is_file():
+        if resolved.is_file() or resolved == pending:
+            if pending is not None and resolved in pending.parents:
+                raise NotADirectoryError(f"File obstructs the pending entry: {path}")
             yield path
             return
-        require(resolved.is_dir(), "invalid_reference", f"Source path is unavailable: {path}")
-        for child in sorted(path.iterdir()):
+        contains_pending = pending is not None and pending.is_relative_to(resolved)
+        if resolved.is_dir():
+            children = list(path.iterdir())
+        else:
+            require(contains_pending and not resolved.exists(), "invalid_reference", f"Source path is unavailable: {path}")
+            children = []
+        if contains_pending and pending is not None:
+            # Project the next component through this logical directory, including internal links.
+            child = path / pending.relative_to(resolved).parts[0]
+            if child not in children:
+                children.append(child)
+        for child in sorted(children):
             yield from visit(child, ancestors | {key})
 
     yield from visit(start, frozenset())

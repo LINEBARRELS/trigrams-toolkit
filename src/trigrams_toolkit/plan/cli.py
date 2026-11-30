@@ -49,7 +49,7 @@ def parser() -> Parser:
             ("cancel", "Record a cancellation reason.")):
         command = commands.add_parser(operation, help=description, description=description,
                                       formatter_class=HelpFormatter,
-                                      epilog="Output: JSON; exit 0 on success, 1 on error.")
+                                      epilog="Output: JSON.")
         command.add_argument("plan", metavar="PLAN", type=Path, help="Plan directory within the current project root.")
         if operation not in ("validate", "get-task"):
             command.add_argument("target", metavar="TASK", nargs="?",
@@ -120,16 +120,16 @@ def main(argv: Sequence[str] | None = None) -> int:
         sys.stdout.reconfigure(encoding="utf-8")
     try:
         invocation = parse_invocation(arguments)
-        response = {"ok": True, "data": dispatch(invocation)}
+        exit_code, response = 0, {"data": dispatch(invocation)}
     except SystemExit as result:
         return int(result.code or 0)
     except ProtocolError as error:
         issues = getattr(error, "issues", [{"code": error.code, "message": str(error)}])
-        response = {"ok": False, "error": {"code": error.code, "message": str(error), "issues": issues}}
+        exit_code, response = 1, {"error": {"code": error.code, "message": str(error), "issues": issues}}
     except (OSError, UnicodeError) as error:
-        response = {"ok": False, "error": {"code": "io_error", "message": str(error)}}
+        exit_code, response = 1, {"error": {"code": "io_error", "message": str(error)}}
     print(json.dumps(response, ensure_ascii=False, allow_nan=False))
-    return 0 if response["ok"] else 1
+    return exit_code
 
 
 if __name__ == "__main__":

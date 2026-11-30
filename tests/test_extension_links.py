@@ -21,6 +21,31 @@ class ExtensionSourceTests(unittest.TestCase):
     def catalog(self):
         return GuideCatalog(sources_for_project(self.project, self.schemas), self.schemas)
 
+    def test_snapshot_principles_share_core_judgements_with_preview_and_handbook(self):
+        core = self.profile / ".agents/skills/principles"
+        write_skill(core, "principles")
+        (core / "principles").mkdir()
+        definition = core / "judgements/boundary/JUDGEMENT.md"
+        fixture.write(definition, b"---\nquestion: Which boundary?\nbranches:\n"
+                                  b"- branchId: external\n  when: [External service]\n---\n")
+        manifest = read_json(self.extra / "extension.json")
+        fixture.write(self.extra / "extension.json", {**manifest, "resourceRoots": ["principles", "workbooks"]})
+        leaf = self.extra / "principles/design/adapter/PRINCIPLE.md"
+        raw = b"---\ndescription: Adapt service calls.\njudgementBranches:\n- judgement: boundary\n  branchId: external\n---\n"
+        fixture.write(leaf, raw.replace(b"external", b"missing"))
+        self.assert_code("invalid_reference", self.candidate)
+        self.assertFalse(self.snapshot.exists())
+
+        fixture.write(leaf, raw)
+        self.apply(self.candidate())
+        catalog = self.catalog()
+        expected = {"question": "Which boundary?", "branches": [
+            {"when": ["External service"], "resources": [
+                {"resourceId": "extra:principle:design/adapter", "description": "Adapt service calls."}]}]}
+        self.assertEqual(catalog.list("principle", ["design"])["judgements"], [expected])
+        self.assertEqual(catalog.resolve("core:judgement:boundary").path, definition)
+        self.assertTrue(catalog.resolve("design/adapter").path.is_relative_to(self.snapshot))
+
     def test_source_upgrade_is_visible_only_after_sync(self):
         self.apply(self.candidate())
         guide = self.extra / "workbooks/guide/WORKBOOK.md"

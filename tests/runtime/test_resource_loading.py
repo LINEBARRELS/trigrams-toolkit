@@ -24,18 +24,37 @@ class GuideCliTests(RuntimeCase):
 
     def test_commands_share_the_project_catalog(self) -> None:
         code, output = self.cli("scopes", "--kind", "workbook")
-        self.assertEqual((code, output), (0, {"ok": True, "scopes": ["programming", "research"]}))
+        self.assertEqual((code, output), (0, {"scopes": ["programming", "research"]}))
         code, output = self.cli("list", "--kind", "workbook",
                                 "--scope", "research", "--scope", "programming")
         self.assertEqual(code, 0, output)
         self.assertEqual(len(output["resources"]), 2)
         code, output = self.cli("load", "research")
         self.assertEqual(code, 0, output)
-        self.assertEqual(output["selected"], "core:workbook:research")
-        self.assertEqual(output["selectedIds"], [output["selected"]])
+        self.assertEqual(set(output), {"resources"})
+        self.assertEqual([item["resourceId"] for item in output["resources"]],
+                         ["core:principle:scale/limits", "core:workbook:research"])
         code, output = self.cli("validate")
         self.assertEqual(code, 0, output)
         self.assertEqual(len(output["resourceIds"]), 3)
+
+    def test_list_accepts_multiple_values_per_scope_option(self) -> None:
+        self.guide("review", "workbook")
+        self.refresh()
+        expected = (0, {"resources": [
+            {"resourceId": "core:workbook:programming", "description": "Use programming."},
+            {"resourceId": "core:workbook:research", "description": "Use research."},
+        ]})
+        scope_options = (
+            ("--scope", "research", "programming"),
+            ("--scope", "research", "--scope", "programming"),
+            ("--scope", "research", "programming", "--scope", "research"),
+        )
+        for options in scope_options:
+            with self.subTest(options=options):
+                self.assertEqual(self.cli("list", "--kind", "workbook", *options), expected)
+        code, output = self.cli("list", "--scope")
+        self.assertEqual((code, output["error"]["code"]), (1, "invalid_arguments"))
 
     def test_batch_uses_one_catalog_and_deduplicates_inputs_and_dependencies(self) -> None:
         self.guide("programming", "workbook", {"includes": ["core:workbook:research"]})
@@ -50,14 +69,11 @@ class GuideCliTests(RuntimeCase):
         self.assertEqual(code, 0, output)
         project_root.assert_called_once_with()
         discover.assert_called_once()
-        self.assertEqual(output["selectedIds"], ["core:workbook:programming", "core:workbook:research"])
-        self.assertNotIn("selected", output)
+        self.assertEqual(set(output), {"resources"})
+        self.assertTrue(all(set(item) == {"resourceId", "content"} for item in output["resources"]))
         self.assertEqual([item["resourceId"] for item in output["resources"]],
                          ["core:principle:scale/limits", "core:workbook:research", "core:workbook:programming"])
-        code, output = self.cli("load", "research", "core:workbook:research")
-        self.assertEqual(code, 0, output)
-        self.assertEqual(output["selectedIds"], ["core:workbook:research"])
-        self.assertNotIn("selected", output)
+        self.assertEqual(self.cli("load", "research", "core:workbook:research"), self.cli("load", "research"))
 
     def test_batch_failures_are_atomic_and_ambiguous_candidates_can_be_retried(self) -> None:
         extra = self.root / "extra"
@@ -74,7 +90,8 @@ class GuideCliTests(RuntimeCase):
         self.assertEqual(candidates, ["aaa:workbook:research", "core:workbook:research"])
         code, output = self.cli("load", *candidates)
         self.assertEqual(code, 0, output)
-        self.assertEqual(output["selectedIds"], candidates)
+        self.assertEqual([item["resourceId"] for item in output["resources"]],
+                         [candidates[0], "core:principle:scale/limits", candidates[1]])
         self.guide("programming", "workbook", {"includes": ["core:workbook:research"]})
         self.guide("research", "workbook", {"includes": ["core:workbook:programming"]})
         for ids in (("core:workbook:research", "missing"), ("aaa:workbook:research", "programming")):
