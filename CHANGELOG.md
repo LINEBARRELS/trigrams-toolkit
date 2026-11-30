@@ -2,6 +2,13 @@
 
 本页记录工具包版本，版本号以 `toolkit.json` 为准。CLI 版本以 `pyproject.toml` 为准，见 [CLI 更新记录](docs/cli-changelog.md)。
 
+## 0.7.0
+
+- `principles` 按场景列出抽象与边界深度、代码库变更策略的候选原则。升级 Skill 和扩展快照前，先将 CLI 升级到 `0.7.0`。[原则 Skill](skills/principles/SKILL.md) · [CLI 更新记录](docs/cli-changelog.md#070)
+- `architect` 按设计问题查阅原则。组合原则细化了业务实体采用组合、类型判别和架构基类采用继承的条件。`program-guard-setup` 用独立指引说明代码规模和嵌套检查。[架构设计 Skill](skills/architect/SKILL.md) · [组合原则](skills/principles/principles/programming-design-abstraction/prefer-composition-over-inheritance/PRINCIPLE.md) · [代码规模与嵌套](skills/program-guard-setup/references/code-size-and-nesting.md)
+- `execute-plan` 明确子代理可按 Stub 的工作范围补查原则。Flow 规划与审核指引更新了同步失败和 Spec 定位失败的判断方式。[Agile 执行约束](skills/execute-plan/references/agile/dev-constraints.md) · [Flow 规划格式](skills/to-plan/references/flow/format.md) · [Flow 审核](skills/to-plan/references/flow/test-review.md)
+- 新增 ARD 与四个 CLI 的 Implementation Spec，记录模块职责、公开契约和关键运行流程。[架构职责](docs/ARD.md) · [CLI 实现设计](DEVTECH.md)
+
 ## 0.6.4
 
 - `architect` 在 DEVTECH 中记录架构层的工程载体、引用方向和组合根位置。Implementation Spec 按 DEVTECH 约束依赖接口，并明确领域模型和应用编排的职责。[架构设计 Skill](skills/architect/SKILL.md) · [DEVTECH 模板](skills/workbook/workbooks/project-setup/assets/templates/DEVTECH.md) · [Implementation Spec 模板](skills/architect/references/templates/implementation-spec.temp.md)

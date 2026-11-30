@@ -1,5 +1,5 @@
 ---
-description: 明确 Stub 的概念定义与定位。
+description: 在 Plan 中划定 Stub 交付单元、拆分可独立验证的工作边界或核对 Stub 正交性时使用。
 ---
 # 按可独立验证的交付边界划定 Stub
 

@@ -49,7 +49,7 @@ includes:
 | 1. 仓库登记与包边界 | 核对 `toolkit.json` 指向唯一包根 `assets/`，无散落清单、生成物缓存或退役打包物 | `maintenance-extension/keep-extension-self-contained-in-setup-assets`、`scripts/verify_toolkit.py` |
 | 2. Setup 入口契约 | 核对 `extension-setup-<name>/SKILL.md` 四段正交结构、`disable-model-invocation: true` 及 `agents/openai.yaml` | `maintenance-extension/structure-extension-setup-as-orthogonal-increment`、`tests/test_toolkit_validation.py` |
 | 3. 清单 Schema 与隔离 | 核对 `assets/extension.json` 符合 Schema、`<ext>:*` 前缀隔离及 `install` 安全边界 | `maintenance-extension/isolate-extension-namespace-and-manifest-contracts`、`guides.schema.json` |
-| 4. 资源布局与引用闭包 | 核对 `principles/` 两级目录与纯 `description` 头、`WORKBOOK.md` 头与 `includes` 闭包、`assets/` 封闭链接及规则标签完整闭合 | `maintenance-knowledge` 与 `maintenance-workbook` 两个 scope 下的原则、`maintenance/keep-reference-chains-reachable-and-complete` |
+| 4. 资源布局与引用闭包 | 核对 `principles/` 两级目录、入口头及指向 core judgement 的分支引用、`WORKBOOK.md` 头与 `includes` 闭包、`assets/` 封闭链接及规则标签完整闭合 | `maintenance-knowledge` 与 `maintenance-workbook` 两个 scope 下的原则、`maintenance/keep-reference-chains-reachable-and-complete` |
 | 5. 领域 Skill 与说明对齐 | 核对扩展内全部 `skills/*/SKILL.md` 命名一致且全仓无重名，核对 `README.md` 与 Setup 列举和 `assets/` 实存一致 | `maintenance-skill` scope 下的原则、实存目录比对 |
 | 6. 工具链实测与快照验证 | 实跑 `PYTHONPATH=src python scripts/verify_toolkit.py`（改协议或 Schema 时加跑 `scripts/check_protocols.py`）；改 `WORKBOOK.md` 时推演一次 `agile` 与 `flow` 规则抽取及原则可达性；涉快照或发布时核对 `harness-install`、`handbook validate`/`list`/`load` 与 `tasks.py check-release` | `maintenance-extension/separate-extension-source-from-installed-snapshot`、实际命令退出码与 JSON 输出 |
 
@@ -73,7 +73,7 @@ includes:
 1. `toolkit.json` 登记、`assets/` 唯一包根及禁用产物清理情况；
 2. `extension-setup-<name>/SKILL.md` 四段结构、`disable-model-invocation: true` 及 `agents/openai.yaml`；
 3. `assets/extension.json` Schema、`<ext>:*` 前缀隔离及 `install` 安全边界；
-4. `principles/` 两级目录与纯 `description` 头、`WORKBOOK.md` 头与 `includes` 闭包、`assets/` 封闭链接及规则标签闭合；
+4. `principles/` 两级目录、入口头及指向 core judgement 的分支引用、`WORKBOOK.md` 头与 `includes` 闭包、`assets/` 封闭链接及规则标签闭合；
 5. 扩展内 `SKILL.md`、`README.md`、Setup 入口与 `assets/` 实存的一致性；
 6. `verify_toolkit.py`（及适用时的 `check_protocols.py`、`handbook validate`/`list`/`load`、关联单测、`tasks.py check-release`）的真实运行输出，以及 `WORKBOOK.md` 变更的场景推演证据。
 

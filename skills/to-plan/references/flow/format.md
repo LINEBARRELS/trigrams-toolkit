@@ -93,19 +93,7 @@ fills 已隐含等待安装，不必再在 uses 中重复同一 Stub。uses 可�
 
 直接编辑 summary 和 tasks，再运行 `plan-toolkit validate <Plan目录> --sync`。工具从文稿生成 plan.json 的声明快照，保留已有状态、note 与 reason；新增 Task 为 pending，Stub 状态从生产者的 done 记录推导。不要手抄快照或手改状态。
 
-同步结果按以下分支处理：
-
-```python
-while True:
-    退出码, 结果 = 运行("plan-toolkit validate <Plan目录> --sync")
-    if 退出码 == 0 and 结果["ok"] and 结果["data"]["valid"]:
-        break
-    if 错误可通过本次文稿修订解决:
-        按错误中的问题定位修正文稿()
-    else:
-        交付实际错误与恢复条件()
-        return
-```
+同步失败时，按错误定位修正文稿并重新同步。若本次修订无法解决问题，交付实际错误与恢复条件。
 
 - 同步只在候选通过检查后写入。状态损坏、正在执行或已完成 Task 的调度声明变动、已开工 Task 被删除时，不会静默覆盖进展。
 - 改变已完成工作时优先使用后续 Task。

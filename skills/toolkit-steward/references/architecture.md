@@ -11,10 +11,12 @@
 | **Skill** | 调查、规划、执行、审核、解释和维护；读取依据并调用工具 |
 | **workbook** | 针对特定工作领域定义适用条件、输入、工作流程、工序切分、Stub 交接与验收|
 | **principle** | 提供特定工作范围内普适的判断标准 |
+| **judgement** | 描述同一判断对象的场景分支，为 Agent 提供候选原则 |
 | **Artifact** | 保存正式设计与交付物；正文单点维护，身份与关系进入登记库 |
 | **Plan / Stub / Task** | Plan 统筹目标与 Stub 范围边界；`agile` 模式以单份 `summary.md` 规划、执行期按 Stub 建 `Sxx/` 子目录沉淀交付与审核，`flow` 模式额外拆分为 `tasks/Txx/` 并由 `plan-toolkit` 校验拓扑 |
 | **项目知识** | 保存项目 principle、规划决策、关键变更和模块建议，按用途维护 |
-| **公共工具** | 维护身份、定位、Flow Plan 状态、资料检索与安装归属 |
+| **常用 CLI** | `handbook` 提供资料检索与加载，`project-state` 提供架构身份登记与成果定位 |
+| **专项 CLI** | `plan-toolkit` 服务于 `flow` 模式的 Plan 工作流，`harness-install` 服务于项目接入、扩展装配与旧状态归档 |
 | **extensions** | 扩展补充领域 Skill、workbook、principle 与可选成果类型 |
 
 简单问答和单步工作不必强行创建 plan。多阶段工作、跨角色交接或持续追踪通过 Plan 组织：日常开发工作默认采用 `agile` 模式，复杂多模块开发按需采用 `flow` 模式。
@@ -24,11 +26,13 @@
 - **渐进式加载（Progressive Disclosure）**：principle 和 workbook 通过对应 Skill 按范围或稳定 ID 按需加载，资源内部可使用相对路径；指定资源或能力缺失时，返回缺项与影响范围。
 - **上下文隔离模式**：复杂知识查询与多维建议按对应 Skill 的隔离要求执行。`how`、`why`、`effect` 推荐使用子代理，也可在主线程完成；`toolkit-steward` 的咨询分流与主线程执行边界由其 [Skill 入口](../SKILL.md)规定，主线程只加载当前问题所需资料。
 
-## 3. principle 与 workbook 机制
+## 3. principle、judgement 与 workbook
 
-内置 principle 采用 `principles/<scope>/<principle>/PRINCIPLE.md` 两级目录：一级目录为完整 scope，二级英文小写连字符目录为原则名称，由来源与目录派生 `<source>:principle:<scope>/<principle>`。principle 头信息只接受 `description`，单条保存完整判断、条件与必要例外，加载时只返回自身。项目原则草稿保存于 `docs/research/principle-drafts/`，不参与正式索引；经用户审定批准后通过 `handbook import-principle` 入库，清单声明由 CLI 自动维护。
+内置 principle 采用 `principles/<scope>/<name>/PRINCIPLE.md` 两级目录，完整 ID 为 `<source>:principle:<scope>/<name>`。头部声明 `description`，条件原则可通过 `judgementBranches` 引用 `{judgement, branchId}`。项目原则草稿存放在 `docs/research/principle-drafts/`，经用户审定后通过 `handbook import-principle` 写入正式库。
 
-Agent 按任务相关性从索引中选择原则；固定流程的必读原则由对应 workbook 的 `includes` 声明。workbook 可递归包含 workbook 与 principle，保留目录前缀分类与显式身份。编程设计与语言规则归内置 principle，中文技术文档标准由 `doc-polish` 单点维护。
+全局 `principles` Skill 在 `judgements/<name>/JUDGEMENT.md` 中维护问句与分支场景。core、扩展和项目原则共享这些定义。`handbook list --kind principle` 以 `judgements[]` 展开命中的问题及跨 scope 的可见候选。
+
+Agent 按实际场景选读原则正文，固定流程的必读资料由 workbook 的 `includes` 声明。只有 workbook 递归展开显式依赖，可引用三种资料。编程设计与语言规则归内置 principle，中文技术文档标准由 `doc-polish` 单点维护。
 
 - **来源发现**：`handbook` 独立发现目标 agent 全局 `principles`、`workbook` Skill 中的核心资料、项目已装配的 `.agents/extensions/<extension>/` 扩展快照资料，以及项目 `docs/resources.json` 声明的自建资料。
 - **冲突裁决**：principle 按正文适用条件使用；不同来源出现矛盾时明确条件、影响与待裁决问题，不通过目录顺序推导优先级。
@@ -52,7 +56,7 @@ Agent 按任务相关性从索引中选择原则；固定流程的必读原则�
 | 层次 | 职责与分发方式 |
 | --- | --- |
 | **core Skill** | 通用行为 Skill 及随 `principles`、`workbook` 携带的核心资料；通过 Vercel skills 全局安装到目标 agent |
-| **公共 CLI 工具** | 四个统一 Python CLI（`plan-toolkit`、`project-state`、`handbook`、`harness-install`）；通过包管理器安装，契约与核心类型随包交付 |
+| **CLI 包** | `trigrams-toolkit` 通过包管理器统一安装四个命令，随包交付契约和核心类型 |
 | **外部必需 Skill** | `answer-me-with-html` 与 `smell-check`。`harness-install install apply` 在首次装配、增补或同步时通过 Vercel skills 补齐目标 `agent` 的全局安装 |
 | **项目扩展与快照** | 扩展 Skill（含 `extension-setup-<extension>`）通过 Vercel skills 安装到项目；`harness-install` 将 `assets/` 装配为 `.agents/extensions/<extension>/` 快照，`.agents/harness.json` 记录版本与文件基线 |
 | **项目自有内容** | 正式成果、Plan、知识、自建资料（`docs/resources.json`）与本地配置 |

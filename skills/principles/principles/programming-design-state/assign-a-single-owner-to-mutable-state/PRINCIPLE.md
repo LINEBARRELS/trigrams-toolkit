@@ -1,5 +1,5 @@
 ---
-description: 管理可变状态、共享资源释放生命周期或并发同步策略时使用。
+description: 确定谁有权修改可变状态、谁负责释放资源，以及并发访问由谁协调。
 ---
 # Assign a Single Owner to Mutable State
 

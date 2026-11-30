@@ -35,6 +35,6 @@ metadata:
 
 1. 运行 `project-state register artifact <路径> --kind game:gameplay-spec [--module <ID>] [--feature <ID>...]`。路径取本次 `docs/gameplays/` 下的正式稿，归属取真实且已确定的 Module／Feature；无技术归属时独立登记。
 2. 取得登记返回的 ID，运行 `project-state relate <组合Spec> game:composes <被使用Spec> [--remove]`，按正文同步两端已登记玩法的直接关系。
-3. 核对每次退出码为 `0` 与 `ok: true`，成功后再消费身份或继续登记。写入结果不确定时，先用 `project-state` 只读查询核对已发生的写入，再决定继续或报告失败。
+3. 登记成功后再使用返回的 ID 或继续登记。写入结果不确定时，先用 `project-state` 只读查询核对已发生的写入，再决定继续或报告失败。
 
 玩法规则变化先更新 `docs/gameplays/` 下的正式 Spec 与相关验收，再交接受影响的消费者和在途工作。

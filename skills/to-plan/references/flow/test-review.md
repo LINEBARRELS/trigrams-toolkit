@@ -8,7 +8,7 @@
 
 运行 `plan-toolkit inspect <Plan目录>`，确认调用成功。从 `data.directory` 与 `data.tasks` 的 Task ID 定位 `tasks/<Task编号>/task.md`，读取声明和正文，并读取 summary 及关联 Stub 块。
 
-对本次交付或修订中带 `specs` 的 Task，运行 `plan-toolkit inspect <Plan目录> <Task编号>`，逐项核对 `data.specs[]` 的 `path` 或 `error`。外层 `ok: true` 不代表全部 Spec 已定位。
+对本次交付或修订中带 `specs` 的 Task，运行 `plan-toolkit inspect <Plan目录> <Task编号>`，逐项核对 `data.specs[]` 的 `path` 或 `error`。
 
 命令失败或输入缺失时，报告问题、位置与影响范围。受影响部分暂不通过，继续审核可独立判断的部分。
 

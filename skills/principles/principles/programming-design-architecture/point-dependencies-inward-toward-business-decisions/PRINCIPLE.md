@@ -1,5 +1,8 @@
 ---
 description: 设计架构层依赖方向、划分核心领域与基础设施边界或定义依赖接口时使用。
+judgementBranches:
+  - judgement: abstraction-and-boundary-depth
+    branchId: isolate-dependency
 ---
 # Point Dependencies Inward Toward Business Decisions
 

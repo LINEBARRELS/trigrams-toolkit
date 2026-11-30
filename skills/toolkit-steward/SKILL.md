@@ -1,6 +1,6 @@
 ---
 name: toolkit-steward
-description: 仅在任务明确涉及 Trigrams toolkit 体系时使用。解答工具包架构与组件分工，推荐适用的 Skill、workbook 和公共工具，诊断项目与环境状态，并引导项目配置、接入与扩展管理。
+description: 仅在任务明确涉及 Trigrams toolkit 体系时使用。解答工具包架构与组件分工，推荐适用的 Skill、workbook 和 CLI，诊断项目与环境状态，并引导项目配置、接入与扩展管理。
 metadata:
   harness-toolkit-type: workflow
 ---

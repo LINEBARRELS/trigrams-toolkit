@@ -8,5 +8,5 @@ description: 划分源文件职责边界、命名文件或分离模块公开入�
   1. Put one concept in each file: one primary type, or a group of small types and functions that collaborate closely and change together.
   2. Name the file after its primary concept.
   3. Store a module's public entry points separately from its internal implementation so that the parts available to external code are immediately apparent.
-  4. If a file is expected to exceed the line limit in the language-specific coding guidelines, split it by responsibility, not by line count.
+  4. Split oversized files by responsibility rather than by line count.
 - **Exceptions:** Generated code, pure data tables, and groups of related small types declared together according to language conventions.

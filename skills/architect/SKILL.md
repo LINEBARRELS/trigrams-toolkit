@@ -7,11 +7,22 @@ metadata:
 
 # architect
 
-使用 `principles` skill，加载 `programming-design-architecture` scope 下的全部原则。按设计问题选择其他 scope：抽象、状态建模、模块边界和目录组织分别查 `programming-design-abstraction`、`programming-design-state`、`programming-design-module` 和 `programming-design-repo`。涉及类型、属性、常量或公共签名声明时，从对应编程语言的 scope 中选取适用 principle。各种文档的保存路径默认使用 `DEVTECH.md`、`docs/ARD.md`、`docs/implementation-specs/` 和 `docs/research/`。
-
 ## 设计与文档
 
+各种文档的保存路径默认使用 `DEVTECH.md`、`docs/ARD.md`、`docs/implementation-specs/` 和 `docs/research/`。
+
 正式文档记录已确定的架构设计；未定方案与设计研讨归入研究目录。动笔编辑文档前使用 `doc-polish`。
+
+先阅读与本次工作相关的设计文档，结合用户目标和项目现状，明确本次的设计工作内容。再使用 `principles` skill 获取 `programming-design-architecture` scope 下适用于本次设计的原则。
+涉及下列设计问题时，按需补查额外的原则。
+
+| 设计问题 | scope |
+| --- | --- |
+| 选择抽象方式，判断是否需要接口或扩展点 | `programming-design-abstraction` |
+| 确定状态归属、不变量或派生关系 | `programming-design-state` |
+| 划分模块职责，确定公开接口与依赖边界 | `programming-design-module` |
+| 组织目录、源文件与模块入口 | `programming-design-repo` |
+| 声明类型、属性、常量或公共签名 | 目标编程语言的 scope |
 
 - **非正式的设计探索**：仅做前期调研或方案比选、不维护下方三种正式文档时，基于项目现状与设计目标比较候选方案，记录研究结论与待裁决问题，按主题保存至 `docs/research/` 下的可复用专题子文件夹。
 - **DEVTECH**：维护项目的技术栈、外部依赖、应用架构（`Architecture Layer`）、关键功能与算法设计描述、跨模块通用术语。
@@ -19,7 +30,7 @@ metadata:
   - 在“应用架构”章节中列明各 `Architecture Layer` 对应的代码工程载体、职责、引用关系、组合根位置及运行环境约束。
 - **ARD**：依据 `DEVTECH` 已确立的 `Architecture Layer` 清单，按下方格式规划并展示 `Module → Feature` 结构。若 `DEVTECH` 未定义 `Architecture Layer` 或现有分层无法覆盖本次变更，应先停工并通知用户在 `DEVTECH` 中确立或修订架构层。Module 与 Feature 名称使用 `kebab-case` 格式，职责简述使用用户语言；Feature 按行为职责正交划分。
   - **框架模块（`Arch`）**：定义承载工程底座的框架模块，作为代码落地的第一步。框架模块及其 Feature 规定工程的物理与运行形态（如包与工程管理、主循环与启动器、容器与依赖装配、层内公共底座契约），并决定各层业务模块的承载方式（如类、包、子工程或链接库）。全项目至少设置一个框架模块，其 Feature 仅列框架搭建关键点，不包含具体业务功能。
-  - **Spec 检索**：ARD 不列举模块对应的 Spec；运行 `project-state related <Module ID>`，检查退出码为 0 和 `ok: true` 后，读取 `data.items` 中 Artifact 的 `path`。从 Feature 查找所属模块资料时，先取 `locate <Feature ID>` 的 `data.moduleId` 或 `related <Feature ID>` 返回的 Module，再查询该 Module。
+  - **Spec 检索**：ARD 不列举模块对应的 Spec；运行 `project-state related <Module ID>`，从 `data.items` 读取 Artifact 的 `path`。从 Feature 查找所属模块资料时，先取 `locate <Feature ID>` 的 `data.moduleId` 或 `related <Feature ID>` 返回的 Module，再查询该 Module。
 
 ARD 节点格式如下；按实际结构重复 Module 与 Feature。框架模块在模块名后紧接 `（Arch）` 标注（登记 `project-state` 时传入的模块名称不含 `（Arch）`）；已登记节点填写真实 ID，尚未登记时省略 ID 括号，登记成功后回填。
 
@@ -66,7 +77,7 @@ ARD 节点格式如下；按实际结构重复 Module 与 Feature。框架模块
 
 登记 DEVTECH 或 ARD 时，运行 `project-state register artifact <文稿路径> --kind core:code-architecture`。
 
-更新 Spec 时沿用已有身份。每次登记检查退出码为 0 与 `ok: true`，成功后才回填 ID 或继续依赖该身份的登记；状态不确定时先通过 `project-state list`、`locate` 或 `related` 核对既有节点。具体参数与选项参考 `project-state <子命令> --help`。
+更新 Spec 时沿用已有身份。登记成功后再回填 ID 或继续使用该身份。写入结果不确定时先通过 `project-state list`、`locate` 或 `related` 核对既有节点。具体参数与选项参考 `project-state <子命令> --help`。
 
 ## 架构可视化汇报
 

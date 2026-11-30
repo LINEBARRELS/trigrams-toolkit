@@ -1,0 +1,172 @@
+{
+  "schemaVersion": 1,
+  "modules": [
+    {
+      "id": "module_KMWjJKo1Gj",
+      "name": "project-state"
+    },
+    {
+      "id": "module_NYm9eZ5V96",
+      "name": "plan-toolkit"
+    },
+    {
+      "id": "module_Pt5qVN2BUA",
+      "name": "handbook"
+    },
+    {
+      "id": "module_0PrfHPUumY",
+      "name": "harness-install"
+    }
+  ],
+  "features": [
+    {
+      "id": "feature_pnZtHTlel2",
+      "name": "entity-registration",
+      "moduleId": "module_KMWjJKo1Gj"
+    },
+    {
+      "id": "feature_afI6IsUnSs",
+      "name": "entity-query",
+      "moduleId": "module_KMWjJKo1Gj"
+    },
+    {
+      "id": "feature_rnIufYtKgp",
+      "name": "relation-management",
+      "moduleId": "module_KMWjJKo1Gj"
+    },
+    {
+      "id": "feature_eqGM5t4svq",
+      "name": "registry-validation",
+      "moduleId": "module_KMWjJKo1Gj"
+    },
+    {
+      "id": "feature_3paDh7pBMn",
+      "name": "plan-validation",
+      "moduleId": "module_NYm9eZ5V96"
+    },
+    {
+      "id": "feature_FLzP7wEskv",
+      "name": "task-readiness",
+      "moduleId": "module_NYm9eZ5V96"
+    },
+    {
+      "id": "feature_iet4S4IOIE",
+      "name": "progress-inspection",
+      "moduleId": "module_NYm9eZ5V96"
+    },
+    {
+      "id": "feature_nYo3Pqyz5e",
+      "name": "status-transitions",
+      "moduleId": "module_NYm9eZ5V96"
+    },
+    {
+      "id": "feature_rQAo5JcTnZ",
+      "name": "resource-discovery",
+      "moduleId": "module_Pt5qVN2BUA"
+    },
+    {
+      "id": "feature_wbruouB6JZ",
+      "name": "resource-loading",
+      "moduleId": "module_Pt5qVN2BUA"
+    },
+    {
+      "id": "feature_rhl5IHnVD4",
+      "name": "resource-validation",
+      "moduleId": "module_Pt5qVN2BUA"
+    },
+    {
+      "id": "feature_AdWOtucY6H",
+      "name": "principle-import",
+      "moduleId": "module_Pt5qVN2BUA"
+    },
+    {
+      "id": "feature_esdxDit3vQ",
+      "name": "extension-installation",
+      "moduleId": "module_0PrfHPUumY"
+    },
+    {
+      "id": "feature_ulLF4q6pXl",
+      "name": "global-skill-installation",
+      "moduleId": "module_0PrfHPUumY"
+    },
+    {
+      "id": "feature_27G4Cs2L2k",
+      "name": "project-archive",
+      "moduleId": "module_0PrfHPUumY"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "artifact_xwOWvbSuDw",
+      "kind": "core:code-architecture",
+      "title": "Trigrams toolkit 技术设计",
+      "locatorHint": "DEVTECH.md",
+      "identityMode": "frontmatter",
+      "featureIds": []
+    },
+    {
+      "id": "artifact_9O4lkgby9h",
+      "kind": "core:code-architecture",
+      "title": "Trigrams toolkit ARD",
+      "locatorHint": "docs/ARD.md",
+      "identityMode": "frontmatter",
+      "featureIds": []
+    },
+    {
+      "id": "artifact_jqaPSvjhU0",
+      "kind": "core:architecture-spec",
+      "title": "harness-install Implementation Spec",
+      "locatorHint": "docs/implementation-specs/harness-install.md",
+      "identityMode": "frontmatter",
+      "featureIds": [
+        "feature_esdxDit3vQ",
+        "feature_ulLF4q6pXl",
+        "feature_27G4Cs2L2k"
+      ],
+      "moduleId": "module_0PrfHPUumY"
+    },
+    {
+      "id": "artifact_qdOijFyOkE",
+      "kind": "core:architecture-spec",
+      "title": "handbook Implementation Spec",
+      "locatorHint": "docs/implementation-specs/handbook.md",
+      "identityMode": "frontmatter",
+      "featureIds": [
+        "feature_rQAo5JcTnZ",
+        "feature_wbruouB6JZ",
+        "feature_rhl5IHnVD4",
+        "feature_AdWOtucY6H"
+      ],
+      "moduleId": "module_Pt5qVN2BUA"
+    },
+    {
+      "id": "artifact_tFvIDNvMc0",
+      "kind": "core:architecture-spec",
+      "title": "project-state Implementation Spec",
+      "locatorHint": "docs/implementation-specs/project-state.md",
+      "identityMode": "frontmatter",
+      "featureIds": [
+        "feature_pnZtHTlel2",
+        "feature_afI6IsUnSs",
+        "feature_rnIufYtKgp",
+        "feature_eqGM5t4svq"
+      ],
+      "moduleId": "module_KMWjJKo1Gj"
+    },
+    {
+      "id": "artifact_kGTEjWz3Ak",
+      "kind": "core:architecture-spec",
+      "title": "plan-toolkit Implementation Spec",
+      "locatorHint": "docs/implementation-specs/plan-toolkit.md",
+      "identityMode": "frontmatter",
+      "featureIds": [
+        "feature_3paDh7pBMn",
+        "feature_FLzP7wEskv",
+        "feature_iet4S4IOIE",
+        "feature_nYo3Pqyz5e"
+      ],
+      "moduleId": "module_NYm9eZ5V96"
+    }
+  ],
+  "relations": []
+}

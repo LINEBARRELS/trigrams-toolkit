@@ -1,15 +1,15 @@
 # Python 强可转化原则（static）
 
-下列 principle 的核心条款可直接转化为 Pyright / mypy、Ruff 与模块依赖检查工具的确定性检查。实际配置前，通过 `handbook load` 读取对应正文核对例外条件。
+下列规模检查与 principle 的核心条款可直接转化为 Pyright / mypy、Ruff 与模块依赖检查工具的确定性检查。规模档位与豁免见 [code-size-and-nesting.md](../code-size-and-nesting.md)；其余内置原则配置前通过 `handbook load` 读取对应正文核对例外条件。
 
-## `core:principle:programming-code-metrics/review-code-size-and-nesting`
+## 代码规模与嵌套检查（[code-size-and-nesting.md](../code-size-and-nesting.md)）
 
 - **验证工具**：Ruff（Pylint / McCabe 指标规则族）+ 轻量 CI 物理行数检查（按需）。
 - **映射方向**：
-  - 声明参数上限 → 参数数量上限规则（不计绑定接收者 `self`／`cls`）。
-  - 函数有效行上限与控制流嵌套深度上限 → 函数语句数／复杂度／嵌套分支上限规则。
+  - 声明参数上限 → 参数数量上限规则（不计绑定接收者 `self`／`cls`；关键字参数、`*args`、`**kwargs` 各计 1）。
+  - 函数有效行上限与控制流嵌套深度上限 → 函数语句数／复杂度／嵌套分支上限规则（有效行不计装饰器；嵌套深度计入推导式中每个 `for` 和 `if` 子句，同级 `elif`／`case` 及 `with`、`try`／`except`／`finally` 不叠加）。
   - 手写源文件物理行上限 → 排除生成代码与快照夹具后由轻量脚本或等效规则检查。
-- **档位参数**：按用户选定档位填入 `personal` / `small` / `medium`（默认）/ `large` 对应数值。
+- **档位参数**：按用户选定档位填入 [code-size-and-nesting.md](../code-size-and-nesting.md) 中 `personal` / `small` / `medium`（默认）/ `large` 对应数值。
 
 ## `core:principle:programming-python/distinguish-python-none-and-manage-context-exceptions`
 

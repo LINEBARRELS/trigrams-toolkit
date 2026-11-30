@@ -7,7 +7,8 @@
 针对项目状态诊断与常规任务分流，直接查询当前环境与可用方法，不必通读全部专题资料：
 
 1. **检查当前项目与计划状态**：
-   - 优先检查用户指定材料、项目入口与 `.agents/harness.json`。仅在问题涉及登记身份、关系或 Plan 进度时，按需调用 `project-state` 或 `plan-toolkit` 只读查询。
+   - 优先检查用户指定材料、项目入口与 `.agents/harness.json`。查询登记身份或关系时，按需只读调用 `project-state`。
+   - 查询 Plan 进度时，`agile` 模式（模式在 Plan 的 header 中定义）的 Plan 直接读取 `summary.md` 和相关交付记录。`flow` 模式的 Plan 只读调用 `plan-toolkit`。未声明 `plan-type` 的历史 Plan 按 `flow` 模式查询。
    - 命令缺失、查询失败，或遇到缺少身份、快照缺失、快照过期时，将其记录为取证缺口（写明对象、结果与受影响的诊断范围），不自行补写或同步。
 2. **推荐或加载工作方法**：
    - 调用 `workbook` Skill（或通过 `handbook` 查询可用分类与条目），按任务目标匹配适用的 workbook，列出推荐条目或方法缺口。
@@ -20,7 +21,7 @@
 | 查询主题 | 参考文档 |
 | --- | --- |
 | 架构设计、组件关系、principle 机制与项目知识分层 | [architecture.md](architecture.md) |
-| Skill、公共工具职责与工作流协作分工 | [capabilities.md](capabilities.md) |
+| Skill、CLI 职责与工作流分工 | [capabilities.md](capabilities.md) |
 | 数据事实来源、状态机门禁与交接契约 | [contracts.md](contracts.md) |
 | 全局 CLI、core Skill 与外部依赖的安装与恢复 | [deployment.md](deployment.md) |
 

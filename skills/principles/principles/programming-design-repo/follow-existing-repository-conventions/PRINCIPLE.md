@@ -1,5 +1,5 @@
 ---
-description: 新增目录、模块或接口前对齐仓库既有结构与复用现有能力时使用。
+description: 在已有仓库中修改实现或设计新模块时，查找可复用的能力，核对受影响目录的组织、命名和分层约定。
 ---
 # Follow Existing Repository Conventions
 

@@ -27,7 +27,7 @@
 # 安装或升级全局 CLI
 uv tool install -U trigrams-toolkit
 
-# 全局安装 core Skill（含 toolkit-steward）及随附的 workbook 和 principle
+# 全局安装 core Skill（含 toolkit-steward）及随附的 workbook、principle 和 judgement
 npx skills add LINEBARRELS/trigrams-toolkit/skills --skill '*' -g
 ```
 
@@ -80,7 +80,7 @@ Plan 将多步工作拆成可独立验收的交付单元（Stub）。Agent 按�
 
 <sub>以爻成卦</sub>
 
-**principle** 提供判断标准，**workbook** 定义工作方法；同一条原则可跨领域复用，工作步骤与交接由各自领域的 workbook 约定：
+**principle** 提供判断标准，**judgement** 按工作场景列出候选原则，**workbook** 定义工作方法。同一条原则可跨领域复用，具体工作步骤与交接约定由各领域的 workbook 维护。
 
 - **规则按需落盘**：`/to-plan` 制定计划时，会把所选 workbook 里的条件规则（调度、执行、审核规则槽）直接展开写进 `summary.md`，后续执行与独立审核照着 Plan 走即可。
 - **静态门禁落地**：写代码时可用 [`program-guard-setup`](skills/program-guard-setup/SKILL.md) 将可自动校验的编程原则落成编译器、Linter 与架构依赖检查，而不只停在口头约束。

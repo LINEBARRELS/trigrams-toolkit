@@ -1,9 +1,10 @@
 {
   "schemaVersion": 1,
   "source": "core",
-  "version": "0.6.4",
+  "version": "0.7.0",
   "resourceRoots": [
     "principles/principles",
+    "principles/judgements",
     "workbook/workbooks"
   ],
   "install": []

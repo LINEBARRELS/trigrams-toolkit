@@ -10,9 +10,11 @@ Trigrams toolkit 采用统一 Python CLI 包、Vercel skills 与项目级扩展�
 python -m pip install -e '.[dev]'
 ```
 
-安装后提供 `project-state`、`plan-toolkit`、`handbook`、`harness-install` 四个标准入口。四个命令从包元数据读取版本，发布版本见 [CLI 更新记录](cli-changelog.md)。CLI 版本与[工具包版本](../CHANGELOG.md)、数据协议版本独立维护。CLI 运行依赖由 `pyproject.toml` 声明。
+安装后提供四个 CLI。`handbook` 和 `project-state` 用于日常资料查阅与架构登记。`plan-toolkit` 随 `flow` 模式的 Plan 工作流调用。`harness-install` 用于项目接入、扩展装配和旧状态归档。
 
-四个公共 CLI 的帮助（`-h`／`--help`）和版本（`-v`／`--version`）可在任意目录查看；`handbook`、`project-state`、`plan-toolkit` 会自动向上查找 `.agents/harness.json` 对齐项目根目录，`harness-install` 作用于当前目录。
+四个命令从包元数据读取版本。CLI 版本、工具包版本和数据协议版本独立维护。运行依赖见 [`pyproject.toml`](../pyproject.toml)，发布版本见 [CLI 更新记录](cli-changelog.md)和[工具包更新记录](../CHANGELOG.md)。
+
+四个 CLI 的帮助（`-h`／`--help`）和版本（`-v`／`--version`）可在任意目录查看。`handbook`、`project-state` 和 `plan-toolkit` 向上查找 `.agents/harness.json` 来确定项目根。`harness-install` 以当前目录为项目根。
 
 ## 验证、构建与发布
 

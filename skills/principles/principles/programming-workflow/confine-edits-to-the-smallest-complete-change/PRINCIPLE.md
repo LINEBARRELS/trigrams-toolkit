@@ -1,5 +1,8 @@
 ---
 description: 修改既有代码、控制改动波及面与保持最小完整差异时使用。
+judgementBranches:
+  - judgement: codebase-change-strategy
+    branchId: preserve-boundary
 ---
 # Confine Edits to the Smallest Complete Change
 

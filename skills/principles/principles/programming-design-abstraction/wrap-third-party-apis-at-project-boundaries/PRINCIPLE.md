@@ -1,5 +1,8 @@
 ---
 description: 在业务代码中引入或隔离第三方库接口与异常时使用。
+judgementBranches:
+  - judgement: abstraction-and-boundary-depth
+    branchId: isolate-dependency
 ---
 # Wrap Third-Party APIs at Project Boundaries
 

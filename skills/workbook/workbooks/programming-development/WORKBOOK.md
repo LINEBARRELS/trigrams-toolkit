@@ -33,11 +33,11 @@ includes:
 </schedule-rule>
 
 <exec-rule>
-执行编程工作时，遵循先确立框架契约、再填充具体逻辑与算法的流程，完成后重验目标行为及受影响消费者，并清除代码中已失效的待办注释。
+执行编程工作时，遵循“先确立框架契约、再填充具体逻辑与算法”的流程，完成后重验目标行为及受影响消费者，并清除代码中已失效的待办注释。
 
-按当前工作内容按需加载 principle：
-- **架构与抽象设计：** 必读 `programming-design-architecture` scope 下的全部原则。按设计问题选读：抽象、状态建模、模块边界和目录组织分别查 `programming-design-abstraction`、`programming-design-state`、`programming-design-module` 和 `programming-design-repo`。
-- **源码溯源标识：** 除单文件微小修补外，加载 `core:principle:programming-workflow/trace-source-declarations-to-plan-stubs` 维护 `@plan-stub` 注释。
+使用 principles skill 按当前工作内容按需加载原则：
+- **架构与抽象设计**　先查询 `programming-design-architecture`，再按设计问题查询 `programming-design-abstraction`、`programming-design-state`、`programming-design-module` 或 `programming-design-repo`。
+- **源码溯源标识：** 除单文件微小修补外，需加载 `core:principle:programming-workflow/trace-source-declarations-to-plan-stubs` 维护 `@plan-stub` 注释。
 - **编程语言规范：** 按涉及编程语言从对应语言 scope（如 `programming-csharp`、`programming-python`、`programming-typescript-javascript`）加载对应 principle。
 
 模块内有沉淀价值的局部经验时，可在模块所在目录用 `KNOWLEDGE.md` 记录简短、内聚的非强制建议；内容应聚焦模块内部，不外链或耦合模块外代码。
@@ -67,10 +67,10 @@ Stub 开发分为框架搭建与逻辑装填两阶段：框架搭建阶段仅交
 ## 产出与验收
 
 <review-rule if="当前工作处于架构规模">
-**架构审核（Stub 框架搭建阶段）：** 加载 `programming-review` 全部 principle 及当前编程语言 principle，审查代码框架质量，核对是否提前混入业务逻辑，并通过编译、导入或类型检查确认框架无报错、实际可用。本阶段通过仅证明结构与契约可用，不替代完整功能验收。
+**架构审核（Stub 框架搭建阶段）**　加载 `programming-review` 全部 principle 及当前编程语言 principle，按框架中实际定义的边界复核所选原则，审查代码框架质量，核对是否提前混入业务逻辑，并通过编译、导入或类型检查确认框架无报错、实际可用。本阶段通过仅证明结构与契约可用，不替代完整功能验收。
 
-**功能审核（Stub 逻辑装填阶段）：** 加载当前编程语言 principle，审查代码质量与完成度；核对设计契约、边界处理与运行证据，确认实际修改、运行结果与证据一致，列明未运行范围与原因。
+**功能审核（Stub 逻辑装填阶段）**　加载当前编程语言 principle，按实际调用行为复核所选原则。审查代码质量与完成度，核对设计契约和边界处理，并确认实际修改、运行结果与证据一致。列明未运行范围与原因。
 </review-rule>
 <review-rule else>
-**综合审核：** 加载 `programming-review` scope 全部 principle 及当前编程语言 principle，审查代码质量与完成度；核对设计契约、边界处理与运行证据，确认实际修改、运行结果与证据一致，列明未运行范围与原因。
+**综合审核**　加载 `programming-review` scope 全部 principle 及当前编程语言 principle，按本次变更涉及的边界与调用行为复核所选原则。审查代码质量与完成度，核对设计契约、边界处理、实际修改与运行证据，列明未运行范围与原因。
 </review-rule>
