@@ -52,9 +52,7 @@ class GuideTests(RuntimeCase):
         self.assertEqual([item["resourceId"] for item in loaded],
                          ["core:principle:scale/limits", "core:workbook:research",
                           "core:principle:programming-design/contract-boundaries", "core:workbook:programming-other"])
-        self.assertEqual(loaded[-2]["name"], "contract-boundaries")
-        self.assertTrue({"content", "source", "entryPath"} <= loaded[-2].keys())
-        self.assertNotIn("includes", loaded[-2])
+        self.assertTrue(all(set(item) == {"resourceId", "content"} for item in loaded))
         for item in self.catalog.list()["resources"]:
             self.assertEqual(set(item), {"resourceId", "description"})
 
@@ -63,11 +61,12 @@ class GuideTests(RuntimeCase):
         path.parent.mkdir()
         path.write_bytes(b"\xffnot a UTF-8 document")
         result = self.catalog.load("research")
-        self.assertEqual(result["selected"], "core:workbook:research")
-        self.assertEqual(result["selectedIds"], [result["selected"]])
-        self.assertEqual([item["resourceId"] for item in result["resources"]],
-                         ["core:principle:scale/limits", "core:workbook:research"])
-        self.assertTrue(all("content" in item and "binding" not in item for item in result["resources"]))
+        self.assertEqual(result, {"resources": [
+            {"resourceId": "core:principle:scale/limits",
+             "content": (self.package / "principles/scale/limits/PRINCIPLE.md").read_text(encoding="utf-8")},
+            {"resourceId": "core:workbook:research",
+             "content": (self.package / "guides/research/WORKBOOK.md").read_text(encoding="utf-8")},
+        ]})
 
     def test_batch_load_deduplicates_roots_and_shared_dependencies_before_reading(self) -> None:
         self.guide("programming", "workbook", {"includes": ["core:workbook:research"]})
@@ -80,12 +79,9 @@ class GuideTests(RuntimeCase):
         with patch.object(Path, "read_text", read_once):
             result = self.catalog.load(["programming", "research", "core:workbook:programming",
                                         "core:principle:scale/limits"])
-        self.assertEqual(result["selectedIds"], ["core:workbook:programming", "core:workbook:research",
-                                                "core:principle:scale/limits"])
-        self.assertNotIn("selected", result)
-        self.assertEqual([item["resourceId"] for item in result["resources"]],
-                         ["core:principle:scale/limits", "core:workbook:research", "core:workbook:programming"])
-        self.assertEqual(reads, [Path(item["entryPath"]) for item in result["resources"]])
+        expected = ["core:principle:scale/limits", "core:workbook:research", "core:workbook:programming"]
+        self.assertEqual([item["resourceId"] for item in result["resources"]], expected)
+        self.assertEqual(reads, [self.catalog.resolve(identity).path for identity in expected])
         with patch.object(Path, "read_text", side_effect=AssertionError("Partial body read")):
             self.assert_code("invalid_reference", lambda: self.catalog.load(["research", "missing"]))
 
@@ -93,7 +89,10 @@ class GuideTests(RuntimeCase):
         self.guide("research", "workbook", {"resourceId": "core:workbook:stable"})
         (self.package / "guides/research").rename(self.package / "guides/moved")
         self.refresh()
-        self.assertIn("moved", self.catalog.load("core:workbook:stable")["resources"][0]["entryPath"])
+        moved = self.package / "guides/moved/WORKBOOK.md"
+        self.assertEqual(self.catalog.resolve("core:workbook:stable").path, moved)
+        self.assertEqual(self.catalog.load("core:workbook:stable")["resources"][0]["content"],
+                         moved.read_text(encoding="utf-8"))
         self.guide("another", "workbook", {"resourceId": "core:workbook:stable"})
         self.assert_code("resource_conflict", self.refresh)
 
@@ -151,7 +150,7 @@ class GuideTests(RuntimeCase):
     def test_judgement_menu_and_direct_queries_have_distinct_projections(self) -> None:
         pure = {"judgement": "style", "branchId": "pure"}
         mutable = {"judgement": "style", "branchId": "mutable"}
-        self.guide("style", "judgement", {"question": " How does this operation change state? ", "branches": [
+        judgement_path = self.guide("style", "judgement", {"question": " How does this operation change state? ", "branches": [
             {"branchId": "pure", "when": [" From inputs ", "Replay"]},
             {"branchId": "unused", "when": ["Other"]}, {"branchId": "mutable", "when": ["Commit"]}]})
         self.guide("spare", "judgement", {"question": "Unbound?", "branches": [{"branchId": "a", "when": ["A"]}]})
@@ -175,8 +174,7 @@ class GuideTests(RuntimeCase):
         self.assertEqual(self.catalog.list("judgement")["resources"], [
             {"resourceId": "core:judgement:spare", "description": "Unbound?"}, direct])
         [loaded] = self.catalog.load("style")["resources"]
-        self.assertEqual((loaded["name"], loaded["kind"], loaded["description"]), ("style", "judgement", question))
-        self.assertIn("branchId", loaded["content"])
+        self.assertEqual(loaded, {"resourceId": "core:judgement:style", "content": judgement_path.read_text(encoding="utf-8")})
         self.assertEqual(len(self.catalog.load("design-a/value")["resources"]), 1)
         self.assertEqual([g["resourceId"] for g in self.catalog.load("research")["resources"]],
                          ["core:judgement:style", "core:workbook:research"])
@@ -235,8 +233,9 @@ class GuideTests(RuntimeCase):
         second.write_text("---\ndescription: Other provider.\n---\nBody.\n", encoding="utf-8")
         catalog = GuideCatalog.discover([self.package, extra], self.project, self.schemas)
         self.assert_code("resource_conflict", lambda: catalog.load("programming/renamed"))
-        self.assertEqual(catalog.load("extra:principle:programming/renamed")["selected"],
-                         "extra:principle:programming/renamed")
+        [loaded] = catalog.load("extra:principle:programming/renamed")["resources"]
+        self.assertEqual(loaded, {"resourceId": "extra:principle:programming/renamed",
+                                  "content": second.read_text(encoding="utf-8")})
 
     def test_long_principles_load_only_their_own_body(self) -> None:
         path = self.guide("scope/long-rule", "principle")

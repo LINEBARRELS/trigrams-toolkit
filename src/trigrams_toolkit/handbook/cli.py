@@ -39,7 +39,7 @@ def _parser() -> Parser:
     commands = parser.add_subparsers(dest="command", parser_class=Parser, title="Commands")
     descriptions = {"scopes": "List visible scopes. Judgement scopes come from their referring principles.",
                     "list": "List candidate resources and group conditional principles by judgement.",
-                    "load": "Read full IDs or unique short names, following workbook includes, with content and sources.",
+                    "load": "Return resource IDs and full content, following workbook includes.",
                     "validate": "Check guide layout, headers, identities, includes and judgement branch references.",
                     "import-principle": "Import an approved draft into the project principle library."}
     for command, description in descriptions.items():

@@ -34,7 +34,10 @@ class PrincipleImportCliTests(RuntimeCase):
                                  capture_output=True, encoding="utf-8", env=self.environment, timeout=30)
         self.assertEqual(process.returncode, 0 if ok else 1, process.stdout + process.stderr)
         result = json.loads(process.stdout)
-        self.assertEqual(result["ok"], ok, result)
+        if arguments[0] == "load" and ok:
+            self.assertEqual(set(result), {"resources"})
+        else:
+            self.assertEqual(result["ok"], ok, result)
         return result
 
     def draft(self, relative: str = "approved.notes", raw: bytes = DRAFT) -> Path:
@@ -80,7 +83,8 @@ class PrincipleImportCliTests(RuntimeCase):
         result = self.cli("import-principle", str(second), "--scope", "design", "--name", "second")
         self.assertEqual((self.declaration.read_bytes(), self.declaration.stat().st_mtime_ns), before)
         self.assertEqual(json.loads(self.declaration.read_bytes()), manifest)
-        self.assertEqual(self.cli("load", "project:workbook:research")["selected"], "project:workbook:research")
+        [loaded] = self.cli("load", "project:workbook:research")["resources"]
+        self.assertEqual(loaded, {"resourceId": "project:workbook:research", "content": workbook.read_text(encoding="utf-8")})
         self.assertEqual(len(self.cli("list", "--kind", "principle", "--scope", "design")["resources"]), 2)
         self.assertIn(result["resourceId"], self.cli("validate")["resourceIds"])
 
@@ -250,7 +254,7 @@ class PrincipleImportCliTests(RuntimeCase):
         self.assertEqual(self.import_draft(source, "--replace")["operation"], "updated")
         self.assertEqual(self.entry.read_bytes(), source.read_bytes())
         [loaded] = self.cli("load", first["resourceId"])["resources"]
-        self.assertEqual(Path(loaded["entryPath"]), self.entry)
+        self.assertEqual(loaded, {"resourceId": first["resourceId"], "content": source.read_text(encoding="utf-8")})
 
 
 class PrincipleImportFailureTests(RuntimeCase):

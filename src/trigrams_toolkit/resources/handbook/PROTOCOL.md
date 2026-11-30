@@ -8,7 +8,7 @@
 | --- | --- |
 | `scopes` | 可选 `--kind workbook\|principle\|judgement`。`scopes[]` 去重并排序。judgement 的 scope 取自引用它的可见原则。 |
 | `list` | 可按 `--kind workbook\|principle\|judgement` 和 `--scope SCOPE [SCOPE ...]` 筛选。`--scope` 可重复，精确匹配给定名称的并集。各类型的返回字段见下文。 |
-| `load ID [ID ...]` | 接受一个或多个完整 ID 或唯一短名，共用一次项目解析与资料目录。返回入口及 workbook 递归 includes 的正文与来源，批量响应见下文。 |
+| `load ID [ID ...]` | 接受一个或多个完整 ID 或唯一短名。返回所选资料及 workbook 显式依赖的完整 ID 和全文。 |
 | `validate` | 校验入口布局、头部、身份、judgement 分支引用和 workbook 的 `includes`，返回 `checkedSources` 与 `resourceIds`。 |
 | `import-principle FILE --scope SCOPE --name NAME [--replace]` | 将已审定草稿入库。返回 `resourceId`、绝对 `entryPath` 和 `operation`（`created` 或 `updated`）。 |
 
@@ -66,9 +66,9 @@ handbook 内部模块统一创建、合并和校验 `docs/resources.json`。调�
 
 ### 批量加载与错误
 
-成功响应包含 `ok: true`、`selectedIds[]` 和 `resources[]`。`selectedIds` 保存解析后的完整入口 ID，按输入顺序去重。恰好传入一个 ID 时，响应还保留原 `selected` 字符串；传入多个参数时省略该字段，即使参数指向同一入口。
+单条与批量加载成功时均以 0 退出，返回 `{"resources":[{"resourceId":"…","content":"…"}]}`。每项只含完整 ID 和入口文件的 Markdown 全文（含 YAML 头）。
 
-`resources` 按完整 ID 全局去重，保留首次遍历顺序。workbook 的依赖先于引用者返回。重复入口、短名与完整 ID 指向同一入口、多根共享依赖均只读取并输出一份正文。每项包含 `resourceId`、`kind`、`name`、`description`、`source`、`entryPath` 与 `content`。workbook 有非空 includes 时保留 `includes`。principle 的 `name` 取二级目录名。judgement 的 `name` 取其目录名，`description` 取自问句。
+入口按参数顺序遍历，workbook 的依赖按 `includes` 声明顺序递归展开，先于引用者返回。同一完整 ID 只读取并输出一次，包括多个入口共享的依赖，以及通过短名和完整 ID 重复选择的入口。
 
 任一入口缺失或歧义、格式非法或 includes 无效时，整次响应为 `ok: false`，退出码为 1，不返回部分成功正文。`error.code` 与 `error.message` 保留原分类及定位信息。短名歧义返回 `resource_conflict`，消息标明出错输入，`error.conflicts[]` 按完整 ID 排序给出全部候选，可直接用于下一次加载。有其他冲突定位信息时，同一字段返回原定位对象。正文中的普通引用按条件读取。
 

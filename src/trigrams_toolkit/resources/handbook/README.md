@@ -6,14 +6,14 @@ handbook 提供 workbook、principle 与 judgement 的发现、加载和校验�
 | --- | --- |
 | `scopes [--kind workbook\|principle\|judgement]` | 列出当前可见 scope，去重、排序。judgement 的分类取自引用它的原则 |
 | `list [--kind workbook\|principle\|judgement] [--scope SCOPE [SCOPE ...]]` | 返回候选的 ID 与描述。原则菜单在 `judgements[]` 中展开问题、场景与跨 scope 的候选。单独查询 judgement 可取得定义 ID |
-| `load ID [ID ...]` | 一次读取多个入口，返回全局去重的正文、名称、来源、路径及 workbook 递归依赖 |
+| `load ID [ID ...]` | 返回 `resources` 数组，每项只含 `resourceId` 和 `content`。workbook 递归加载依赖，每份资料只返回一次 |
 | `validate` | 校验布局、头信息、身份、judgement 分支引用及 workbook 的 `includes` |
 | `import-principle FILE --scope SCOPE --name NAME [--replace]` | 写入已审定草稿，返回 resourceId、绝对 entryPath 和 operation（created 或 updated） |
 
 ```powershell
 handbook scopes --kind principle
 handbook list --kind judgement
-handbook load core:judgement:state-and-behavior-modeling
+handbook load core:judgement:codebase-change-strategy
 handbook list --kind principle --scope programming-design-architecture programming-workflow
 handbook load core:principle:programming-design-architecture/separate-business-decisions-from-external-details
 handbook validate
@@ -31,7 +31,7 @@ description: 划分表现渲染、外部交互、编排逻辑与业务数据决�
 
 workbook 沿用 `<scope>` 或 `<scope>-<topic>` 目录；scope 取第一个连字符前的部分。其 YAML 头保留 name、description、可选 resourceId 与 includes，省略 ID 时由来源、workbook 和目录名派生。目录改名时保留已被引用的显式 ID。workbook 的 includes 可跨 scope 引用三种资料。
 
-业务命令从目标项目根运行，输出 JSON，成功退出码为 0。检查 ok 后使用结果。批量中任一入口失败时整次失败，不输出部分正文。短名歧义返回可直接重试的完整候选 ID。可在任意目录用 `-h` 或 `--help` 查询参数，用 `-v` 或 `--version` 查看工具包版本。
+业务命令从目标项目根运行，输出 JSON。退出码为 0 时读取结果。批量加载中任一入口失败时，整次调用以 1 退出并返回错误。短名歧义返回可直接重试的完整候选 ID。可在任意目录用 `-h` 或 `--help` 查询参数，用 `-v` 或 `--version` 查看工具包版本。
 
 资料来自目标 agent 的全局 `principles`、`workbook`，以及已登记的项目扩展快照与 `docs/resources.json`。用 `--agent` 指定全局 Skill 的宿主，省略时取安装记录或默认 `codex`。资源清单、来源边界和安装说明见协议的“资源清单与安装”。
 

@@ -1,10 +1,5 @@
 ---
 description: 在已有仓库中修改实现或设计新模块时，查找可复用的能力，核对受影响目录的组织、命名和分层约定。
-judgementBranches:
-  - judgement: codebase-change-strategy
-    branchId: preserve-boundary
-  - judgement: codebase-change-strategy
-    branchId: design-boundary
 ---
 # Follow Existing Repository Conventions
 

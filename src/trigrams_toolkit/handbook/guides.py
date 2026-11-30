@@ -38,14 +38,6 @@ class Guide:
         description = self.header["question"] if self.kind == "judgement" else self.header["description"]
         return {"resourceId": self.resource_id, "description": description}
 
-    def description(self) -> dict:
-        name = self.header["name"] if self.kind == "workbook" else self.path.parent.name
-        result = {**self.summary(), "kind": self.kind, "name": name,
-                  "entryPath": str(self.path), "source": str(self.source)}
-        if self.header.get("includes"):
-            result["includes"] = self.header["includes"]
-        return result
-
 
 def _guide(path: Path, package: ProviderPackage, schemas: SchemaCatalog, source: ProviderSource, header: dict) -> Guide:
     kind = ENTRY_KINDS[path.name]
@@ -195,12 +187,10 @@ class GuideCatalog:
         selected: dict[str, Guide] = {}
         for identity in selected_ids:
             self._closure(identity, (), selected)
-        values = [{**item.description(), "content": item.path.read_text(encoding="utf-8-sig")}
-                  for item in selected.values()]
-        result = {"ok": True, "selectedIds": selected_ids, "resources": values}
-        if len(inputs) == 1:
-            result["selected"] = selected_ids[0]
-        return result
+        return {"resources": [
+            {"resourceId": guide.resource_id, "content": guide.path.read_text(encoding="utf-8-sig")}
+            for guide in selected.values()
+        ]}
 
     def validate(self) -> dict:
         for identity in self._guides:

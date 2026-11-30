@@ -1,8 +1,5 @@
 ---
 description: 分离纯规则计算与文件、网络、状态修改等副作用时使用。
-judgementBranches:
-  - judgement: state-and-behavior-modeling
-    branchId: calculate-next-state
 ---
 # Push Side Effects to Orchestration Edges
 

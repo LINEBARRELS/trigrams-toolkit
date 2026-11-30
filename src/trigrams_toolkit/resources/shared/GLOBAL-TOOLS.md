@@ -26,7 +26,7 @@ Python 最低版本为 3.11，运行与开发依赖在 `pyproject.toml` 单点�
 
 ## 资料与安装
 
-handbook 发现 WORKBOOK.md、PRINCIPLE.md 和 JUDGEMENT.md。全局 principles Skill 的 judgements/<name>/JUDGEMENT.md 维护 question 与分支。各来源的原则可通过 judgementBranches 引用稳定的 judgement 与 branchId。list 在 resources[] 列出常规候选，在 judgements[] 按场景补齐跨 scope 的条件候选。list --kind judgement 可查定义。load 批量读取入口与来源，仅 workbook 的 includes 会递归加载显式依赖。Package 声明来源、资料根、成果类型、关系和安装材料。Skill 由宿主发现。
+handbook 发现 WORKBOOK.md、PRINCIPLE.md 和 JUDGEMENT.md。全局 principles Skill 的 judgements/<name>/JUDGEMENT.md 维护 question 与分支。各来源的原则可通过 judgementBranches 引用稳定的 judgement 与 branchId。list 在 resources[] 列出常规候选，在 judgements[] 按场景补齐跨 scope 的条件候选。list --kind judgement 可查定义。load 在 resources[] 中返回完整 ID 和全文，仅 workbook 的 includes 会递归加载显式依赖。Package 声明来源、资料根、成果类型、关系和安装材料。Skill 由宿主发现。
 
 `harness-install install preview` 预览项目快照变更，`harness-install install apply` 核对来源声明、路径归属及安装基线后应用。最近一次备份与回执保存在 `.harness/previous`，捕获写入错误后回退。`harness-install archive PATH...` 把明确选择的项目内相对路径原样移入当前项目的 `.harness-archive`，再使用当前工具重建。
 

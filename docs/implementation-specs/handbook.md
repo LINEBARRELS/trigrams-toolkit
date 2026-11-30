@@ -29,32 +29,32 @@ featureIds:
 
 ### judgement 与 principle 的作者格式
 
-以下是 `judgements/state-and-behavior-modeling/JUDGEMENT.md` 的 YAML 头。目录名提供 judgement 身份。头部字段为 `question` 和 `branches`。每个分支只声明 `branchId` 和 `when`。
+以下是 `judgements/codebase-change-strategy/JUDGEMENT.md` 的 YAML 头。目录名提供 judgement 身份。头部字段为 `question` 和 `branches`。每个分支只声明 `branchId` 和 `when`。
 
 ```yaml
 ---
-question: 本次调用交付的是推演结果，还是已经生效的状态变更？
+question: （对涉及的每处边界分别判断；如在存量仓库新增模块时，宿主目录布局与新模块内部边界分开判断）本次交付是在既有边界内完成功能，还是负责定义或调整这处边界？
 branches:
-  - branchId: calculate-next-state
+  - branchId: preserve-boundary
     when:
-      - 调用方要比较多个候选结果，随后才决定是否提交。
-      - 需要从历史快照回放事件，同时保留当前运行状态。
-  - branchId: commit-owned-state
+      - 此处的对外契约和目录布局已经确定，本次交付是在其内修复行为、增加功能或放入新的内部模块。
+  - branchId: design-boundary
     when:
-      - 调用成功就表示库存已扣减，后续请求必须看到更新后的数量。
+      - 目标范围尚无既定边界，本次交付负责确定该范围内的职责、公开契约或目录布局。
+      - 任务明确授权调整这处既有边界，边界变更本身属于交付内容。
 ---
 ```
 
-`question` 指定一次判断的对象。每一项 `when` 是足以选用该分支的完整情形，同一分支中任一项成立即可。需要同时满足的前提写在同一项里。互斥性针对同一对象的同一次判断。例如，一个库存模块的预演入口与扣减入口可以分别适用上述两个分支。
+`question` 指定一次判断的对象。每一项 `when` 是足以选用该分支的完整情形，同一分支中任一项成立即可。需要同时满足的前提写在同一项里。互斥性针对同一对象的同一次判断。例如，在存量仓库新增退款模块时，宿主目录沿用既有边界而模块内部边界可重新设计，两者分别判断。
 
-principle 头部必填非空字符串 `description`。需要按场景筛选时，增加 `judgementBranches`。下面的原则引用上例中的库存提交分支。
+principle 头部必填非空字符串 `description`。需要按场景筛选时，增加 `judgementBranches`。下面的原则引用上例中的既有边界分支。
 
 ```yaml
 ---
-description: 管理可变状态、共享资源释放生命周期或并发同步策略时使用。
+description: 修改既有代码、控制改动波及面与保持最小完整差异时使用。
 judgementBranches:
-  - judgement: state-and-behavior-modeling
-    branchId: commit-owned-state
+  - judgement: codebase-change-strategy
+    branchId: preserve-boundary
 ---
 ```
 
@@ -97,7 +97,7 @@ handbook validate
 handbook import-principle FILE --scope SCOPE --name NAME [--replace]
 ```
 
-`KIND` 取 `workbook`、`principle` 或 `judgement`。各命令可用 `--agent` 选择全局资料来源，默认沿用项目安装记录或 `codex`。业务成功退出码为 0，JSON 顶层返回 `ok: true` 与命令结果。失败退出码为 1，返回 `ok: false` 和包含错误码与消息的 `error`。CLI 帮助、[命令声明](../../src/trigrams_toolkit/resources/handbook/commands.json)与[资料 Schema](../../src/trigrams_toolkit/resources/handbook/guides.schema.json)应与本契约一致。
+`KIND` 取 `workbook`、`principle` 或 `judgement`。各命令可用 `--agent` 选择全局资料来源，默认沿用项目安装记录或 `codex`。成功退出码为 0。`load` 成功时仅返回 `resources` 数组，其他命令的成功结果含 `ok: true`。失败退出码为 1，返回 `ok: false` 和包含错误码与消息的 `error`。CLI 帮助、[命令声明](../../src/trigrams_toolkit/resources/handbook/commands.json)与[资料 Schema](../../src/trigrams_toolkit/resources/handbook/guides.schema.json)应与本契约一致。
 
 ## 运行机制与关键设计
 
@@ -114,27 +114,32 @@ handbook import-principle FILE --scope SCOPE --name NAME [--replace]
 
 原则菜单先按 scope 筛出原则，再收集这些原则直接引用的 judgement。对每个命中的 judgement，目录从全部可见来源和 scope 补齐各分支的候选原则。组装菜单时遇到未定义的 judgement 或分支，整次查询返回 `invalid_reference`。顶层和分支内的 `resources[]` 各自按完整资源 ID 去重、升序排列。跨分支的同一原则在各自分支保留。问题按完整 judgement ID 升序排列，分支和场景保留定义顺序。
 
-菜单只展示有可见候选的分支。只有一个分支有候选时仍展示它的 `when[]`。没有命中任何问题时省略 `judgements`。`resources` 始终为数组，每个候选只含 `resourceId` 和 `description`。以下示例目录只有两条原则，查询 `--kind principle --scope programming-design-state` 时，结果包含另一 scope 的候选。
+菜单只展示有可见候选的分支。只有一个分支有候选时仍展示它的 `when[]`。没有命中任何问题时省略 `judgements`。`resources` 始终为数组，每个候选只含 `resourceId` 和 `description`。以下示例查询 `--kind principle --scope programming-workflow` 时，结果会跨 scope 补齐另一分支的候选。
 
 ```json
 {
   "ok": true,
-  "resources": [],
+  "resources": [
+    {
+      "resourceId": "core:principle:programming-workflow/define-contracts-before-implementation",
+      "description": "实现或修改模块行为时，先核对既有契约，并明确本次需要新增或变更的契约。"
+    }
+  ],
   "judgements": [{
-    "question": "本次调用交付的是推演结果，还是已经生效的状态变更？",
+    "question": "（对涉及的每处边界分别判断；如在存量仓库新增模块时，宿主目录布局与新模块内部边界分开判断）本次交付是在既有边界内完成功能，还是负责定义或调整这处边界？",
     "branches": [
       {
-        "when": ["调用方要比较多个候选结果，随后才决定是否提交。", "需要从历史快照回放事件，同时保留当前运行状态。"],
+        "when": ["此处的对外契约和目录布局已经确定，本次交付是在其内修复行为、增加功能或放入新的内部模块。"],
         "resources": [{
-          "resourceId": "core:principle:programming-design-abstraction/push-side-effects-to-orchestration-edges",
-          "description": "分离纯规则计算与文件、网络、状态修改等副作用时使用。"
+          "resourceId": "core:principle:programming-workflow/confine-edits-to-the-smallest-complete-change",
+          "description": "修改既有代码、控制改动波及面与保持最小完整差异时使用。"
         }]
       },
       {
-        "when": ["调用成功就表示库存已扣减，后续请求必须看到更新后的数量。"],
+        "when": ["目标范围尚无既定边界，本次交付负责确定该范围内的职责、公开契约或目录布局。", "任务明确授权调整这处既有边界，边界变更本身属于交付内容。"],
         "resources": [{
-          "resourceId": "core:principle:programming-design-state/assign-a-single-owner-to-mutable-state",
-          "description": "管理可变状态、共享资源释放生命周期或并发同步策略时使用。"
+          "resourceId": "core:principle:programming-design-repo/organize-directories-by-business-capability",
+          "description": "组织顶层目录结构与特性子目录划分时使用。"
         }]
       }
     ]
@@ -146,9 +151,9 @@ handbook import-principle FILE --scope SCOPE --name NAME [--replace]
 
 ### 正文加载（resource-loading）
 
-`load` 精确匹配完整 ID，短名应在当前目录唯一。principle 短名为 `<scope>/<name>`，judgement 短名为 `<name>`。例如，`handbook load core:judgement:state-and-behavior-modeling` 只返回该 judgement 文档。直接加载 principle 也只返回该原则。分支引用用于发现候选，只有 workbook 的显式 `includes` 会展开依赖。
+`load` 精确匹配完整 ID，短名应在当前目录唯一。principle 短名为 `<scope>/<name>`，judgement 短名为 `<name>`。例如，`handbook load core:judgement:codebase-change-strategy` 只返回该 judgement 文档。直接加载 principle 也只返回该原则。分支引用用于发现候选，只有 workbook 的显式 `includes` 会展开依赖。
 
-批量加载共用一个目录。workbook 可显式引用 workbook、principle 或 judgement。依赖先于引用者返回，整个响应按完整 ID 去重。`selectedIds` 按输入顺序记录去重后的入口 ID。恰好传入一个参数时，保留 `selected`。`resources[]` 含身份、类型、名称、描述、来源、入口路径与全文。judgement 的名称取目录名，描述取问句。任一入口或依赖无效时整批失败。短名歧义返回 `resource_conflict`，并在 `error.conflicts` 中列出候选完整 ID。
+单条与批量加载使用同一成功结构 `{"resources":[{"resourceId":"…","content":"…"}]}`。`resourceId` 是完整 ID，`content` 是含 YAML 头的 Markdown 全文。批量加载共用一个目录，按输入顺序遍历入口。workbook 可显式引用 workbook、principle 或 judgement。依赖先于引用者返回，每个完整 ID 只出现一次。任一入口或依赖无效时整批失败。短名歧义返回 `resource_conflict`，并在 `error.conflicts` 中列出候选完整 ID。
 
 ### 目录校验（resource-validation）
 

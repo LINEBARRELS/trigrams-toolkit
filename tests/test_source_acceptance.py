@@ -78,7 +78,11 @@ class SourceAcceptanceTests(unittest.TestCase):
                                        json.dumps(data, ensure_ascii=False) if data is not None else None)
         self.assertEqual(process.returncode, 0 if ok else 1, process.stdout + process.stderr)
         result = json.loads(process.stdout)
-        self.assertEqual(result["ok"], ok, result)
+        if ok and command == "handbook" and arguments[0] == "load":
+            self.assertEqual(set(result), {"resources"})
+            self.assertTrue(all(set(item) == {"resourceId", "content"} for item in result["resources"]))
+        else:
+            self.assertEqual(result["ok"], ok, result)
         return result
 
     def install(self, extensions: list[str], revision: int) -> None:
@@ -158,7 +162,7 @@ class SourceAcceptanceTests(unittest.TestCase):
         self.assertTrue({"programming-workflow", "programming-workflow-local", "gameplay-rules", "maintenance"} <= set(scopes))
         definitions = self.invoke("handbook", ["list", "--kind", "judgement"])["resources"]
         questions = {item["resourceId"]: item["description"] for item in definitions}
-        for name in ("abstraction-and-boundary-depth", "codebase-change-strategy", "state-and-behavior-modeling"):
+        for name in ("abstraction-and-boundary-depth", "codebase-change-strategy"):
             self.assertIn(f"core:judgement:{name}", questions)
         for kind in ("principle", "workbook"):
             listed = self.invoke("handbook", ["list", "--kind", kind])
@@ -177,30 +181,36 @@ class SourceAcceptanceTests(unittest.TestCase):
             "core:principle:programming-workflow/trace-source-declarations-to-plan-stubs",
         ])
         self.assertEqual([g["question"] for g in workflow["judgements"]], [questions["core:judgement:codebase-change-strategy"]])
-        convention = "core:principle:programming-design-repo/follow-existing-repository-conventions"
         self.assertEqual(len(workflow["judgements"][0]["branches"]), 2)
-        for branch in workflow["judgements"][0]["branches"]:
-            self.assertIn(convention, [r["resourceId"] for r in branch["resources"]])
+        self.assertEqual([r["resourceId"] for r in workflow["judgements"][0]["branches"][0]["resources"]],
+                         ["core:principle:programming-workflow/confine-edits-to-the-smallest-complete-change"])
+        self.assertEqual([r["resourceId"] for r in workflow["judgements"][0]["branches"][1]["resources"]],
+                         ["core:principle:programming-design-repo/organize-directories-by-business-capability"])
         union = self.invoke("handbook", ["list", "--kind", "principle", "--scope", "programming-workflow",
                                         "--scope", "programming-workflow-local"])
         self.assertEqual(len(union["resources"]), 3)
         self.assertEqual(union["judgements"], workflow["judgements"])
         loaded = self.invoke("handbook", ["load", "core:workbook:programming-development"])["resources"]
-        self.assertTrue(all({"content", "source", "entryPath", "name"} <= item.keys() for item in loaded))
         self.assertGreater(len(loaded), 1)
-        self.assertEqual(self.invoke("handbook", ["load", "programming-workflow-local/local-boundary"])["resources"][0]["source"], str(documents))
+        [local] = self.invoke("handbook", ["load", "programming-workflow-local/local-boundary"])["resources"]
+        self.assertEqual(local, {"resourceId": "project:principle:programming-workflow-local/local-boundary",
+                                 "content": entry.read_text(encoding="utf-8")})
         sources = self.invoke("handbook", ["validate"])["checkedSources"]
         self.assertEqual({Path(path).resolve() for path in sources},
                          {self.session.core, self.project / ".agents/extensions/game",
                           self.project / ".agents/extensions/toolkit-maintenance", documents})
         for name in ("gameplay-design", "game-programming-development"):
             identity = f"game:workbook:{name}"
-            workbook = self.project / ".agents/extensions/game/workbooks" / name / "WORKBOOK.md"
-            header = yaml.safe_load(workbook.read_text(encoding="utf-8").split("---", 2)[1])
+            snapshot = self.project / ".agents/extensions/game"
+            workbook = snapshot / "workbooks" / name / "WORKBOOK.md"
+            content = workbook.read_text(encoding="utf-8")
+            header = yaml.safe_load(content.split("---", 2)[1])
             loaded = self.invoke("handbook", ["load", identity])["resources"]
-            self.assertEqual({item["resourceId"] for item in loaded}, {identity, *header["includes"]})
-            self.assertTrue(all(Path(item["entryPath"]).is_relative_to(self.project / ".agents/extensions/game")
-                                for item in loaded))
+            expected = []
+            for child in header["includes"]:
+                path = snapshot / "principles" / child.removeprefix("game:principle:") / "PRINCIPLE.md"
+                expected.append({"resourceId": child, "content": path.read_text(encoding="utf-8")})
+            self.assertEqual(loaded, [*expected, {"resourceId": identity, "content": content}])
         principle = header["includes"][0]
         loaded = self.invoke("handbook", ["load", principle])["resources"]
         self.assertEqual([item["resourceId"] for item in loaded], [principle])
@@ -226,13 +236,10 @@ class SourceAcceptanceTests(unittest.TestCase):
             path.write_text("---\n" + json.dumps(header) + "\n---\n# Source body\n", encoding="utf-8")
         loaded = self.invoke("handbook", ["load", "local-outer", "project:workbook:local-inner",
                                          "project:workbook:local-outer", framework])
-        self.assertEqual(loaded["selectedIds"], ["project:workbook:local-outer", "project:workbook:local-inner", framework])
-        self.assertNotIn("selected", loaded)
         self.assertEqual([item["resourceId"] for item in loaded["resources"]],
                          [leaf, framework, "project:workbook:local-inner", "project:workbook:local-outer"])
         single = self.invoke("handbook", ["load", "scope/leaf"])
-        self.assertEqual((single["selected"], single["selectedIds"]), (leaf, [leaf]))
-        self.assertEqual(len(single["resources"]), 1)
+        self.assertEqual(single, {"resources": [loaded["resources"][0]]})
         missing = self.invoke("handbook", ["load", "local-outer", "missing"], ok=False)
         self.assertEqual(missing["error"]["code"], "invalid_reference")
         self.assertNotIn("resources", missing)
@@ -244,7 +251,8 @@ class SourceAcceptanceTests(unittest.TestCase):
         candidates = ambiguous["error"]["conflicts"]
         self.assertEqual(candidates, [framework, framework.replace("core:", "project:")])
         self.assertNotIn("resources", ambiguous)
-        self.assertEqual(self.invoke("handbook", ["load", *candidates])["selectedIds"], candidates)
+        retried = self.invoke("handbook", ["load", *candidates])
+        self.assertEqual([item["resourceId"] for item in retried["resources"]], candidates)
         for includes in ([], [framework]):
             path = documents / "principles/scope/leaf/PRINCIPLE.md"
             path.write_text("---\n" + json.dumps({"description": "Invalid leaf.", "includes": includes}) +

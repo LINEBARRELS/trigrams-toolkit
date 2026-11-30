@@ -1,10 +1,5 @@
 ---
 description: 评估是否引入接口、基类、泛型参数或扩展点，核对这层抽象在当前设计中承担的职责。
-judgementBranches:
-  - judgement: abstraction-and-boundary-depth
-    branchId: use-concrete-implementation
-  - judgement: abstraction-and-boundary-depth
-    branchId: isolate-dependency
 ---
 # Require a Concrete Reason for Abstraction
 

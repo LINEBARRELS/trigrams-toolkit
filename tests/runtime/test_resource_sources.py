@@ -19,9 +19,10 @@ class GuideSourceTests(RuntimeCase):
         with patch.dict(os.environ, {**env, "CLAUDE_CONFIG_DIR": str(self.root / "claude")}):
             packages = sources_for_project(self.project, self.schemas)
             self.assertEqual(sources_for_project(self.project, self.schemas, "claude-code"), {})
-        loaded = GuideCatalog.discover(list(packages.values()), self.project, self.schemas).load("research")
-        self.assertEqual({item["source"] for item in loaded["resources"]},
-                         {str(root / "principles"), str(root / "workbook")})
+        catalog = GuideCatalog.discover(list(packages.values()), self.project, self.schemas)
+        loaded = catalog.load("research")["resources"]
+        self.assertEqual({catalog.resolve(item["resourceId"]).source for item in loaded},
+                         {root / "principles", root / "workbook"})
 
     def test_project_guides_use_the_docs_package_declaration(self) -> None:
         local = self.project / "docs"
@@ -51,7 +52,9 @@ class GuideSourceTests(RuntimeCase):
         self.directory_link(declared, storage)
         with patch.dict(os.environ, env):
             catalog = GuideCatalog(sources_for_project(self.project, self.schemas), self.schemas)
-            self.assertEqual(catalog.load("style")["selected"], "core:judgement:style")
+            [loaded] = catalog.load("style")["resources"]
+            self.assertEqual(loaded, {"resourceId": "core:judgement:style",
+                                      "content": (storage / "style/JUDGEMENT.md").read_text(encoding="utf-8")})
 
     def test_installation_record_requires_current_structure(self) -> None:
         write_json(self.project / ".agents/harness.json", {"schemaVersion": 1, "extensions": []})

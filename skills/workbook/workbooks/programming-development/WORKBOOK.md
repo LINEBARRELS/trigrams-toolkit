@@ -36,7 +36,7 @@ includes:
 执行编程工作时，遵循“先确立框架契约、再填充具体逻辑与算法”的流程，完成后重验目标行为及受影响消费者，并清除代码中已失效的待办注释。
 
 使用 principles skill 按当前工作内容按需加载原则：
-- **架构与抽象设计**　先查询 `programming-design-architecture`，再按设计问题查询 `programming-design-abstraction`、`programming-design-state`、`programming-design-module` 或 `programming-design-repo`。从常规候选选读适用原则。遇到 `judgements[]` 时，按 `question` 所指的对象核对 `when[]`，选读命中分支的原则。
+- **架构与抽象设计**　先查询 `programming-design-architecture`，再按设计问题查询 `programming-design-abstraction`、`programming-design-state`、`programming-design-module` 或 `programming-design-repo`。
 - **源码溯源标识：** 除单文件微小修补外，加载 `core:principle:programming-workflow/trace-source-declarations-to-plan-stubs` 维护 `@plan-stub` 注释。
 - **编程语言规范：** 按涉及编程语言从对应语言 scope（如 `programming-csharp`、`programming-python`、`programming-typescript-javascript`）加载对应 principle。
 

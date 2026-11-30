@@ -1,8 +1,5 @@
 ---
 description: 确定谁有权修改可变状态、谁负责释放资源，以及并发访问由谁协调。
-judgementBranches:
-  - judgement: state-and-behavior-modeling
-    branchId: commit-owned-state
 ---
 # Assign a Single Owner to Mutable State
 

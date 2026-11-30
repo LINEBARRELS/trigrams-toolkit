@@ -7,5 +7,5 @@ description: 在 TypeScript／JavaScript 中声明外部输入类型、模块导
 
 - **外部未验证数据：** 接收未验证外部数据的签名应使用 `unknown`，经校验函数转换为内部强类型后再进入业务代码。
 - **模块公开导出：** 模块公开 API 从入口文件导出，导出项宜逐个列出；外部代码不应直接深层导入模块内部实现文件。
-- **失败与异步签名：** 可预期的失败返回 `undefined` 或结果联合类型（如 `{ ok: true; value: T } | { ok: false; error: E }`）；异步函数显式标注返回 `Promise<T>`，可取消操作接收 `AbortSignal`。
+- **失败与异步签名：** 可预期的失败返回 `undefined` 或结果联合类型（如 `{ ok: true; value: T } | { ok: false; error: E }`）；受约束领域类型或品牌类型在外部边界经校验解析函数返回上述失败结果后再构造。异步函数显式标注返回 `Promise<T>`，可取消操作接收 `AbortSignal`。
 - **对象参数内聚：** 对象参数应表达共同概念，不应用 `options` 大包隐藏无关参数。

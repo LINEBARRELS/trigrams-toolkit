@@ -1,8 +1,8 @@
 # TypeScript / JavaScript 强可转化原则（static）
 
-下列 principle 的核心条款可直接转化为 TypeScript 编译器、ESLint / Biome 与架构依赖工具的确定性检查。实际配置前，通过 `handbook load` 读取对应正文核对例外条件。
+下列规模检查与 principle 的核心条款可直接转化为 TypeScript 编译器、ESLint / Biome 与架构依赖工具的确定性检查。规模档位与豁免见 [code-size-and-nesting.md](../code-size-and-nesting.md)；其余内置原则配置前通过 `handbook load` 读取对应正文核对例外条件。
 
-## `core:principle:programming-code-metrics/review-code-size-and-nesting`
+## 代码规模与嵌套检查（[code-size-and-nesting.md](../code-size-and-nesting.md)）
 
 - **验证工具**：ESLint（或等效 AST 指标规则）。
 - **映射方向**：
@@ -10,7 +10,7 @@
   - 手写源文件物理行上限 → `max-lines`（排除生成目录与快照映射文件）。
   - 函数有效行上限 → `max-lines-per-function`（启用跳过空行与注释选项；注意默认口径计入仅含括号的行）。
   - 控制流嵌套深度上限 → `max-depth`（同级 `else if`／`case` 及 `try`／`catch`／`finally` 不叠加）。
-- **档位参数**：按用户选定档位填入 `personal` / `small` / `medium`（默认）/ `large` 对应数值；机器生成代码、测试夹具与纯数据表通过 `ignores` 豁免。
+- **档位参数**：按用户选定档位填入 [code-size-and-nesting.md](../code-size-and-nesting.md) 中 `personal` / `small` / `medium`（默认）/ `large` 对应数值；机器生成代码、测试夹具与纯数据表通过 `ignores` 豁免。
 
 ## `core:principle:programming-typescript-javascript/narrow-ts-types-and-exhaust-discriminated-unions`
 

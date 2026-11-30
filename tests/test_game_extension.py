@@ -135,7 +135,10 @@ class GameProjectTests(unittest.TestCase):
         self.transcript.append({"case": self._testMethodName, "tool": tool, "arguments": arguments,
                                 "exitCode": process.returncode, "response": response})
         self.assertEqual(process.returncode, 0 if ok else 1, process.stdout + process.stderr)
-        self.assertEqual(response["ok"], ok, response)
+        if ok and tool == "handbook" and arguments[0] == "load":
+            self.assertEqual(set(response), {"resources"})
+        else:
+            self.assertEqual(response["ok"], ok, response)
         return response
 
     def install_game(self) -> None:
