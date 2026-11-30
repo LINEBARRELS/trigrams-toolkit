@@ -11,11 +11,56 @@ featureIds:
 
 ## 模块定位与边界
 
-`handbook` 是 CLI 工具层的资料入口，供工作 Agent 查找、加载和校验 workbook 与 principle。模块也负责将已审定的原则草稿发布到当前项目。Skill 由宿主发现，扩展资料由项目装配流程固定版本。项目根约定见 [DEVTECH](../../DEVTECH.md)。
+`handbook` 是 CLI 工具层的资料入口，供 Agent 查找、加载和校验 workbook、principle 与 judgement，并将已审定的原则草稿发布到当前项目。每份 judgement 提出一个判断问题，按可观察的场景组织候选原则。Agent 根据任务事实筛选候选，加载 principle 正文取得判断标准和例外。项目根约定见 [DEVTECH](../../DEVTECH.md)。
 
 ## 核心契约与代码声明
 
-资料目录读取全局 core Skill、已登记的扩展快照及项目 `docs/resources.json`。扩展快照以项目安装记录为准，记录读取见 [harness-install Spec](harness-install.md)。项目资源声明和正式原则入口由本模块在入库时维护。
+### 资料来源与身份
+
+资料目录读取目标 agent 的全局 core Skill、已登记的扩展快照及项目 `docs/resources.json` 声明的资源根。宿主发现 Skill，`harness-install` 管理扩展快照。项目的正式原则入口与资源声明由 `handbook` 在入库时维护。[扩展快照契约](harness-install.md)
+
+| 资料 | 入口与完整 ID | 归属 |
+| --- | --- | --- |
+| workbook | 资源根下的 `<目录名>/WORKBOOK.md`。沿用头部声明的 `resourceId`，省略时派生为 `<source>:workbook:<目录名>` | core、扩展或项目维护工作方法，可通过 `includes` 声明显式依赖 |
+| principle | `principles/<scope>/<name>/PRINCIPLE.md`，ID 为 `<source>:principle:<scope>/<name>` | core、扩展或项目维护原则正文及其分支引用 |
+| judgement | `skills/principles/judgements/<name>/JUDGEMENT.md`，ID 为 `core:judgement:<name>` | 全局 `principles` Skill 集中维护问题和分支。每个问题一份文档，可供不同来源、不同 scope 的原则引用 |
+
+源码目录通过 [core 资料清单](../../skills/resources.json)发现 `principles/judgements`。安装后，目录从所选 agent 的 `principles` Skill 根读取 `judgements/` 和 `principles/`。扩展快照与项目原则使用同一份 core 判断文档。
+
+### judgement 与 principle 的作者格式
+
+以下是 `judgements/state-and-behavior-modeling/JUDGEMENT.md` 的 YAML 头。目录名提供 judgement 身份。头部字段为 `question` 和 `branches`。每个分支只声明 `branchId` 和 `when`。
+
+```yaml
+---
+question: 本次调用交付的是推演结果，还是已经生效的状态变更？
+branches:
+  - branchId: calculate-next-state
+    when:
+      - 调用方要比较多个候选结果，随后才决定是否提交。
+      - 需要从历史快照回放事件，同时保留当前运行状态。
+  - branchId: commit-owned-state
+    when:
+      - 调用成功就表示库存已扣减，后续请求必须看到更新后的数量。
+---
+```
+
+`question` 指定一次判断的对象。每一项 `when` 是足以选用该分支的完整情形，同一分支中任一项成立即可。需要同时满足的前提写在同一项里。互斥性针对同一对象的同一次判断。例如，一个库存模块的预演入口与扣减入口可以分别适用上述两个分支。
+
+principle 头部必填非空字符串 `description`。需要按场景筛选时，增加 `judgementBranches`。下面的原则引用上例中的库存提交分支。
+
+```yaml
+---
+description: 管理可变状态、共享资源释放生命周期或并发同步策略时使用。
+judgementBranches:
+  - judgement: state-and-behavior-modeling
+    branchId: commit-owned-state
+---
+```
+
+`judgement` 取判断文档的目录名，`branchId` 在该 judgement 内唯一。目录以这对标识关联原则与分支。一条原则可引用多个分支，多条原则也可引用同一分支。修改问句、场景措辞或标点保留原关联。常规原则只写 `description`。
+
+### 目录接口与命令
 
 ```python
 # trigrams_toolkit.handbook.guides
@@ -52,21 +97,82 @@ handbook validate
 handbook import-principle FILE --scope SCOPE --name NAME [--replace]
 ```
 
-`KIND` 为 `workbook` 或 `principle`。各命令可用 `--agent` 选择全局资料来源，默认沿用项目安装记录或 `codex`。业务成功退出码为 0，JSON 结果在顶层给出 `ok: true` 与该命令的字段。业务失败退出码为 1，并在 `error` 中给出错误码和消息。参数与格式见[命令声明](../../src/trigrams_toolkit/resources/handbook/commands.json)和[资料 Schema](../../src/trigrams_toolkit/resources/handbook/guides.schema.json)。
+`KIND` 取 `workbook`、`principle` 或 `judgement`。各命令可用 `--agent` 选择全局资料来源，默认沿用项目安装记录或 `codex`。业务成功退出码为 0，JSON 顶层返回 `ok: true` 与命令结果。失败退出码为 1，返回 `ok: false` 和包含错误码与消息的 `error`。CLI 帮助、[命令声明](../../src/trigrams_toolkit/resources/handbook/commands.json)与[资料 Schema](../../src/trigrams_toolkit/resources/handbook/guides.schema.json)应与本契约一致。
 
 ## 运行机制与关键设计
 
-### 生命周期与驱动机制
+### 目录装配与查询（resource-discovery）
 
-读命令按项目和目标 agent 装配一次目录。入库走独立写入流程：先预检输入与目标，发布声明和正文后，再通过同一目录执行全库校验并确认新身份可发现。
+每次读命令按项目和目标 agent 装配一次目录。`scopes` 与 `list` 仅读取入口位置和 YAML 头。principle 的 scope 取一级目录全名。workbook 的 scope 取入口目录名中首个连字符之前的部分，没有连字符时取完整目录名。judgement 的可查询 scope 来自引用它的可见原则，单个 judgement 可对应多个 scope。`scopes` 按所选类型返回去重、排序后的 scope。每次 `--scope` 接受一个或多个精确名称，重复传入时取并集。
 
-### 关键算法与规则
+| 查询 | 返回内容 |
+| --- | --- |
+| `list --kind principle` | `resources[]` 列出命中 scope 的常规原则。命中分支引用时，另附 `judgements[]` 展开对应的问题、场景与候选原则 |
+| `list --kind judgement` | `resources[]` 逐项给出 judgement 的 `resourceId` 和 `description`，其中 `description` 取自 `question`。指定 scope 时列出该范围内原则引用的 judgement。省略 scope 时列出全部定义，包括尚无可见原则引用的定义 |
+| `list --kind workbook` | `resources[]` 列出命中 scope 的 workbook，每项包含 `resourceId` 和 `description` |
+| `list` 省略 `--kind` | 合并 workbook 清单与原则菜单。judgement 作为独立资源的清单使用 `--kind judgement` 查询 |
 
-- **resource-discovery** 资源 ID 由来源、入口类型和路径或已有声明确定。同一 ID 与同一物理入口均应唯一。每次 `--scope` 接受一个或多个 scope，选项可重复。`list` 按给定 scope 的并集筛选资源。`list` 仅读取入口头信息：未声明 `decision` 的条目放入 `resources[]`（仅含 `resourceId` 与 `description`）；命中声明 `decision` 的原则时，按 `decision` 升序额外返回 `decisions[]`，并从全目录补全该 `decision` 下跨 `scope` 的全部分支（按首次出现的 `suitable` 条件归组，保留各条目的 `resourceId` 与 `description`）；未命中时省略 `decisions`。
-- **resource-loading** 完整 ID 精确匹配，短名应在当前目录唯一。批量加载按依赖先于引用者的顺序展开 workbook 的 `includes`，跨入口按完整 ID 去重。任一入口缺失、歧义或依赖无效时，整批失败。短名歧义的 `resource_conflict` 返回候选完整 ID。
-- **resource-validation** 按入口类型校验目录布局、文件头、身份、`includes` 引用与决策问题一致性。principle 固定为两级目录，读取头信息时清理字符串与列表元素的首尾空白，按需成套声明 `decision`、`question` 与 `suitable`；只有 workbook 可声明 `includes`。缺失引用、循环依赖或同一 `decision` 下 `question` 不一致均使校验失败，其中问题冲突返回 `resource_conflict` 及冲突原则的完整 ID。
-- **principle-import** 接受已审定的 UTF-8 草稿，原样发布至 `docs/knowledge/principles/<scope>/<name>/PRINCIPLE.md`，正式 ID 为 `project:principle:<scope>/<name>`。默认创建，已有目标应显式使用 `--replace`，且该选项要求目标已存在。
+原则菜单先按 scope 筛出原则，再收集这些原则直接引用的 judgement。对每个命中的 judgement，目录从全部可见来源和 scope 补齐各分支的候选原则。组装菜单时遇到未定义的 judgement 或分支，整次查询返回 `invalid_reference`。顶层和分支内的 `resources[]` 各自按完整资源 ID 去重、升序排列。跨分支的同一原则在各自分支保留。问题按完整 judgement ID 升序排列，分支和场景保留定义顺序。
+
+菜单只展示有可见候选的分支。只有一个分支有候选时仍展示它的 `when[]`。没有命中任何问题时省略 `judgements`。`resources` 始终为数组，每个候选只含 `resourceId` 和 `description`。以下示例目录只有两条原则，查询 `--kind principle --scope programming-design-state` 时，结果包含另一 scope 的候选。
+
+```json
+{
+  "ok": true,
+  "resources": [],
+  "judgements": [{
+    "question": "本次调用交付的是推演结果，还是已经生效的状态变更？",
+    "branches": [
+      {
+        "when": ["调用方要比较多个候选结果，随后才决定是否提交。", "需要从历史快照回放事件，同时保留当前运行状态。"],
+        "resources": [{
+          "resourceId": "core:principle:programming-design-abstraction/push-side-effects-to-orchestration-edges",
+          "description": "分离纯规则计算与文件、网络、状态修改等副作用时使用。"
+        }]
+      },
+      {
+        "when": ["调用成功就表示库存已扣减，后续请求必须看到更新后的数量。"],
+        "resources": [{
+          "resourceId": "core:principle:programming-design-state/assign-a-single-owner-to-mutable-state",
+          "description": "管理可变状态、共享资源释放生命周期或并发同步策略时使用。"
+        }]
+      }
+    ]
+  }]
+}
+```
+
+菜单中的每个问题只含 `question` 和 `branches`，每个分支只含 `when` 和 `resources`。Agent 按任务事实判断场景，再按 `description` 选读同支中的一条或多条原则。事实不足以区分互斥分支时，Agent 指出待澄清的条件。
+
+### 正文加载（resource-loading）
+
+`load` 精确匹配完整 ID，短名应在当前目录唯一。principle 短名为 `<scope>/<name>`，judgement 短名为 `<name>`。例如，`handbook load core:judgement:state-and-behavior-modeling` 只返回该 judgement 文档。直接加载 principle 也只返回该原则。分支引用用于发现候选，只有 workbook 的显式 `includes` 会展开依赖。
+
+批量加载共用一个目录。workbook 可显式引用 workbook、principle 或 judgement。依赖先于引用者返回，整个响应按完整 ID 去重。`selectedIds` 按输入顺序记录去重后的入口 ID。恰好传入一个参数时，保留 `selected`。`resources[]` 含身份、类型、名称、描述、来源、入口路径与全文。judgement 的名称取目录名，描述取问句。任一入口或依赖无效时整批失败。短名歧义返回 `resource_conflict`，并在 `error.conflicts` 中列出候选完整 ID。
+
+### 目录校验（resource-validation）
+
+`validate` 检查全部可见资料。成功返回 `checkedSources` 与完整的 `resourceIds`。源码验收与 `harness-install` 的装配预览复用同一套身份和引用规则。
+
+| 校验对象 | 规则与失败语义 |
+| --- | --- |
+| 入口与头部 | 入口布局应符合所属类型。YAML 头按类型限制字段，先清理字符串首尾空白再校验。principle 的 scope 和目录名、judgement 的目录名及 `branchId` 使用英文小写连字符 token。结构、字段或值域不符返回 `invalid_schema` |
+| judgement | `question` 为非空字符串，`branches` 为非空数组。`branchId` 在该 judgement 内唯一。`when` 是非空数组，每项为非空字符串。同一 judgement 内的分支 ID 重复或同一分支内的场景文字重复，返回 `invalid_schema` |
+| principle | `judgementBranches` 可省略。声明时须为非空数组，每项只含 `judgement` 和 `branchId`，同一对引用在一条原则中唯一。判断文档的目录名或分支不存在时返回 `invalid_reference`，错误指明原则 ID 与引用的标识对 |
+| 目录与依赖 | 一个完整 ID 对应一个物理入口，重复身份或重复收录同一入口返回 `resource_conflict`。只有 workbook 可声明 `includes`。引用缺失或出现依赖环返回 `invalid_reference` |
+
+### 项目原则入库（principle-import）
+
+`import-principle` 接受已审定且正文非空的 UTF-8 草稿。正式入口为 `docs/knowledge/principles/<scope>/<name>/PRINCIPLE.md`，ID 为 `project:principle:<scope>/<name>`。默认创建，`--replace` 只更新已存在的目标。
+
+1. 预检草稿、目标路径、创建或替换条件及项目资源声明。用草稿作为目标路径的候选入口，校验身份和全部分支引用。替换时以该路径的新头部校验。预检失败时保留原声明和原正文。
+2. 预检通过后，按需发布项目资源声明，再按草稿原始字节原子写入正式入口。
+3. 从实际项目目录复核新 ID 解析到正式入口。成功返回 `resourceId`、`entryPath` 和 `operation`（`created` 或 `updated`）。其他 workbook 的引用闭包由 `handbook validate` 检查。
 
 ## 运行约束与可靠性
 
-入库预检拒绝冲突或越界写入。发布阶段先维护资源声明，再原子替换原则文件，两次写入各自生效。写入后任何一步（含发现与全库校验）失败，`error.current` 标明声明与正文的路径和可确认的写入状态，调用方据此核对后重试。错误分类与恢复条件见 [Handbook 协议](../../src/trigrams_toolkit/resources/handbook/PROTOCOL.md)。
+声明与正文分别发布。发布阶段发生 I/O 错误或写后发现失败时，`error.current` 给出 `packagePath`、`entryPath` 及 `packageWritten`、`entryWritten`。写入标记为 `true` 表示已确认发布，`false` 表示未发布，`null` 表示状态无法确认。调用方据此核对文件，再决定重试创建或替换。[入库错误与恢复协议](../../src/trigrams_toolkit/resources/handbook/PROTOCOL.md)
+
+仅含 `description` 的既有原则可直接使用。读取仍含顶层 `decision`、`question` 或 `suitable` 的原则头时，目标 CLI 返回 `invalid_schema` 并标出入口路径。维护者将问句与场景整理到 core 的 judgement 文档，按实际适用性为原则填写稳定引用。
+
+先发布支持目标格式的 CLI，再交付配套 Skill 与扩展资源。使用旧内联格式的项目应一并迁移项目原则，并通过装配更新旧扩展快照。在切换前用目标 CLI 校验配套的 core、扩展与项目资料。[维护与发布](../maintenance.md)
