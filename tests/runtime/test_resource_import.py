@@ -34,10 +34,8 @@ class PrincipleImportCliTests(RuntimeCase):
                                  capture_output=True, encoding="utf-8", env=self.environment, timeout=30)
         self.assertEqual(process.returncode, 0 if ok else 1, process.stdout + process.stderr)
         result = json.loads(process.stdout)
-        if arguments[0] == "load" and ok:
-            self.assertEqual(set(result), {"resources"})
-        else:
-            self.assertEqual(result["ok"], ok, result)
+        self.assertNotIn("ok", result)
+        self.assertEqual("error" in result, not ok, result)
         return result
 
     def draft(self, relative: str = "approved.notes", raw: bytes = DRAFT) -> Path:
@@ -54,7 +52,7 @@ class PrincipleImportCliTests(RuntimeCase):
         draft = self.draft("docs/research/principle-drafts/arbitrary-name.txt", raw)
         self.assertNotIn("project:principle:design/use-evidence", self.cli("validate")["resourceIds"])
         result = self.import_draft(draft)
-        self.assertEqual(result, {"ok": True, "resourceId": "project:principle:design/use-evidence",
+        self.assertEqual(result, {"resourceId": "project:principle:design/use-evidence",
                                   "entryPath": str(self.entry), "operation": "created"})
         self.assertEqual(draft.read_bytes(), raw)
         self.assertEqual(self.entry.read_bytes(), raw)
@@ -211,7 +209,7 @@ class PrincipleImportCliTests(RuntimeCase):
         approved = self.draft("valid.md", raw)
         imported = self.import_draft(approved)
         menu = self.cli("list", "--kind", "principle", "--scope", "design")
-        self.assertEqual(menu, {"ok": True, "resources": [], "judgements": [
+        self.assertEqual(menu, {"resources": [], "judgements": [
             {"question": "Which boundary?", "branches": [{"when": ["External contract"], "resources": [
                 {"resourceId": imported["resourceId"], "description": "Isolate the dependency."}]}]}]})
         before = self.declaration.read_bytes()
@@ -220,7 +218,7 @@ class PrincipleImportCliTests(RuntimeCase):
         self.assertNotIn("current", rejected)
         self.assertEqual((self.declaration.read_bytes(), self.entry.read_bytes()), (before, raw))
         self.assertEqual(self.cli("list", "--kind", "principle", "--scope", "design"), menu)
-        self.assertTrue(self.cli("validate")["ok"])
+        self.assertIn(imported["resourceId"], self.cli("validate")["resourceIds"])
 
         self.entry.write_bytes(b"---\ndescription: Old.\ndecision: old\nquestion: Why?\nsuitable: [Old]\n---\nBody\n")
         self.assertEqual(self.import_draft(approved, "--replace")["operation"], "updated")

@@ -15,7 +15,7 @@ Project State 登记 Module、Feature 和正式文稿的身份、归属与额外
 | `relate FROM RELATION TO [--remove]` | 增删已声明的额外关系；RELATION 是关系类型名 |
 | `validate` | 检查身份、文件头与索引的归属一致性及关系；索引不存在时也可运行 |
 
-在目标项目根执行命令。`-h`／`--help` 和 `-v`／`--version` 可在任意目录查看。帮助为纯文本，业务结果为 `{ "ok": true, "data": ... }`，错误为 `{ "ok": false, "error": { "code": ..., "message": ... } }`。成功退出码为 0，失败为 1。
+在目标项目根执行命令。`-h`／`--help` 和 `-v`／`--version` 可在任意目录查看。帮助为纯文本，业务结果在 `data` 中，失败原因在 `error` 中。
 
 相对路径从当前目录解析，项目根与文稿边界按真实路径判断。Windows 短路径和目录链接沿用真实目录的身份。Windows 路径比较忽略大小写，Linux 路径比较区分大小写。每个 Git worktree 使用自身的项目根和索引。
 
@@ -27,7 +27,7 @@ Project State 登记 Module、Feature 和正式文稿的身份、归属与额外
 
 `related` 的 `data` 只包含 `items` 和 `relations`。`items` 使用与 `locate` 相同的公共字段，每个邻居只出现一次；`relations` 保留匹配边的 `kind/from/to/source`。查询只遍历一条边，先按方向筛选，再定位邻接文稿。Feature 的 Module 是直接邻居，Module 的其他文稿不自动进入结果。
 
-查询模块资料时，运行 `project-state related <Module ID>`，读取 `data.items` 中 Artifact 的 `path`。从 Feature 导航时，可用 `locate <Feature ID>` 的 `data.moduleId`，或 `related <Feature ID>` 返回的 Module，再主动查询模块。每次调用检查退出码为 0 和 `ok: true`。
+查询模块资料时，运行 `project-state related <Module ID>`，读取 `data.items` 中 Artifact 的 `path`。从 Feature 导航时，可用 `locate <Feature ID>` 的 `data.moduleId`，或 `related <Feature ID>` 返回的 Module，再主动查询模块。
 
 `list` 保留 `data.items`、类型筛选和按 ID 排序，每项采用基础公共字段，不返回 `path`。失联文稿仍可枚举。`locate` 与 `related` 的目标未登记或本次应定位的正文缺失时返回 `invalid_reference`，正文身份重复时返回 `identity_conflict`，整体查询失败。无关文稿和方向筛选掉的文稿失联不影响查询。
 

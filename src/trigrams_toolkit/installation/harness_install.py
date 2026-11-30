@@ -62,27 +62,27 @@ def main(argv: Sequence[str] | None = None) -> int:
             require(args.request_id is not None and args.expected_revision is not None,
                     "invalid_arguments", "Mutation requires request ID and expected revision.")
             result = apply_installation(project, data, schemas, args.request_id, args.expected_revision)
-        response = {"ok": True, "operation": operation, "requestId": request_id, "data": result}
+        exit_code, payload = 0, {"data": result}
     except ProtocolError as error:
-        response = {"ok": False, "operation": operation, "requestId": request_id, "error": error.as_dict()}
+        exit_code, payload = 1, {"error": error.as_dict()}
     except (OSError, ValueError) as error:
-        response = {"ok": False, "operation": operation, "requestId": request_id,
-                    "error": ProtocolError("io_error", str(error)).as_dict()}
-    print(json.dumps(response, ensure_ascii=False))
-    return 0 if response["ok"] else 1
+        exit_code, payload = 1, {"error": ProtocolError("io_error", str(error)).as_dict()}
+    print(json.dumps({"operation": operation, "requestId": request_id, **payload}, ensure_ascii=False))
+    return exit_code
+
 
 def _archive(arguments: list[str]) -> int:
     parser = Parser(prog="harness-install archive", description="Archive selected project paths without reading their formats.")
     parser.add_argument("paths", nargs="+", help="Project-relative files or directories to archive.")
     try:
         args = parser.parse_args(arguments)
-        response = {"ok": True, "data": archive_project(current_project_root(), args.paths)}
+        exit_code, response = 0, {"data": archive_project(current_project_root(), args.paths)}
     except ProtocolError as error:
-        response = {"ok": False, "error": error.as_dict()}
+        exit_code, response = 1, {"error": error.as_dict()}
     except OSError as error:
-        response = {"ok": False, "error": ProtocolError("io_error", str(error)).as_dict()}
+        exit_code, response = 1, {"error": ProtocolError("io_error", str(error)).as_dict()}
     print(json.dumps(response, ensure_ascii=False))
-    return 0 if response["ok"] else 1
+    return exit_code
 
 
 if __name__ == "__main__":

@@ -19,7 +19,7 @@ metadata:
   - 在“应用架构”章节中列明各 `Architecture Layer` 对应的代码工程载体、职责、引用关系、组合根位置及运行环境约束。
 - **ARD**：依据 `DEVTECH` 已确立的 `Architecture Layer` 清单，按下方格式规划并展示 `Module → Feature` 结构。若 `DEVTECH` 未定义 `Architecture Layer` 或现有分层无法覆盖本次变更，应先停工并通知用户在 `DEVTECH` 中确立或修订架构层。Module 与 Feature 名称使用 `kebab-case` 格式，职责简述使用用户语言；Feature 按行为职责正交划分。
   - **框架模块（`Arch`）**：定义承载工程底座的框架模块，作为代码落地的第一步。框架模块及其 Feature 规定工程的物理与运行形态（如包与工程管理、主循环与启动器、容器与依赖装配、层内公共底座契约），并决定各层业务模块的承载方式（如类、包、子工程或链接库）。全项目至少设置一个框架模块，其 Feature 仅列框架搭建关键点，不包含具体业务功能。
-  - **Spec 检索**：ARD 不列举模块对应的 Spec；运行 `project-state related <Module ID>`，检查退出码为 0 和 `ok: true` 后，读取 `data.items` 中 Artifact 的 `path`。从 Feature 查找所属模块资料时，先取 `locate <Feature ID>` 的 `data.moduleId` 或 `related <Feature ID>` 返回的 Module，再查询该 Module。
+  - **Spec 检索**：ARD 不列举模块对应的 Spec；运行 `project-state related <Module ID>`，从 `data.items` 读取 Artifact 的 `path`。从 Feature 查找所属模块资料时，先取 `locate <Feature ID>` 的 `data.moduleId` 或 `related <Feature ID>` 返回的 Module，再查询该 Module。
 
 ARD 节点格式如下；按实际结构重复 Module 与 Feature。框架模块在模块名后紧接 `（Arch）` 标注（登记 `project-state` 时传入的模块名称不含 `（Arch）`）；已登记节点填写真实 ID，尚未登记时省略 ID 括号，登记成功后回填。
 
@@ -66,7 +66,7 @@ ARD 节点格式如下；按实际结构重复 Module 与 Feature。框架模块
 
 登记 DEVTECH 或 ARD 时，运行 `project-state register artifact <文稿路径> --kind core:code-architecture`。
 
-更新 Spec 时沿用已有身份。每次登记检查退出码为 0 与 `ok: true`，成功后才回填 ID 或继续依赖该身份的登记；状态不确定时先通过 `project-state list`、`locate` 或 `related` 核对既有节点。具体参数与选项参考 `project-state <子命令> --help`。
+更新 Spec 时沿用已有身份。登记成功后再回填 ID 或继续使用该身份。写入结果不确定时先通过 `project-state list`、`locate` 或 `related` 核对既有节点。具体参数与选项参考 `project-state <子命令> --help`。
 
 ## 架构可视化汇报
 

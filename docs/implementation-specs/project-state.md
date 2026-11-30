@@ -62,7 +62,7 @@ project-state relate FROM RELATION TO [--remove]
 project-state validate
 ```
 
-业务成功退出码为 0，结果在 JSON 的 `data` 中。失败退出码为 1，`error` 给出错误码、消息及可用的定位信息。参数和各命令输出见[命令声明](../../src/trigrams_toolkit/resources/state/commands.json)。
+结果在 `data` 中。失败时，`error` 给出错误码、消息及可用的定位信息。参数和各命令输出见[命令声明](../../src/trigrams_toolkit/resources/state/commands.json)。
 
 ## 运行机制与关键设计
 

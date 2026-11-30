@@ -60,9 +60,9 @@ def _parser() -> Parser:
             child.add_argument("--scope", required=True, help="Principle scope, using lowercase hyphenated tokens.")
             child.add_argument("--name", required=True, help="Principle name, using lowercase hyphenated tokens.")
             child.add_argument("--replace", action="store_true", help="Replace an existing principle; fail if absent.")
-        child.epilog = ("Output: JSON with resourceId, entryPath and operation; exit 0 on success, 1 on error. "
+        child.epilog = ("Output: JSON with resourceId, entryPath and operation. "
                         "Existing targets require --replace. Write failures report error.current."
-                        if command == "import-principle" else "Output: JSON; exit 0 on success, 1 on error.")
+                        if command == "import-principle" else "Output: JSON.")
     return parser
 
 
@@ -109,13 +109,13 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(result, ensure_ascii=False))
         return 0
     except ProtocolError as error:
-        result = {"ok": False, "error": {"code": error.code, "message": str(error)}}
+        result = {"error": {"code": error.code, "message": str(error)}}
         if error.conflicts:
             result["error"]["conflicts"] = list(error.conflicts)
         if error.current is not None:
             result["error"]["current"] = error.current
     except (OSError, ValueError) as error:
-        result = {"ok": False, "error": {"code": "io_error", "message": str(error)}}
+        result = {"error": {"code": "io_error", "message": str(error)}}
     print(json.dumps(result, ensure_ascii=False))
     return 1
 

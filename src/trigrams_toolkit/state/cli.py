@@ -23,14 +23,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         if invocation.kind == "version":
             print(version())
             return 0
-        response = {"ok": True, "data": execute(invocation)}
+        exit_code, response = 0, {"data": execute(invocation)}
     except ProtocolError as error:
-        response = {"ok": False, "error": error.state_error()}
+        exit_code, response = 1, {"error": error.state_error()}
     except (OSError, ValueError, TypeError, RecursionError) as error:
-        response = {"ok": False, "error": {"code": "io_error", "message": str(error)}}
+        exit_code, response = 1, {"error": {"code": "io_error", "message": str(error)}}
     output = json.dumps(response, ensure_ascii=False, allow_nan=False)
     print(output.encode("utf-8", errors="backslashreplace").decode("utf-8"))
-    return 0 if response["ok"] else 1
+    return exit_code
 
 
 if __name__ == "__main__":

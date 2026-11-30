@@ -78,11 +78,12 @@ class SourceAcceptanceTests(unittest.TestCase):
                                        json.dumps(data, ensure_ascii=False) if data is not None else None)
         self.assertEqual(process.returncode, 0 if ok else 1, process.stdout + process.stderr)
         result = json.loads(process.stdout)
+        if command in ("handbook", "plan-toolkit", "project-state", "harness-install"):
+            self.assertNotIn("ok", result)
+            self.assertEqual("error" in result, not ok, result)
         if ok and command == "handbook" and arguments[0] == "load":
             self.assertEqual(set(result), {"resources"})
             self.assertTrue(all(set(item) == {"resourceId", "content"} for item in result["resources"]))
-        else:
-            self.assertEqual(result["ok"], ok, result)
         return result
 
     def install(self, extensions: list[str], revision: int) -> None:
@@ -396,15 +397,21 @@ class SourceAcceptanceTests(unittest.TestCase):
         document.write_text("# Validation document\n", encoding="utf-8")
         registered = self.invoke("project-state", ["register", "artifact", str(document), "--kind", "validation:document"])
         self.assertEqual(registered["data"]["entity"]["kind"], "validation:document")
-        self.assertEqual(Path(self.invoke("harness-validation")["cwd"]), self.project)
+        extension_result = self.invoke("harness-validation")
+        self.assertTrue(extension_result["ok"])
+        self.assertEqual(Path(extension_result["cwd"]), self.project)
         self.install([], 2)
         self.assertTrue((skill / "SKILL.md").exists())
         self.assertFalse((self.project / ".agents/extensions/validation").exists())
         obsolete = self.project / "obsolete file 空间.txt"
         obsolete.write_text("Archive this exact file", encoding="utf-8")
-        archived = self.invoke("harness-install", ["archive", obsolete.name])["data"]
+        archive = ["archive", obsolete.name]
+        archived = self.invoke("harness-install", archive)["data"]
         self.assertFalse(obsolete.exists())
         self.assertEqual((Path(archived["archive"]) / obsolete.name).read_text(), "Archive this exact file")
+        missing = self.invoke("harness-install", archive, ok=False)
+        self.assertEqual(set(missing), {"error"})
+        self.assertEqual(missing["error"]["code"], "invalid_reference")
 
 
 if __name__ == "__main__":

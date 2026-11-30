@@ -32,7 +32,7 @@ harness-install install apply --input FILE --request-id REQ_ID --expected-revisi
 harness-install archive PATH [PATH ...]
 ```
 
-装配输入为 JSON 对象，`--input -` 从标准输入读取。安装命令输出包含 `operation`、`requestId` 的 JSON 信封。归档命令的成功结果在 `data` 中返回归档目录与原相对路径。业务成功退出码为 0，失败为 1。字段定义见[命令声明](../../src/trigrams_toolkit/resources/installation/commands.json)与[输入 Schema](../../src/trigrams_toolkit/resources/installation/cli.schema.json)。
+装配输入为 JSON 对象，`--input -` 从标准输入读取。安装命令输出包含 `operation`、`requestId` 的 JSON 信封。归档命令的成功结果在 `data` 中返回归档目录与原相对路径。字段定义见[命令声明](../../src/trigrams_toolkit/resources/installation/commands.json)与[输入 Schema](../../src/trigrams_toolkit/resources/installation/cli.schema.json)。
 
 ## 运行机制与关键设计
 

@@ -49,7 +49,7 @@ plan-toolkit block PLAN [TASK] --reason TEXT
 plan-toolkit cancel PLAN [TASK] --reason TEXT
 ```
 
-`PLAN` 为项目内的 Plan 目录。状态命令省略 `TASK` 时以 Plan 为目标。`mark` 接收 `pending`、`doing`、`rework`、`done`，阻塞与取消通过各自的命令写入。业务成功退出码为 0，结果在 JSON 的 `data` 中。失败退出码为 1，`error` 给出错误码、消息及可用的阻因。格式见[命令声明](../../src/trigrams_toolkit/resources/plan/commands.json)。
+`PLAN` 为项目内的 Plan 目录。状态命令省略 `TASK` 时以 Plan 为目标。`mark` 接收 `pending`、`doing`、`rework`、`done`，阻塞与取消通过各自的命令写入。结果在 `data` 中。失败时，`error` 给出错误码、消息及可用的阻因。格式见[命令声明](../../src/trigrams_toolkit/resources/plan/commands.json)。
 
 ## 运行机制与关键设计
 

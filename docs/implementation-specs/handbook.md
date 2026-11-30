@@ -97,7 +97,7 @@ handbook validate
 handbook import-principle FILE --scope SCOPE --name NAME [--replace]
 ```
 
-`KIND` 取 `workbook`、`principle` 或 `judgement`。各命令可用 `--agent` 选择全局资料来源，默认沿用项目安装记录或 `codex`。成功退出码为 0。`load` 成功时仅返回 `resources` 数组，其他命令的成功结果含 `ok: true`。失败退出码为 1，返回 `ok: false` 和包含错误码与消息的 `error`。CLI 帮助、[命令声明](../../src/trigrams_toolkit/resources/handbook/commands.json)与[资料 Schema](../../src/trigrams_toolkit/resources/handbook/guides.schema.json)应与本契约一致。
+`KIND` 取 `workbook`、`principle` 或 `judgement`。各命令可用 `--agent` 选择全局资料来源，默认沿用项目安装记录或 `codex`。CLI 帮助、[命令声明](../../src/trigrams_toolkit/resources/handbook/commands.json)与[资料 Schema](../../src/trigrams_toolkit/resources/handbook/guides.schema.json)应与本契约一致。
 
 ## 运行机制与关键设计
 
@@ -118,7 +118,6 @@ handbook import-principle FILE --scope SCOPE --name NAME [--replace]
 
 ```json
 {
-  "ok": true,
   "resources": [
     {
       "resourceId": "core:principle:programming-workflow/define-contracts-before-implementation",

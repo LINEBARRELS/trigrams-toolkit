@@ -163,7 +163,7 @@ class GuideTests(RuntimeCase):
         question = "How does this operation change state?"
         menu = [{"question": question, "branches": [
             {"when": ["From inputs", "Replay"], "resources": [a, b]}, {"when": ["Commit"], "resources": [b]}]}]
-        self.assertEqual(self.catalog.list("principle", ["design-a"]), {"ok": True, "resources": [], "judgements": menu})
+        self.assertEqual(self.catalog.list("principle", ["design-a"]), {"resources": [], "judgements": menu})
         self.assertEqual(self.catalog.list()["judgements"], menu)
         self.assertFalse(any(":judgement:" in r["resourceId"] for r in self.catalog.list()["resources"]))
         self.assertNotIn("judgements", self.catalog.list("workbook"))
@@ -242,7 +242,7 @@ class GuideTests(RuntimeCase):
         with path.open("a", encoding="utf-8") as stream:
             stream.write("Long unchanged judgment.\n" * 40)
         self.refresh()
-        self.assertTrue(self.catalog.validate()["ok"])
+        self.assertIn("core:principle:scope/long-rule", self.catalog.validate()["resourceIds"])
         loaded = self.catalog.load("scope/long-rule")["resources"]
         self.assertEqual([item["resourceId"] for item in loaded], ["core:principle:scope/long-rule"])
         self.assertIn("Long unchanged judgment.\n" * 40, loaded[0]["content"])

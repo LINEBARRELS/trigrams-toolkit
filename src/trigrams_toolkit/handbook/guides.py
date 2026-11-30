@@ -119,7 +119,7 @@ class GuideCatalog:
                 continue
             if guide.scope is not None:
                 scopes.add(guide.scope)
-        return {"ok": True, "scopes": sorted(scopes)}
+        return {"scopes": sorted(scopes)}
 
     def _require_branch(self, principle_id: str, judgement: str, branch_id: str) -> None:
         require((judgement, branch_id) in self._branches,
@@ -160,9 +160,9 @@ class GuideCatalog:
                 for guide in scoped:
                     self.validate_principle_references(guide)
                 definitions = [guide for guide in definitions if guide.path.parent.name in names]
-            return {"ok": True, "resources": [guide.summary() for guide in definitions]}
+            return {"resources": [guide.summary() for guide in definitions]}
 
-        result = {"ok": True, "resources": [guide.summary() for guide in scoped if not guide.judgement_branches]}
+        result = {"resources": [guide.summary() for guide in scoped if not guide.judgement_branches]}
         if names:
             result["judgements"] = self._judgement_menu(names)
         return result
@@ -196,5 +196,5 @@ class GuideCatalog:
         for identity in self._guides:
             self._closure(identity, (), {})
             self.validate_principle_references(self._guides[identity])
-        return {"ok": True, "checkedSources": sorted({str(package.root) for package in self.packages.values()}),
+        return {"checkedSources": sorted({str(package.root) for package in self.packages.values()}),
                 "resourceIds": sorted(self._guides)}

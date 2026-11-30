@@ -37,7 +37,8 @@ class GuideSourceTests(RuntimeCase):
         root, env = self.install_core()
         (root / "principles/judgements").rmdir()
         with patch.dict(os.environ, env):
-            self.assertTrue(GuideCatalog(sources_for_project(self.project, self.schemas), self.schemas).validate()["ok"])
+            catalog = GuideCatalog(sources_for_project(self.project, self.schemas), self.schemas)
+            self.assertIn("core:workbook:research", catalog.validate()["resourceIds"])
             misplaced = root / "principles/principles/judgements/mode/JUDGEMENT.md"
             misplaced.parent.mkdir(parents=True)
             misplaced.write_bytes(b"---\nquestion: When?\nbranches:\n- branchId: one\n  when: [Here]\n---\n")

@@ -45,7 +45,7 @@ handbook 内部模块统一创建、合并和校验 `docs/resources.json`。调�
 
 ### 入库错误与恢复
 
-失败响应沿用 `ok: false`、`error.code` 和 `error.message`，退出码为 1。有定位信息时返回 `error.conflicts`。
+入库错误包含 `error.code` 和 `error.message`。`error.conflicts` 列出可定位的冲突项。
 
 | code | 入库条件 |
 | --- | --- |
@@ -66,11 +66,11 @@ handbook 内部模块统一创建、合并和校验 `docs/resources.json`。调�
 
 ### 批量加载与错误
 
-单条与批量加载成功时均以 0 退出，返回 `{"resources":[{"resourceId":"…","content":"…"}]}`。每项只含完整 ID 和入口文件的 Markdown 全文（含 YAML 头）。
+单条与批量加载成功时均返回 `{"resources":[{"resourceId":"…","content":"…"}]}`。每项只含完整 ID 和入口文件的 Markdown 全文（含 YAML 头）。
 
 入口按参数顺序遍历，workbook 的依赖按 `includes` 声明顺序递归展开，先于引用者返回。同一完整 ID 只读取并输出一次，包括多个入口共享的依赖，以及通过短名和完整 ID 重复选择的入口。
 
-任一入口缺失或歧义、格式非法或 includes 无效时，整次响应为 `ok: false`，退出码为 1，不返回部分成功正文。`error.code` 与 `error.message` 保留原分类及定位信息。短名歧义返回 `resource_conflict`，消息标明出错输入，`error.conflicts[]` 按完整 ID 排序给出全部候选，可直接用于下一次加载。有其他冲突定位信息时，同一字段返回原定位对象。正文中的普通引用按条件读取。
+任一入口缺失、有歧义、格式非法或 `includes` 无效时，整批加载失败。`error.code` 与 `error.message` 保留原分类及定位信息。短名歧义返回 `resource_conflict`，消息标明出错输入，`error.conflicts[]` 按完整 ID 排序给出全部候选，可直接用于下一次加载。有其他冲突定位信息时，同一字段返回原定位对象。正文中的普通引用按条件读取。
 
 ## 作者格式
 

@@ -5,7 +5,7 @@ artifact-id: artifact_9O4lkgby9h
 
 架构层、代码入口与各命令的协议见 [DEVTECH](../DEVTECH.md)。
 
-查询已登记的实现设计时，运行 `project-state related <Module ID>`。退出码为 0 且 `ok: true` 时，从 `data.items` 读取 Artifact 的 `path`。
+查询已登记的实现设计时，运行 `project-state related <Module ID>`，从 `data.items` 读取 Artifact 的 `path`。
 
 ## CLI 工具层
 

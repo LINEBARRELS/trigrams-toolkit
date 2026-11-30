@@ -24,7 +24,7 @@ class GuideCliTests(RuntimeCase):
 
     def test_commands_share_the_project_catalog(self) -> None:
         code, output = self.cli("scopes", "--kind", "workbook")
-        self.assertEqual((code, output), (0, {"ok": True, "scopes": ["programming", "research"]}))
+        self.assertEqual((code, output), (0, {"scopes": ["programming", "research"]}))
         code, output = self.cli("list", "--kind", "workbook",
                                 "--scope", "research", "--scope", "programming")
         self.assertEqual(code, 0, output)
@@ -41,7 +41,7 @@ class GuideCliTests(RuntimeCase):
     def test_list_accepts_multiple_values_per_scope_option(self) -> None:
         self.guide("review", "workbook")
         self.refresh()
-        expected = (0, {"ok": True, "resources": [
+        expected = (0, {"resources": [
             {"resourceId": "core:workbook:programming", "description": "Use programming."},
             {"resourceId": "core:workbook:research", "description": "Use research."},
         ]})

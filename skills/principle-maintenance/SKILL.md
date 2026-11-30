@@ -27,9 +27,8 @@ metadata:
      - 新增原则：`handbook import-principle FILE --scope SCOPE --name NAME`
      - 修订已有原则：`handbook import-principle FILE --scope SCOPE --name NAME --replace`
      - `FILE` 为草稿路径（相对调用目录解析或绝对路径）。CLI 自动维护项目原则资源声明并发布到 `docs/knowledge/principles/<scope>/<name>/PRINCIPLE.md`，同时保留源草稿。
-   - **结果判据与异常恢复**：
-     - 成功判据为退出码 0 且响应 `ok: true`，返回 `resourceId`、`entryPath` 与 `operation`（`created` 或 `updated`）。
-     - 失败时退出码为 1 且 `ok: false`。若发生写入阶段失败，核对 `error.current` 指向的 `packageWritten` 与 `entryWritten`。正文未写入时保留草稿，排查原因后重试原命令；正文已写入或状态未知时，核对声明与正文实际文件，再决定是否带 `--replace` 重试。
+   - 入库成功后记录 `resourceId`、`entryPath` 和 `operation`（`created` 或 `updated`）。
+   - 写入失败时，查看 `error.current` 中的 `packageWritten` 和 `entryWritten`。若正文尚未写入，保留草稿，排查原因后重试原命令。若正文已写入或状态未知，先核对声明与正文，再决定是否用 `--replace` 重试。
 5. **校验与交付**：
-   - 运行 `handbook validate`，核对退出码 0、`ok: true` 且 `checkedSources` 包含更新的项目原则来源。
+   - 运行 `handbook validate`，确认 `checkedSources` 包含本次更新的项目原则来源。
    - 交付实际入库结果、校验输出、受影响范围及待审草稿（未批准条目）。在途 Plan 修订由后续已授权的规划工作承接。

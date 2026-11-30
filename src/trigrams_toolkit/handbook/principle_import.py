@@ -23,8 +23,7 @@ class PrincipleImportResult:
     operation: Literal["created", "updated"]
 
     def as_dict(self) -> dict:
-        return {"ok": True, "resourceId": self.resource_id,
-                "entryPath": str(self.entry_path), "operation": self.operation}
+        return {"resourceId": self.resource_id, "entryPath": str(self.entry_path), "operation": self.operation}
 
 
 def import_principle(project: Path, source: Path, scope: str, name: str,

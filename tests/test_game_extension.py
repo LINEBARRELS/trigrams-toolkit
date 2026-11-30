@@ -73,7 +73,6 @@ class GameContentTests(unittest.TestCase):
     def test_guides_are_classified_and_load_their_principles(self) -> None:
         catalog = GuideCatalog.discover([p for p in source_packages(ROOT, SchemaCatalog(schema_paths()))
                                          if p.manifest.get("extension") == "game"], ROOT, SchemaCatalog(schema_paths()))
-        self.assertTrue(catalog.validate()["ok"])
         self.assertEqual(set(catalog.validate()["resourceIds"]), set(INCLUDES))
         self.assertEqual(catalog.scopes()["scopes"], ["game", "gameplay", "gameplay-composition", "gameplay-experience", "gameplay-rules", "runtime-evidence"])
         for scope, count in (("game", 1), ("gameplay", 1), ("gameplay-composition", 5),
@@ -135,10 +134,8 @@ class GameProjectTests(unittest.TestCase):
         self.transcript.append({"case": self._testMethodName, "tool": tool, "arguments": arguments,
                                 "exitCode": process.returncode, "response": response})
         self.assertEqual(process.returncode, 0 if ok else 1, process.stdout + process.stderr)
-        if ok and tool == "handbook" and arguments[0] == "load":
-            self.assertEqual(set(response), {"resources"})
-        else:
-            self.assertEqual(response["ok"], ok, response)
+        self.assertNotIn("ok", response)
+        self.assertEqual("error" in response, not ok, response)
         return response
 
     def install_game(self) -> None:

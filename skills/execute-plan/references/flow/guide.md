@@ -47,4 +47,4 @@ Flow 模式适用于含 `tasks/Txx/task.md` 与 `plan.json` 的重型编排 Plan
    - **`rework`**：核对缺陷所在 Task，主 Agent 将受影响的 Task 运行 `plan-toolkit mark <Plan目录> <Task编号> rework`，返回第 2 节重新调度；若涉及架构设计偏差，暂停调度交由规划修订。
    - **`inconclusive`**：主 Agent 确认缺少依据的范围，运行 `plan-toolkit block <Plan目录> --reason <终验未决项>` 并向用户说明待裁决问题。
 
-每次 CLI 命令调用后核对退出码；报错或状态变更被拒绝时停止派发并排查真实状态。
+命令报错或状态变更被拒绝时，停止派发并核对 Plan 的当前状态。

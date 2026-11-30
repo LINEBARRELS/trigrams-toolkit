@@ -61,6 +61,24 @@ class ProtocolContractTests(unittest.TestCase):
                 self.assertFalse(schema["additionalProperties"])
                 self.assertTrue({"config", "project", "initRoot"}.isdisjoint(schema.get("properties", {})))
 
+    def test_state_response_schemas_accept_data_or_error_without_a_status_flag(self) -> None:
+        registry, _ = CHECK._load_schemas(ROOT)
+        error = {"error": {"code": "invalid_reference", "message": "Missing module."}}
+        results = {
+            "response": {"valid": True},
+            "listResponse": {"items": []},
+            "locateResponse": {"kind": "core:module", "id": "module_example", "name": "Example"},
+            "relatedResponse": {"items": [], "relations": []},
+        }
+        for name, data in results.items():
+            with self.subTest(name=name):
+                validator = CHECK.Draft202012Validator({"$ref": f"urn:harness:state-cli#/$defs/{name}"}, registry=registry)
+                success = {"data": data}
+                validator.validate(success)
+                validator.validate(error)
+                for invalid in ({}, {**success, **error}, {**success, "ok": True}, {**error, "ok": False}):
+                    self.assertFalse(validator.is_valid(invalid), invalid)
+
     def test_artifact_ownership_contract_requires_module_and_unique_features(self) -> None:
         registry, schemas = CHECK._load_schemas(ROOT)
         schema = schemas["urn:harness:state-cli"]
