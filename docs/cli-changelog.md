@@ -2,6 +2,13 @@
 
 四个 CLI 共用 `trigrams-toolkit` Python 包。版本号以 `pyproject.toml` 为准。
 
+## 0.7.0
+
+- `handbook` 新增 `judgement` 资源类型。`list --kind principle` 在 `resources` 中返回常规候选，并在 `judgements` 中按场景列出条件候选。原则作者可通过 `judgementBranches` 引用分支。旧原则头中的 `decision`、`question` 和 `suitable` 应迁移到 judgement 定义和分支引用。[Handbook 协议](../src/trigrams_toolkit/resources/handbook/PROTOCOL.md)
+- `handbook load` 统一返回 `resources`，每项仅含 `resourceId` 和 `content`。调用方应从完整 ID 识别资源，并从 Markdown 全文读取头信息。Workbook 的显式依赖仍先于引用者返回。[批量加载](../src/trigrams_toolkit/resources/handbook/PROTOCOL.md#批量加载与错误)
+- 四个 CLI 的 JSON 响应移除顶层 `ok` 字段。脚本应使用进程退出码判断成功或失败，并从 `error` 读取错误详情。[CLI 使用说明](../src/trigrams_toolkit/resources/shared/GLOBAL-TOOLS.md)
+- `handbook import-principle` 在写入前校验原则引用的 judgement 分支，并验证草稿能以预期 ID 入库。[原则入库](../src/trigrams_toolkit/resources/handbook/PROTOCOL.md#原则入库)
+
 ## 0.6.0
 
 - `harness-install install preview` 移除 `platforms` 输入，扩展清单的 `install` 条目也移除 `platforms`。升级时从输入及自有扩展清单删除该字段。目标宿主通过 `agent` 指定。
