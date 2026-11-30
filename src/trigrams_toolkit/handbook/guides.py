@@ -95,17 +95,61 @@ class GuideCatalog:
         return {"ok": True, "scopes": sorted({guide.scope for guide in self._guides.values()
                                              if kind is None or guide.kind == kind})}
 
+    def _validate_decisions(self, target_decisions: set[str] | None = None) -> None:
+        questions: dict[str, dict[str, list[str]]] = {}
+        for identity in sorted(self._guides):
+            guide = self._guides[identity]
+            decision = guide.header.get("decision")
+            if not isinstance(decision, str):
+                continue
+            if target_decisions is not None and decision not in target_decisions:
+                continue
+            by_question = questions.setdefault(decision, {})
+            by_question.setdefault(str(guide.header["question"]), []).append(identity)
+        for decision, by_question in questions.items():
+            if len(by_question) > 1:
+                conflicts = sorted(identity for ids in by_question.values() for identity in ids)
+                require(False, "resource_conflict",
+                        f"Decision has conflicting questions: {decision}.", *conflicts)
+
+    def _build_decisions(self, matched_decisions: set[str]) -> list[dict]:
+        grouped: dict[str, list[Guide]] = {decision: [] for decision in matched_decisions}
+        for identity in sorted(self._guides):
+            guide = self._guides[identity]
+            decision = guide.header.get("decision")
+            if isinstance(decision, str) and decision in grouped:
+                grouped[decision].append(guide)
+        decisions: list[dict] = []
+        for decision in sorted(grouped):
+            guides = grouped[decision]
+            branches_map: dict[str, list[dict[str, str]]] = {}
+            for guide in guides:
+                entry = {"resourceId": guide.resource_id, "description": str(guide.header["description"])}
+                for condition in guide.header["suitable"]:
+                    branches_map.setdefault(str(condition), []).append(entry)
+            branches = [{"when": when, "resources": items} for when, items in branches_map.items()]
+            decisions.append({"decision": decision, "question": str(guides[0].header["question"]), "branches": branches})
+        return decisions
+
     def list(self, kind: str | None = None, scopes: Sequence[str] = ()) -> dict:
         requested = set(scopes)
-        values = []
+        values: list[dict[str, str]] = []
+        matched_decisions: set[str] = set()
         for identity in sorted(self._guides):
             guide = self._guides[identity]
             if kind is not None and kind != guide.kind:
                 continue
             if requested and guide.scope not in requested:
                 continue
-            values.append({"resourceId": guide.resource_id, "description": guide.header["description"]})
-        return {"ok": True, "resources": values}
+            decision = guide.header.get("decision")
+            if isinstance(decision, str):
+                matched_decisions.add(decision)
+            else:
+                values.append({"resourceId": guide.resource_id, "description": str(guide.header["description"])})
+        if not matched_decisions:
+            return {"ok": True, "resources": values}
+        self._validate_decisions(matched_decisions)
+        return {"ok": True, "resources": values, "decisions": self._build_decisions(matched_decisions)}
 
     def _closure(self, identity: str, ancestors: tuple[str, ...], selected: dict[str, Guide]) -> None:
         require(identity not in ancestors, "invalid_reference",
@@ -137,5 +181,6 @@ class GuideCatalog:
     def validate(self) -> dict:
         for identity in self._guides:
             self._closure(identity, (), {})
+        self._validate_decisions()
         return {"ok": True, "checkedSources": sorted({str(package.root) for package in self.packages.values()}),
                 "resourceIds": sorted(self._guides)}

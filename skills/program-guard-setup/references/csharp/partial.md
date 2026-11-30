@@ -10,13 +10,13 @@
   - 只读集合与常量规范 → 启用集合属性避免暴露可变具体列表（如 `List<T>`）与字段优先 `readonly` 的分析器规则。
 - **留给 Review**：按身份与值相等语义在 `class`、`record`、`struct` 间选型、闭合变体（`abstract/sealed record`）与开放接口多态取舍、以及是否用无业务含义的空字符串默认值掩盖必传状态。
 
-## `core:principle:programming-csharp/declare-explicit-csharp-signatures-and-scale-bounds`
+## `core:principle:programming-csharp/declare-explicit-csharp-signatures-and-contracts`
 
 - **可静态拦截**：
   - 可空性契约 → 开启 `<Nullable>enable</Nullable>` 并将公开签名可空警告升错。
   - 异步与流式签名规范 → 禁止非事件处理器使用 `async void`；要求可取消异步方法的末尾参数为 `CancellationToken`，并将 `IAsyncEnumerable<T>` 缺失 `[EnumeratorCancellation]` 的警告（`CS8425`）升错。
   - 最小可见性 → 启用可见性收窄分析器，默认使用 `private` / `internal`。
-- **留给 Review**：公开入口是否完成外部输入运行时校验、异步流式产出是否合理选用 `IAsyncEnumerable<T>` 替代全量缓冲、构造函数依赖超限时是否拆分职责而非引入服务定位器。
+- **留给 Review**：公开入口是否完成外部输入运行时校验、异步流式产出是否合理选用 `IAsyncEnumerable<T>` 替代全量缓冲、构造函数是否显式声明依赖而非引入服务定位器或通用上下文对象。
 
 ## `core:principle:programming-csharp/prefer-csharp-compile-time-dispatch-and-spans`
 

@@ -116,12 +116,68 @@ class GuideTests(RuntimeCase):
                 self.assert_code("invalid_schema", self.refresh)
                 path.unlink()
         for fields in ({"name": "Redundant"}, {"resourceId": "core:principle:scope/rule"},
-                       {"includes": []}, {"includes": ["core:principle:scale/limits"]}):
+                       {"includes": []}, {"includes": ["core:principle:scale/limits"]},
+                       {"decision": "only-decision"},
+                       {"question": "Only question?"},
+                       {"suitable": ["Only scenario"]},
+                       {"decision": "missing-suitable", "question": "Missing suitable?"},
+                       {"decision": "empty-suitable", "question": "Empty?", "suitable": []},
+                       {"decision": "blank-suitable", "question": "Blank?", "suitable": ["   "]},
+                       {"decision": "dup-suitable", "question": "Duplicate?", "suitable": ["Same", "Same"]}):
             path = self.guide("scope/rule", "principle", fields)
             self.assert_code("invalid_schema", lambda: self.schemas.validate(
                 "urn:harness:guides#/$defs/principleHeader", {"description": "Rule.", **fields}))
             self.assert_code("invalid_schema", self.refresh)
             path.unlink()
+        padded = self.guide("scope/rule", "principle", {
+            "decision": "dup-suitable", "question": "Duplicate?", "suitable": [" Same ", "Same"]})
+        self.assert_code("invalid_schema", self.refresh)
+        padded.unlink()
+
+    def test_list_groups_decision_principles_completes_cross_scope_branches_and_rejects_question_conflicts(self) -> None:
+        self.assertNotIn("decisions", self.catalog.list(kind="workbook"))
+        self.assertNotIn("decisions", self.catalog.list(kind="principle"))
+        self.guide("design-a/fp-style", "principle", {
+            "description": "Use pure functions.",
+            "decision": "modeling-style",
+            "question": "Which modeling style fits the target module?",
+            "suitable": ["  Domain calculation  ", "Pipeline transforms"],
+        })
+        self.guide("design-b/oop-style", "principle", {
+            "description": "Encapsulate mutable state.",
+            "decision": "modeling-style",
+            "question": "Which modeling style fits the target module?",
+            "suitable": ["Stateful infrastructure"],
+        })
+        self.refresh()
+        full = self.catalog.list(kind="principle")
+        self.assertEqual([item["resourceId"] for item in full["resources"]], ["core:principle:scale/limits"])
+        self.assertEqual(full["decisions"], [{
+            "decision": "modeling-style",
+            "question": "Which modeling style fits the target module?",
+            "branches": [
+                {"when": "Domain calculation",
+                 "resources": [{"resourceId": "core:principle:design-a/fp-style", "description": "Use pure functions."}]},
+                {"when": "Pipeline transforms",
+                 "resources": [{"resourceId": "core:principle:design-a/fp-style", "description": "Use pure functions."}]},
+                {"when": "Stateful infrastructure",
+                 "resources": [{"resourceId": "core:principle:design-b/oop-style", "description": "Encapsulate mutable state."}]},
+            ],
+        }])
+        scoped = self.catalog.list(kind="principle", scopes=["design-a"])
+        self.assertEqual(scoped["resources"], [])
+        self.assertEqual(scoped["decisions"], full["decisions"])
+        self.assertNotIn("decisions", self.catalog.list(kind="principle", scopes=["scale"]))
+        self.guide("design-b/oop-style", "principle", {
+            "description": "Encapsulate mutable state.",
+            "decision": "modeling-style",
+            "question": "Conflicting question text?",
+            "suitable": ["Stateful infrastructure"],
+        })
+        self.refresh()
+        error = self.assert_code("resource_conflict", self.catalog.validate)
+        self.assertEqual(error.conflicts, ("core:principle:design-a/fp-style", "core:principle:design-b/oop-style"))
+        self.assert_code("resource_conflict", lambda: self.catalog.list(kind="principle", scopes=["design-a"]))
 
     def test_principle_rename_changes_identity_and_short_names_require_unique_provider(self) -> None:
         path = self.guide("programming/rule", "principle")

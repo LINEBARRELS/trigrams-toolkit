@@ -6,10 +6,10 @@
 
 - **验证工具**：ESLint（或等效 AST 指标规则）。
 - **映射方向**：
-  - 声明参数上限 → `max-params`。
+  - 声明参数上限 → `max-params`（解构参数与剩余参数 `...rest` 各计 1，TypeScript 伪参数 `this` 与末尾 `AbortSignal` 不记入参数统计数量）。
   - 手写源文件物理行上限 → `max-lines`（排除生成目录与快照映射文件）。
-  - 函数有效行上限 → `max-lines-per-function`（启用跳过空行与注释选项；注意默认口径含纯括号行，与 `narrow-ts-types-and-exhaust-discriminated-unions` 对齐）。
-  - 控制流嵌套深度上限 → `max-depth`。
+  - 函数有效行上限 → `max-lines-per-function`（启用跳过空行与注释选项；注意默认口径计入仅含括号的行）。
+  - 控制流嵌套深度上限 → `max-depth`（同级 `else if`／`case` 及 `try`／`catch`／`finally` 不叠加）。
 - **档位参数**：按用户选定档位填入 `personal` / `small` / `medium`（默认）/ `large` 对应数值；机器生成代码、测试夹具与纯数据表通过 `ignores` 豁免。
 
 ## `core:principle:programming-typescript-javascript/narrow-ts-types-and-exhaust-discriminated-unions`

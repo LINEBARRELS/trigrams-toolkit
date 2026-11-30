@@ -1,5 +1,10 @@
 ---
 description: 区分数据结构与状态对象、在数据领域内分离状态承载与行为逻辑时使用。
+decision: state-and-behavior-modeling
+question: 当前目标代码的核心状态与业务行为采用哪种组织方式？
+suitable:
+  - 核心业务实体的状态定义、跨实体规则计算或主循环纯逻辑演进
+  - 需支持不可变传递、快照序列化或多阶段数据变换流水线的领域模型
 ---
 # Separate Passive Data from Stateful Objects
 

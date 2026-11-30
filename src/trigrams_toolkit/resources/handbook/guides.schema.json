@@ -233,11 +233,37 @@
       "required": [
         "description"
       ],
+      "dependentRequired": {
+        "decision": [
+          "question",
+          "suitable"
+        ],
+        "question": [
+          "decision",
+          "suitable"
+        ],
+        "suitable": [
+          "decision",
+          "question"
+        ]
+      },
       "properties": {
         "description": {
-          "type": "string",
-          "minLength": 1,
-          "pattern": "\\S"
+          "$ref": "urn:harness:common#/$defs/text"
+        },
+        "decision": {
+          "$ref": "urn:harness:common#/$defs/token"
+        },
+        "question": {
+          "$ref": "urn:harness:common#/$defs/text"
+        },
+        "suitable": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "urn:harness:common#/$defs/text"
+          }
         }
       }
     }

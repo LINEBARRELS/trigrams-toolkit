@@ -33,10 +33,10 @@ includes:
 </schedule-rule>
 
 <exec-rule>
-执行编程工作时，遵循先确立框架契约、再填充具体逻辑与算法的流程，完成后重验目标行为及受影响消费者，并清除代码中已失效的待办注释。
+执行编程工作时，遵循“先确立框架契约、再填充具体逻辑与算法”的流程，完成后重验目标行为及受影响消费者，并清除代码中已失效的待办注释。
 
-按当前工作内容按需加载 principle：
-- **架构与抽象设计：** 必读 `programming-design-architecture` scope 下的全部原则。按设计问题选读：抽象、状态建模、模块边界和目录组织分别查 `programming-design-abstraction`、`programming-design-state`、`programming-design-module` 和 `programming-design-repo`。
+使用 principles skill 按当前工作内容按需加载原则：
+- **架构与抽象设计：** 首先按当前任务与决策分支检索并选用 `programming-design-architecture` 适用原则；按设计问题检索 `programming-design-abstraction`、`programming-design-state`、`programming-design-module` 与 `programming-design-repo`，结合返回的 `decisions` 选定匹配分支。
 - **源码溯源标识：** 除单文件微小修补外，加载 `core:principle:programming-workflow/trace-source-declarations-to-plan-stubs` 维护 `@plan-stub` 注释。
 - **编程语言规范：** 按涉及编程语言从对应语言 scope（如 `programming-csharp`、`programming-python`、`programming-typescript-javascript`）加载对应 principle。
 
@@ -67,10 +67,10 @@ Stub 开发分为框架搭建与逻辑装填两阶段：框架搭建阶段仅交
 ## 产出与验收
 
 <review-rule if="当前工作处于架构规模">
-**架构审核（Stub 框架搭建阶段）：** 加载 `programming-review` 全部 principle 及当前编程语言 principle，审查代码框架质量，核对是否提前混入业务逻辑，并通过编译、导入或类型检查确认框架无报错、实际可用。本阶段通过仅证明结构与契约可用，不替代完整功能验收。
+**架构审核（Stub 框架搭建阶段）：** 加载 `programming-review` 全部 principle 及当前编程语言 principle，沿用当前工作范围已确立的原则决策分支，审查代码框架质量，核对是否提前混入业务逻辑，并通过编译、导入或类型检查确认框架无报错、实际可用。本阶段通过仅证明结构与契约可用，不替代完整功能验收。
 
-**功能审核（Stub 逻辑装填阶段）：** 加载当前编程语言 principle，审查代码质量与完成度；核对设计契约、边界处理与运行证据，确认实际修改、运行结果与证据一致，列明未运行范围与原因。
+**功能审核（Stub 逻辑装填阶段）：** 加载当前编程语言 principle，沿用当前工作范围已确立的原则决策分支，审查代码质量与完成度；核对设计契约、边界处理与运行证据，确认实际修改、运行结果与证据一致，列明未运行范围与原因。
 </review-rule>
 <review-rule else>
-**综合审核：** 加载 `programming-review` scope 全部 principle 及当前编程语言 principle，审查代码质量与完成度；核对设计契约、边界处理与运行证据，确认实际修改、运行结果与证据一致，列明未运行范围与原因。
+**综合审核：** 加载 `programming-review` scope 全部 principle 及当前编程语言 principle，沿用当前工作范围已确立的原则决策分支，审查代码质量与完成度；核对设计契约、边界处理与运行证据，确认实际修改、运行结果与证据一致，列明未运行范围与原因。
 </review-rule>

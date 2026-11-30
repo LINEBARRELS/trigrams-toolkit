@@ -27,7 +27,7 @@
 
 ## 3. principle 与 workbook 机制
 
-内置 principle 采用 `principles/<scope>/<principle>/PRINCIPLE.md` 两级目录：一级目录为完整 scope，二级英文小写连字符目录为原则名称，由来源与目录派生 `<source>:principle:<scope>/<principle>`。principle 头信息只接受 `description`，单条保存完整判断、条件与必要例外，加载时只返回自身。项目原则草稿保存于 `docs/research/principle-drafts/`，不参与正式索引；经用户审定批准后通过 `handbook import-principle` 入库，清单声明由 CLI 自动维护。
+内置 principle 采用 `principles/<scope>/<principle>/PRINCIPLE.md` 两级目录：一级目录为完整 scope，二级英文小写连字符目录为原则名称，由来源与目录派生 `<source>:principle:<scope>/<principle>`。principle 头信息必填 `description`，需条件分流时按 Schema 成套声明 `decision`、`question`、`suitable`；单条保存完整判断、条件与必要例外，加载时只返回自身。项目原则草稿保存于 `docs/research/principle-drafts/`，不参与正式索引；经用户审定批准后通过 `handbook import-principle` 入库，清单声明由 CLI 自动维护。
 
 Agent 按任务相关性从索引中选择原则；固定流程的必读原则由对应 workbook 的 `includes` 声明。workbook 可递归包含 workbook 与 principle，保留目录前缀分类与显式身份。编程设计与语言规则归内置 principle，中文技术文档标准由 `doc-polish` 单点维护。
 

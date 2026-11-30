@@ -39,7 +39,7 @@ def _parser() -> Parser:
     parser.add_argument("-v", "--version", action="store_true", help="Show the deployed toolkit version.")
     commands = parser.add_subparsers(dest="command", parser_class=Parser, title="Commands")
     descriptions = {"scopes": "List principle scope directories and workbook prefixes in the current project.",
-                    "list": "List only resourceId and description for each guide.",
+                    "list": "List resourceId and description for each guide, grouping decision branches.",
                     "load": "Read full IDs or unique short names, following workbook includes, with content and sources.",
                     "validate": "Check guide layout, headers, identities and includes references.",
                     "import-principle": "Import an approved draft into the project principle library."}
@@ -50,8 +50,9 @@ def _parser() -> Parser:
         if command in ("scopes", "list"):
             child.add_argument("--kind", choices=("workbook", "principle"), help="Only list this kind.")
         if command == "list":
-            child.add_argument("--scope", action="append", default=[],
-                               help="Match an exact scope from scopes; repeat for a union; omit for all guides.")
+            child.add_argument("--scope", action="extend", nargs="+", default=[],
+                               help="Match one or more exact scopes from 'handbook scopes'. "
+                                    "Repeat to add scopes. Omit to skip scope filtering.")
         if command == "load":
             child.add_argument("id", nargs="+", metavar="ID",
                                help="Full guide IDs or unique short names (scope/principle for principles).")

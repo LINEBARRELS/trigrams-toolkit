@@ -26,7 +26,7 @@ Python 最低版本为 3.11，运行与开发依赖在 `pyproject.toml` 单点�
 
 ## 资料与安装
 
-handbook 只发现 WORKBOOK.md 和 PRINCIPLE.md。workbook 头维护 name、description 及按需 resourceId、includes；includes 可递归包含 workbook 与 principle。principle 采用 principles/<scope>/<principle>/PRINCIPLE.md，名称、scope 和 ID 从包与目录派生，头信息只接受 description；单条加载只返回自身。list 每项只返回 resourceId、description；load 可批量读取入口，保留正文、来源、入口和 workbook 依赖。Package 声明来源、资料根、成果类型、关系和安装材料。Skill 由宿主发现。
+handbook 只发现 WORKBOOK.md 和 PRINCIPLE.md。workbook 头维护 name、description 及按需 resourceId、includes；includes 可递归包含 workbook 与 principle。principle 采用 principles/<scope>/<principle>/PRINCIPLE.md，名称、scope 和 ID 从包与目录派生，头信息默认维护 description，需前置分流时成套声明 decision、question 与 suitable；单条加载只返回自身。list 的 resources[] 返回普适条目的 resourceId、description，命中决策原则时另附 decisions[] 展示分支与跨 scope 完整选项；load 可批量读取入口，保留正文、来源、入口和 workbook 依赖。Package 声明来源、资料根、成果类型、关系和安装材料。Skill 由宿主发现。
 
 `harness-install install preview` 预览项目快照变更，`harness-install install apply` 核对来源声明、路径归属及安装基线后应用。最近一次备份与回执保存在 `.harness/previous`，捕获写入错误后回退。`harness-install archive PATH...` 把明确选择的项目内相对路径原样移入当前项目的 `.harness-archive`，再使用当前工具重建。
 

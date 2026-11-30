@@ -1,5 +1,9 @@
 ---
 description: 选择模块内部划分、接口抽象或独立组件等隔离机制时使用。
+decision: abstraction-and-boundary-depth
+question: 当前模块与外部依赖或协作组件之间需要何种抽象隔离深度？
+suitable:
+  - 模块内部协作、单一具体实现组件或无需测试替身与基础设施解耦的轻量工具代码
 ---
 # Match Boundary Cost to Isolation Need
 

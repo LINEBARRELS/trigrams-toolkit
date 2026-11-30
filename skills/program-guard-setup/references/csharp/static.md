@@ -6,9 +6,9 @@
 
 - **验证工具**：Roslyn 代码度量分析器（如 .NET 内置代码度量、SonarAnalyzer 或自定义 Roslyn Analyzer）。
 - **映射方向**：
-  - 声明参数上限 → 方法与构造函数参数数量规则（`ref`、`out`、`in`、`params` 与扩展方法 `this` 各计 1，泛型类型参数不计）。
-  - 手写源文件物理行上限与方法有效行上限 → 文件行数与方法行数度量规则（排除 `*.g.cs`、`*.Designer.cs` 等生成文件）。
-  - 控制流嵌套深度上限 → 嵌套深度／认知复杂度规则。
+  - 声明参数上限 → 方法与构造函数参数数量规则（`ref`、`out`、`in`、`params` 与扩展方法 `this` 按静态规则计数，泛型类型参数与末尾 `CancellationToken` 不记入参数统计数量）。
+  - 手写源文件物理行上限与方法有效行上限 → 文件行数与方法行数度量规则（排除 `*.g.cs`、`*.Designer.cs` 等生成文件；若工具默认将仅含花括号的行计入有效行，按 Allman 风格从宽配置或以实际语句复杂度为准）。
+  - 控制流嵌套深度上限 → 嵌套深度／认知复杂度规则（同级 `else if`／`case` 及 `using`、`try`／`catch`／`finally`、`lock` 块不记入嵌套深度）。
 - **档位参数**：按用户选定档位填入 `personal` / `small` / `medium`（默认）/ `large` 对应数值。
 
 ## `core:principle:programming-csharp/propagate-csharp-async-cancellation-and-dispose-resources`

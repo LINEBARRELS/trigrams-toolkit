@@ -196,6 +196,37 @@ class PrincipleImportCliTests(RuntimeCase):
         self.assertEqual(self.entry.read_bytes(), DRAFT)
         self.assertEqual(source.read_bytes(), DRAFT)
 
+    def test_import_with_decision_metadata_and_conflicting_question_rejection(self) -> None:
+        first_raw = (
+            b"---\n"
+            b"description: Choose boundary A.\n"
+            b"decision: local-boundary-mode\n"
+            b"question: Which boundary depth fits?\n"
+            b"suitable:\n"
+            b"  - Domain core\n"
+            b"---\n\n# Boundary A\nIsolate external dependencies.\n"
+        )
+        first = self.draft("first-decision.md", first_raw)
+        imported = self.cli("import-principle", str(first), "--scope", "design", "--name", "boundary-a")
+        listed = self.cli("list", "--kind", "principle", "--scope", "design")
+        self.assertEqual(listed["resources"], [])
+        self.assertEqual(listed["decisions"][0]["decision"], "local-boundary-mode")
+        self.assertEqual(listed["decisions"][0]["branches"][0]["resources"][0]["resourceId"], imported["resourceId"])
+
+        conflict_raw = (
+            b"---\n"
+            b"description: Choose boundary B.\n"
+            b"decision: local-boundary-mode\n"
+            b"question: Mismatched question?\n"
+            b"suitable:\n"
+            b"  - Simple utility\n"
+            b"---\n\n# Boundary B\nUse direct calls.\n"
+        )
+        second = self.draft("second-decision.md", conflict_raw)
+        failed = self.cli("import-principle", str(second), "--scope", "design", "--name", "boundary-b", ok=False)
+        self.assertEqual(failed["error"]["code"], "resource_conflict")
+        self.assertTrue(failed["error"]["current"]["entryWritten"])
+
 
 class PrincipleImportFailureTests(RuntimeCase):
     def setUp(self) -> None:

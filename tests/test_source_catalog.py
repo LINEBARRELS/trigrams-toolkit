@@ -95,3 +95,24 @@ class SourceCatalogTests(unittest.TestCase):
         with self.assertRaisesRegex(ProtocolError, "Linked resource declaration"):
             self.packages()
         self.assertEqual(target.read_bytes(), before)
+
+    def test_single_branch_source_decision_is_rejected(self):
+        principle = (
+            self.root
+            / "skills/principles/principles/programming-workflow/define-contracts-before-implementation/PRINCIPLE.md"
+        )
+        original = principle.read_text(encoding="utf-8")
+        updated = original.replace(
+            "---\n\n#",
+            "decision: lonely-axis\nquestion: Single branch?\nsuitable:\n  - Always\n---\n\n#",
+            1,
+        )
+        if updated == original:
+            updated = original.replace(
+                "---\n#",
+                "decision: lonely-axis\nquestion: Single branch?\nsuitable:\n  - Always\n---\n#",
+                1,
+            )
+        principle.write_text(updated, encoding="utf-8")
+        with self.assertRaisesRegex(ProtocolError, "at least two distinct branches"):
+            validate_source_catalog(self.root)

@@ -67,6 +67,7 @@ def import_principle(project: Path, source: Path, scope: str, name: str,
         current["entryWritten"] = True
         packages = sources_for_project(project, schemas, agent)
         catalog = GuideCatalog.discover(list(packages.values()), project, schemas)
+        catalog.validate()
         require(path_key(catalog.resolve(identity).path) == path_key(entry), "identity_conflict",
                 f"Imported identity resolves to another entry: {identity}")
     except ProtocolError as error:

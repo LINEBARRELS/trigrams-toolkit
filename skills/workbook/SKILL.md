@@ -11,4 +11,4 @@ metadata:
 2. 运行 `handbook load <ID> [<ID> ...]` 加载并读取对应正文；配套材料按正文条件读取。已读且仍适用的内容不必重读。
 3. 返回选中 ID、来源与适用方法；没有适用条目时说明缺口。加载方法不启动其中的工作。
 
-按分类查询可用 `handbook scopes --kind workbook` 和 `list --scope <分类>`；其他参数查 `handbook <子命令> --help`。
+按分类查询可用 `handbook scopes --kind workbook` 和 `list --scope <分类>`。

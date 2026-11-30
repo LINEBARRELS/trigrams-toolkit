@@ -10,7 +10,7 @@
     {
       "name": "list",
       "mutation": false,
-      "usage": "list [--kind workbook|principle] [--scope SCOPE]"
+      "usage": "list [--kind workbook|principle] [--scope SCOPE [SCOPE ...]]"
     },
     {
       "name": "load",

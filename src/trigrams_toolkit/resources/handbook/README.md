@@ -5,14 +5,14 @@ handbook 提供 workbook 与 principle 的发现、加载和校验，并将已�
 | 命令 | 返回与用途 |
 | --- | --- |
 | `scopes [--kind workbook\|principle]` | 返回当前项目可用 scope，去重并排序 |
-| `list [--kind workbook\|principle] [--scope SCOPE]` | 每项只有 resourceId、description；重复 scope 取并集，省略时返回全部 |
+| `list [--kind workbook\|principle] [--scope SCOPE [SCOPE ...]]` | `--scope` 可重复，按给定 scope 的并集筛选资源。省略 `--scope` 时只应用其他筛选条件。普适条目返回在 `resources[]`（含 `resourceId`、`description`）。命中决策原则时另附 `decisions[]`，展开 `question` 与同一 `decision` 的完整 `when` 分支。 |
 | `load ID [ID ...]` | 一次读取多个入口，返回全局去重的正文、名称、来源、路径及 workbook 递归依赖 |
-| `validate` | 校验布局、头信息、身份和 includes；返回 checkedSources 与 resourceIds |
+| `validate` | 校验布局、头信息、同 `decision` 问题一致性、身份和 includes；返回 checkedSources 与 resourceIds |
 | `import-principle FILE --scope SCOPE --name NAME [--replace]` | 写入已审定草稿，返回 resourceId、绝对 entryPath 和 operation（created 或 updated） |
 
 ```powershell
 handbook scopes --kind principle
-handbook list --kind principle --scope programming-design-architecture
+handbook list --kind principle --scope programming-design-architecture programming-workflow
 handbook load core:principle:programming-design-architecture/separate-business-decisions-from-external-details
 handbook validate
 ```
@@ -25,7 +25,7 @@ description: 划分表现渲染、外部交互、编排逻辑与业务数据决�
 ---
 ```
 
-principle 头信息只接受 description，带 includes（包括空数组）返回 invalid_schema。名称和身份从目录取得，改目录后同步当前引用。单条原则只加载自身，长正文和附件仍可使用；正文内的其他资料按条件读取。
+principle 头信息默认只接受 description；需要前置分支抉择时可成套声明 `decision`、`question`、`suitable`，带 includes（包括空数组）或同 `decision` 问题冲突返回错误。名称和身份从目录取得，改目录后同步当前引用。单条原则只加载自身，长正文和附件仍可使用；正文内的其他资料按条件读取。
 
 workbook 沿用 `<scope>` 或 `<scope>-<topic>` 目录；scope 取第一个连字符前的部分。其 YAML 头保留 name、description、可选 resourceId 与 includes，省略 ID 时由来源、workbook 和目录名派生。目录改名时保留已被引用的显式 ID。includes 可跨 scope 递归包含 workbook 与 principle，principle 为叶子。
 

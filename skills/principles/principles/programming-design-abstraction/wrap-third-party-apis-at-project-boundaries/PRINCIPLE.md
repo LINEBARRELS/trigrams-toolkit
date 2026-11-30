@@ -1,5 +1,9 @@
 ---
 description: 在业务代码中引入或隔离第三方库接口与异常时使用。
+decision: abstraction-and-boundary-depth
+question: 当前模块与外部依赖或协作组件之间需要何种抽象隔离深度？
+suitable:
+  - 核心业务决策与编排层需独立于外部存储、网络、UI 或第三方 SDK 进行演进与测试
 ---
 # Wrap Third-Party APIs at Project Boundaries
 

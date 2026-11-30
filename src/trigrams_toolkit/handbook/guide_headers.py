@@ -12,6 +12,14 @@ from .package import yaml_mapping
 from trigrams_toolkit.shared.schema import SchemaCatalog
 
 
+def _normalize_header_value(item: object) -> object:
+    if isinstance(item, str):
+        return item.strip()
+    if isinstance(item, list):
+        return [entry.strip() if isinstance(entry, str) else entry for entry in item]
+    return item
+
+
 def _read_header(stream: BinaryIO) -> dict:
     first = stream.readline().removeprefix(b"\xef\xbb\xbf").rstrip(b"\r\n")
     require(first == b"---", "invalid_schema", "Add a YAML header starting with ---.")
@@ -26,7 +34,7 @@ def _read_header(stream: BinaryIO) -> dict:
     require(not any(isinstance(token, (AliasToken, AnchorToken, TagToken)) for token in yaml.scan(text)),
             "invalid_schema", "Guide headers cannot use YAML anchors, aliases or custom tags.")
     value = yaml_mapping(text)
-    return {key: item.strip() if isinstance(item, str) else item for key, item in value.items()}
+    return {key: _normalize_header_value(item) for key, item in value.items()}
 
 
 def guide_header(path: Path, schemas: SchemaCatalog, *,

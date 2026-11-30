@@ -37,6 +37,24 @@ class GuideCliTests(RuntimeCase):
         self.assertEqual(code, 0, output)
         self.assertEqual(len(output["resourceIds"]), 3)
 
+    def test_list_accepts_multiple_values_per_scope_option(self) -> None:
+        self.guide("review", "workbook")
+        self.refresh()
+        expected = (0, {"ok": True, "resources": [
+            {"resourceId": "core:workbook:programming", "description": "Use programming."},
+            {"resourceId": "core:workbook:research", "description": "Use research."},
+        ]})
+        scope_options = (
+            ("--scope", "research", "programming"),
+            ("--scope", "research", "--scope", "programming"),
+            ("--scope", "research", "programming", "--scope", "research"),
+        )
+        for options in scope_options:
+            with self.subTest(options=options):
+                self.assertEqual(self.cli("list", "--kind", "workbook", *options), expected)
+        code, output = self.cli("list", "--scope")
+        self.assertEqual((code, output["error"]["code"]), (1, "invalid_arguments"))
+
     def test_batch_uses_one_catalog_and_deduplicates_inputs_and_dependencies(self) -> None:
         self.guide("programming", "workbook", {"includes": ["core:workbook:research"]})
         self.refresh()
