@@ -95,3 +95,21 @@ class SourceCatalogTests(unittest.TestCase):
         with self.assertRaisesRegex(ProtocolError, "Linked resource declaration"):
             self.packages()
         self.assertEqual(target.read_bytes(), before)
+
+    def test_source_validation_accepts_one_populated_branch_and_rejects_dangling_refs(self):
+        judgement_root = "principles/judgements"
+        declaration = json.loads(self.manifest.read_text(encoding="utf-8"))
+        if judgement_root not in declaration["resourceRoots"]:
+            declaration["resourceRoots"].append(judgement_root)
+            self.manifest.write_text(json.dumps(declaration), encoding="utf-8")
+        path = self.root / "skills" / judgement_root / "fixture" / "JUDGEMENT.md"
+        path.parent.mkdir(parents=True)
+        path.write_text("---\nquestion: Where?\nbranches:\n- branchId: one\n  when: [Here]\n---\n", encoding="utf-8")
+        rule = self.root / "skills/principles/principles/fixture/rule/PRINCIPLE.md"
+        rule.parent.mkdir(parents=True)
+        header = "---\ndescription: Rule.\njudgementBranches:\n- judgement: fixture\n  branchId: one\n---\n"
+        rule.write_text(header, encoding="utf-8")
+        validate_source_catalog(self.root)
+        rule.write_text(header.replace("branchId: one", "branchId: missing"), encoding="utf-8")
+        with self.assertRaisesRegex(ProtocolError, "fixture/missing"):
+            validate_source_catalog(self.root)

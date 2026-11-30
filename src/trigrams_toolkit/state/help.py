@@ -13,7 +13,7 @@ def help_text(command: str) -> str:
         if entry.get("details"):
             lines.extend(["", paragraph(entry["details"])])
         return "\n".join([*lines, "", "Options:", *help_rows([*entry.get("options", []), *options]), "",
-                          "Output: JSON; exit 0 on success, 1 on error.", ""])
+                          "Output: JSON.", ""])
     names = [name for name in entries if not command or name.startswith(command + " ")]
     rows = [(name[len(command) + 1:] if command else name, entries[name]["summary"]) for name in names]
     if not command:

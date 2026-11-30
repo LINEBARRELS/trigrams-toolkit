@@ -11,7 +11,7 @@ import sys
 from unittest.mock import patch
 
 from support import ROOT, RuntimeCase, write_json
-from trigrams_toolkit.shared.files import atomic_write
+from trigrams_toolkit.shared.files import atomic_create, atomic_write
 from trigrams_toolkit.handbook.principle_import import import_principle
 
 CLI = ROOT / "tests/runtime/resource_cli.py"
@@ -34,7 +34,8 @@ class PrincipleImportCliTests(RuntimeCase):
                                  capture_output=True, encoding="utf-8", env=self.environment, timeout=30)
         self.assertEqual(process.returncode, 0 if ok else 1, process.stdout + process.stderr)
         result = json.loads(process.stdout)
-        self.assertEqual(result["ok"], ok, result)
+        self.assertNotIn("ok", result)
+        self.assertEqual("error" in result, not ok, result)
         return result
 
     def draft(self, relative: str = "approved.notes", raw: bytes = DRAFT) -> Path:
@@ -51,7 +52,7 @@ class PrincipleImportCliTests(RuntimeCase):
         draft = self.draft("docs/research/principle-drafts/arbitrary-name.txt", raw)
         self.assertNotIn("project:principle:design/use-evidence", self.cli("validate")["resourceIds"])
         result = self.import_draft(draft)
-        self.assertEqual(result, {"ok": True, "resourceId": "project:principle:design/use-evidence",
+        self.assertEqual(result, {"resourceId": "project:principle:design/use-evidence",
                                   "entryPath": str(self.entry), "operation": "created"})
         self.assertEqual(draft.read_bytes(), raw)
         self.assertEqual(self.entry.read_bytes(), raw)
@@ -80,7 +81,8 @@ class PrincipleImportCliTests(RuntimeCase):
         result = self.cli("import-principle", str(second), "--scope", "design", "--name", "second")
         self.assertEqual((self.declaration.read_bytes(), self.declaration.stat().st_mtime_ns), before)
         self.assertEqual(json.loads(self.declaration.read_bytes()), manifest)
-        self.assertEqual(self.cli("load", "project:workbook:research")["selected"], "project:workbook:research")
+        [loaded] = self.cli("load", "project:workbook:research")["resources"]
+        self.assertEqual(loaded, {"resourceId": "project:workbook:research", "content": workbook.read_text(encoding="utf-8")})
         self.assertEqual(len(self.cli("list", "--kind", "principle", "--scope", "design")["resources"]), 2)
         self.assertIn(result["resourceId"], self.cli("validate")["resourceIds"])
 
@@ -158,43 +160,99 @@ class PrincipleImportCliTests(RuntimeCase):
         source = self.draft()
         outside = self.root / "outside"
         outside.mkdir()
-        try:
-            (self.project / "docs").symlink_to(outside, target_is_directory=True)
-        except OSError as error:
-            if getattr(error, "winerror", None) != 1314:
-                raise
-            self.skipTest("Symbolic link privilege unavailable")
+        self.directory_link(self.project / "docs", outside)
         error = self.import_draft(source, ok=False)["error"]
         self.assertEqual(error["code"], "path_outside_root")
         self.assertEqual(self.cli("scopes", ok=False)["error"]["code"], "path_outside_root")
         self.assertEqual(list(outside.iterdir()), [])
 
-    def test_real_body_directory_failure_reports_the_published_declaration(self) -> None:
+    def test_obstructed_target_fails_before_publication(self) -> None:
         source = self.draft()
         obstruction = self.entry.parent
         obstruction.parent.mkdir(parents=True)
         obstruction.write_text("Obstructing file", encoding="utf-8")
         error = self.import_draft(source, ok=False)["error"]
         self.assertEqual(error["code"], "io_error")
-        self.assertEqual(error["current"], {"packagePath": str(self.declaration), "packageWritten": True,
-                                            "entryPath": str(self.entry), "entryWritten": False})
-        self.assertTrue(self.declaration.is_file())
+        self.assertNotIn("current", error)
+        self.assertFalse(self.declaration.exists())
         self.assertEqual(obstruction.read_text(), "Obstructing file")
         self.assertEqual(source.read_bytes(), DRAFT)
 
-    def test_postwrite_discovery_failure_reports_both_files_without_success(self) -> None:
+    def test_known_catalog_errors_are_reported_before_publishing_either_file(self) -> None:
         source = self.draft()
         write_json(self.declaration, {"schemaVersion": 1, "source": "project", "version": "1.0.0",
                                       "resourceRoots": ["workbooks"], "install": []})
+        before = self.declaration.read_bytes()
         broken = self.project / "docs/workbooks/broken/WORKBOOK.md"
         broken.parent.mkdir(parents=True)
         broken.write_text("Invalid existing guide", encoding="utf-8")
         error = self.import_draft(source, ok=False)["error"]
         self.assertEqual(error["code"], "invalid_schema")
-        self.assertEqual(error["current"]["packageWritten"], True)
-        self.assertEqual(error["current"]["entryWritten"], True)
-        self.assertEqual(self.entry.read_bytes(), DRAFT)
-        self.assertEqual(source.read_bytes(), DRAFT)
+        self.assertNotIn("current", error)
+        self.assertFalse(self.entry.exists())
+        self.assertEqual(self.declaration.read_bytes(), before)
+
+    def test_judgement_import_checks_the_new_header_before_create_and_replace(self) -> None:
+        definition = self.core / "principles/judgements/boundary/JUDGEMENT.md"
+        definition.parent.mkdir(parents=True)
+        definition.write_bytes(b"---\nquestion: Which boundary?\nbranches:\n"
+                               b"- branchId: isolated\n  when: [External contract]\n---\n")
+        raw = b"---\ndescription: Isolate the dependency.\njudgementBranches:\n" \
+              b"- judgement: boundary\n  branchId: isolated\n---\n\n# Isolation\n"
+        bad = self.draft("bad.md", raw.replace(b"isolated", b"unknown"))
+        error = self.import_draft(bad, ok=False)["error"]
+        self.assertEqual(error["code"], "invalid_reference")
+        self.assertIn("boundary/unknown", error["message"])
+        self.assertFalse(self.declaration.exists())
+        self.assertFalse(self.entry.parent.exists())
+
+        approved = self.draft("valid.md", raw)
+        imported = self.import_draft(approved)
+        menu = self.cli("list", "--kind", "principle", "--scope", "design")
+        self.assertEqual(menu, {"resources": [], "judgements": [
+            {"question": "Which boundary?", "branches": [{"when": ["External contract"], "resources": [
+                {"resourceId": imported["resourceId"], "description": "Isolate the dependency."}]}]}]})
+        before = self.declaration.read_bytes()
+        rejected = self.import_draft(bad, "--replace", ok=False)["error"]
+        self.assertEqual(rejected["code"], "invalid_reference")
+        self.assertNotIn("current", rejected)
+        self.assertEqual((self.declaration.read_bytes(), self.entry.read_bytes()), (before, raw))
+        self.assertEqual(self.cli("list", "--kind", "principle", "--scope", "design"), menu)
+        self.assertIn(imported["resourceId"], self.cli("validate")["resourceIds"])
+
+        self.entry.write_bytes(b"---\ndescription: Old.\ndecision: old\nquestion: Why?\nsuitable: [Old]\n---\nBody\n")
+        self.assertEqual(self.import_draft(approved, "--replace")["operation"], "updated")
+        self.assertEqual(self.entry.read_bytes(), raw)
+
+    def test_newly_exposed_duplicate_identity_is_rejected_before_writing_declaration(self) -> None:
+        duplicate = self.project / "docs/knowledge/principles/nested/principles/design/use-evidence/PRINCIPLE.md"
+        duplicate.parent.mkdir(parents=True)
+        duplicate.write_bytes(DRAFT)
+        error = self.import_draft(self.draft(), ok=False)["error"]
+        self.assertEqual(error["code"], "resource_conflict")
+        self.assertFalse(self.entry.exists())
+        self.assertFalse(self.declaration.exists())
+
+    def test_unrelated_broken_workbook_include_does_not_block_import(self) -> None:
+        workbook = self.core / "workbook/workbooks/research/WORKBOOK.md"
+        workbook.write_bytes(b"---\nname: Research\ndescription: Study.\nincludes: [core:workbook:missing]\n---\n")
+        self.assertEqual(self.import_draft(self.draft())["operation"], "created")
+        self.assertEqual(self.cli("validate", ok=False)["error"]["code"], "invalid_reference")
+
+    def test_import_through_linked_scope_uses_the_discovered_logical_identity(self) -> None:
+        scope = self.entry.parent.parent
+        scope.parent.mkdir(parents=True)
+        storage = self.project / "docs/maintained-entries"
+        storage.mkdir()
+        self.directory_link(scope, storage)
+        source = self.draft()
+        first = self.import_draft(source)
+        self.assertEqual(first["resourceId"], "project:principle:design/use-evidence")
+        source.write_bytes(DRAFT + b"Revised.\n")
+        self.assertEqual(self.import_draft(source, "--replace")["operation"], "updated")
+        self.assertEqual(self.entry.read_bytes(), source.read_bytes())
+        [loaded] = self.cli("load", first["resourceId"])["resources"]
+        self.assertEqual(loaded, {"resourceId": first["resourceId"], "content": source.read_text(encoding="utf-8")})
 
 
 class PrincipleImportFailureTests(RuntimeCase):
@@ -203,6 +261,10 @@ class PrincipleImportFailureTests(RuntimeCase):
         self.source = self.project / "draft.md"
         self.source.write_bytes(DRAFT)
         self.entry = self.project / "docs/knowledge/principles/design/evidence/PRINCIPLE.md"
+        self.core, environment = self.install_core()
+        profile = patch.dict(os.environ, environment)
+        profile.start()
+        self.addCleanup(profile.stop)
 
     def run_import(self):
         return import_principle(self.project, self.source, "design", "evidence", self.schemas)
@@ -220,9 +282,40 @@ class PrincipleImportFailureTests(RuntimeCase):
             atomic_write(path, raw)
             raise OSError("Injected post-publication failure")
 
-        with patch("trigrams_toolkit.handbook.principle_import.atomic_write", side_effect=publish_then_fail):
+        with patch("trigrams_toolkit.handbook.principle_import.atomic_create", side_effect=publish_then_fail):
             error = self.assert_code("io_error", self.run_import)
         self.assertTrue(error.current["packageWritten"])
         self.assertTrue(error.current["entryWritten"])
         self.assertEqual(self.entry.read_bytes(), DRAFT)
         self.assertEqual(self.source.read_bytes(), DRAFT)
+
+    def test_competing_creator_keeps_its_entry_after_both_preflights(self) -> None:
+        competing = DRAFT + b"Concurrent author.\n"
+
+        def publish_after_competitor(path, raw):
+            atomic_create(path, competing)
+            atomic_create(path, raw)
+
+        with patch("trigrams_toolkit.handbook.principle_import.atomic_create", side_effect=publish_after_competitor):
+            failure = self.assert_code("resource_conflict", self.run_import)
+        self.assertTrue(failure.current["packageWritten"])
+        self.assertFalse(failure.current["entryWritten"])
+        self.assertEqual(self.entry.read_bytes(), competing)
+
+    def test_branch_removed_during_publication_reports_the_actual_discovery_failure(self) -> None:
+        definition = self.core / "principles/judgements/style/JUDGEMENT.md"
+        definition.parent.mkdir(parents=True)
+        original = b"---\nquestion: Which?\nbranches: [{branchId: pure, when: [Replay]}]\n---\n"
+        definition.write_bytes(original)
+        raw = b"---\ndescription: Replay.\njudgementBranches: [{judgement: style, branchId: pure}]\n---\nBody.\n"
+        self.source.write_bytes(raw)
+
+        def publish_then_change_branch(path: Path, content: bytes) -> None:
+            atomic_create(path, content)
+            definition.write_bytes(original.replace(b"pure", b"updated"))
+
+        with patch("trigrams_toolkit.handbook.principle_import.atomic_create", side_effect=publish_then_change_branch):
+            failure = self.assert_code("invalid_reference", self.run_import)
+        self.assertTrue(failure.current["packageWritten"])
+        self.assertTrue(failure.current["entryWritten"])
+        self.assertEqual(self.entry.read_bytes(), raw)

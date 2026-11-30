@@ -39,7 +39,7 @@ class StateFixture(unittest.TestCase):
         self.assertEqual(result.stderr, b"", result.stderr.decode(errors="replace"))
         value = json.loads(result.stdout)
         self.assertEqual(result.returncode, 0 if code is None else 1, value)
-        self.assertEqual(value["ok"], code is None, value)
+        self.assertEqual(set(value), {"data" if code is None else "error"})
         if code is not None:
             self.assertEqual(value["error"]["code"], code, value)
             return value["error"]

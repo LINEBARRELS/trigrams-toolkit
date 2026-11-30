@@ -1,20 +1,29 @@
 # Handbook
 
-`handbook` 提供 workbook 与 principle 的目录、正文加载和声明校验，并将已审定原则草稿写入项目正式库。Skill 使用宿主发现入口。
+`handbook` 提供 workbook、principle 与 judgement 的目录、正文加载和声明校验，并将已审定原则草稿写入项目正式库。Skill 使用宿主发现入口。
 
 ## 命令
 
 | 命令 | 参数与结果 |
 | --- | --- |
-| `scopes` | 可选 `--kind workbook\|principle`。`scopes[]` 返回当前项目可见资料的目录分类，去重并排序。 |
-| `list` | 可选 `--kind workbook\|principle` 和可重复的 `--scope SCOPE`。多个分类取并集；省略时不按分类筛选。`resources[]` 每项严格只有 `resourceId` 和 `description`，两类资源一致。 |
-| `load ID [ID ...]` | 接受一个或多个完整 ID 或唯一短名，共用一次项目解析与资料目录。返回入口及 workbook 递归 includes 的正文与来源，批量响应见下文。 |
-| `validate` | 校验 principle 两级布局、入口头信息、身份和 includes 引用，返回 checkedSources 与 resourceIds。 |
+| `scopes` | 可选 `--kind workbook\|principle\|judgement`。`scopes[]` 去重并排序。judgement 的 scope 取自引用它的可见原则。 |
+| `list` | 可按 `--kind workbook\|principle\|judgement` 和 `--scope SCOPE [SCOPE ...]` 筛选。`--scope` 可重复，精确匹配给定名称的并集。各类型的返回字段见下文。 |
+| `load ID [ID ...]` | 接受一个或多个完整 ID 或唯一短名。返回所选资料及 workbook 显式依赖的完整 ID 和全文。 |
+| `validate` | 校验入口布局、头部、身份、judgement 分支引用和 workbook 的 `includes`，返回 `checkedSources` 与 `resourceIds`。 |
 | `import-principle FILE --scope SCOPE --name NAME [--replace]` | 将已审定草稿入库。返回 `resourceId`、绝对 `entryPath` 和 `operation`（`created` 或 `updated`）。 |
 
 scopes、list、load 和 validate 从目标项目根运行，读取该根的项目资料和全局 core Skill 的资料目录。principle 的 scope 取 principles 下一级目录的完整名称，`programming-workflow` 与 `programming-design-architecture` 平级且精确匹配。workbook 的 scope 取入口父目录名中第一个连字符前的部分，无连字符时取完整目录名。workbook 的 includes 可跨分类加载。
 
 可在任意目录用 `-h` 或 `--help` 查询参数，用 `-v` 或 `--version` 查看版本。帮助为纯文本，业务结果为精简 JSON。
+
+### 资料清单
+
+每次列表查询只读取资料入口位置和 YAML 头。顶层 `resources[]` 始终为数组，每项只含 `resourceId` 与 `description`，按完整 ID 排序。
+
+- `list --kind workbook` 返回命中的工作方法。`list --kind principle` 在 `resources[]` 列出常规原则，命中条件原则时另附 `judgements[]`。省略类型时，返回 workbook 清单及原则菜单。
+- 一个菜单问题只含 `question`、`branches`。每个分支只含 `when[]` 和 `resources[]`。对指定对象，任一场景适用即可选读该分支的候选。CLI 按稳定分支引用归组，维护标识保留在作者头中。
+- scope 过滤确定直接命中的问题，再从全部可见来源补齐各问题的分支。问题按完整 judgement ID 排序，分支及场景沿用作者顺序。各分支内按原则 ID 去重、排序，跨分支保留各自的候选。仅展示有候选的分支，单个可见分支也保留场景。没有命中问题时省略 `judgements`。
+- `list --kind judgement` 直接列出判断定义，`description` 取自问句。指定 scope 时只列该范围内原则引用的定义。省略 scope 时也列出尚无原则引用的定义。
 
 ### 原则入库
 
@@ -22,9 +31,9 @@ scopes、list、load 和 validate 从目标项目根运行，读取该根的项�
 
 正式入口为 `docs/knowledge/principles/<scope>/<name>/PRINCIPLE.md`，身份为 `project:principle:<scope>/<name>`。默认只创建新目标，已有目标返回冲突。`--replace` 只更新已有文件，目标缺失时报错。源文件与目标指向同一文件时拒绝入库。
 
-输入接受任意文件名，按 principle schema 校验 YAML 头，正文应为非空 UTF-8 文本。头信息只接受 description，不增加审批、scope 或 name 字段。CLI 保留已审定文件的字节和源草稿，不改写语义，也不搬运附件。正文及目标身份的用户审定、正式引用和附件位置由调用工作流确认。
+草稿可采用任意文件名，YAML 头按 principle schema 校验，正文为非空 UTF-8 文本。CLI 保留已审定文件的字节和源草稿。正文及目标身份的审定、正式引用和附件位置由调用工作流确认。
 
-入库先校验输入、目标和已有项目声明，再写入声明与正文，最后用既有项目来源及资料目录验证正式身份可发现。成功响应为 `{"ok": true, "resourceId": "project:principle:<scope>/<name>", "entryPath": "<绝对路径>", "operation": "created"}`，替换时 operation 为 updated，退出码为 0。
+预检使用待发布的项目资源声明和草稿头，将目标路径视作新入口。创建与替换均先校验正式身份和草稿的全部分支引用。预检失败保留原声明与正文。通过后先写声明，再原子发布正文，并用实际目录确认正式 ID 指向目标文件。其他 workbook 的引用闭包通过 `handbook validate` 检查。成功响应含 `resourceId`、`entryPath` 和 `operation`（`created` 或 `updated`）。
 
 ### 项目资源声明
 
@@ -36,12 +45,12 @@ handbook 内部模块统一创建、合并和校验 `docs/resources.json`。调�
 
 ### 入库错误与恢复
 
-失败响应沿用 `ok: false`、`error.code` 和 `error.message`，退出码为 1。有定位信息时返回 `error.conflicts`。
+入库错误包含 `error.code` 和 `error.message`。`error.conflicts` 列出可定位的冲突项。
 
 | code | 入库条件 |
 | --- | --- |
 | `invalid_arguments` | 非法 scope/name、源文件与目标相同，或参数组合无效。 |
-| `invalid_reference` | 源文件缺失或不是文件、替换目标缺失，或资源来源无法读取。 |
+| `invalid_reference` | 草稿引用的 judgement 或分支不存在、源文件不可用、替换目标缺失，或资源来源无法读取。分支引用错误指明原则完整 ID 和引用的标识对。 |
 | `invalid_schema` | 草稿头信息或正文格式无效、Package 不符合 schema。 |
 | `invalid_json` | Package JSON 损坏或包含重复键。 |
 | `identity_conflict` | 已有清单的 source 不是 project。 |
@@ -57,19 +66,23 @@ handbook 内部模块统一创建、合并和校验 `docs/resources.json`。调�
 
 ### 批量加载与错误
 
-成功响应包含 `ok: true`、`selectedIds[]` 和 `resources[]`。`selectedIds` 保存解析后的完整入口 ID，按输入顺序去重。恰好传入一个 ID 时，响应还保留原 `selected` 字符串；传入多个参数时省略该字段，即使参数指向同一入口。
+单条与批量加载成功时均返回 `{"resources":[{"resourceId":"…","content":"…"}]}`。每项只含完整 ID 和入口文件的 Markdown 全文（含 YAML 头）。
 
-`resources` 按完整 ID 全局去重，保留首次遍历顺序；workbook 的依赖先于引用者返回。重复入口、短名与完整 ID 指向同一入口、多根共享依赖均只读取并输出一份正文。每项包含 `resourceId`、`kind`、`name`、`description`、`source`、`entryPath` 与 `content`；workbook 有非空 includes 时保留 `includes`。principle 的 `name` 取二级目录名。
+入口按参数顺序遍历，workbook 的依赖按 `includes` 声明顺序递归展开，先于引用者返回。同一完整 ID 只读取并输出一次，包括多个入口共享的依赖，以及通过短名和完整 ID 重复选择的入口。
 
-任一入口缺失或歧义、格式非法或 includes 无效时，整次响应为 `ok: false`，退出码为 1，不返回部分成功正文。`error.code` 与 `error.message` 保留原分类及定位信息。短名歧义返回 `resource_conflict`，消息标明出错输入，`error.conflicts[]` 按完整 ID 排序给出全部候选，可直接用于下一次加载。有其他冲突定位信息时，同一字段返回原定位对象。正文中的普通引用按条件读取。
+任一入口缺失、有歧义、格式非法或 `includes` 无效时，整批加载失败。`error.code` 与 `error.message` 保留原分类及定位信息。短名歧义返回 `resource_conflict`，消息标明出错输入，`error.conflicts[]` 按完整 ID 排序给出全部候选，可直接用于下一次加载。有其他冲突定位信息时，同一字段返回原定位对象。正文中的普通引用按条件读取。
 
 ## 作者格式
 
-principle 使用 `principles/<scope>/<principle>/PRINCIPLE.md`，相对于来源内的 principles 根固定两级目录。scope 和 principle 使用英文小写连字符名称；scope 不按连字符分层。资源来源与目录派生 `<source>:principle:<scope>/<principle>`，YAML 头只接受 `description`。`includes` 即使为空也在目录发现阶段返回 `invalid_schema`。改动 scope 或原则目录名后同步当前身份与路径引用；中文标题和 description 不影响身份。
+principle 位于 `principles/<scope>/<name>/PRINCIPLE.md`，完整 ID 为 `<source>:principle:<scope>/<name>`。头部必填非空 `description`。需要按场景筛选时，使用非空 `judgementBranches` 数组，每项是唯一的 `{judgement, branchId}`。前者取 core 判断文档的目录名。引用的定义或分支缺失时返回 `invalid_reference`。
 
-workbook 的入口目录仍为 `<scope>` 或 `<scope>-<topic>`。`WORKBOOK.md` 的 YAML 头包含 `name`、`description` 和按需 `includes`；已被引用的 `resourceId` 保留，省略时使用 `<source>:workbook:<目录名>`。workbook 可递归包含 workbook 与 principle；principle 为叶子，单条加载只返回自身。
+judgement 由全局 `principles` Skill 的 `judgements/<name>/JUDGEMENT.md` 定义，完整 ID 为 `core:judgement:<name>`。头部包含非空 `question` 和非空 `branches[]`。每个分支只含本定义内唯一的 `branchId` 及非空 `when[]`，其中各项为互不重复的非空场景文字。scope、原则目录名、judgement 目录名和分支 ID 使用小写连字符 token。校验前清理字段值和数组元素的首尾空白。
 
-完整 ID 精确加载；principle 短名为 `scope/principle`，workbook 短名为 ID 最后一段，均只在当前目录中唯一时可用。重复身份、短名歧义、缺失 includes 和 workbook 依赖环返回错误。校验不限制正文篇幅。
+旧原则头使用的顶层 `decision`、`question`、`suitable` 返回 `invalid_schema`，错误指出入口路径。迁移时先建立判断定义，再将适用原则映射到稳定的分支引用。同一目录含多份旧头时，在配套资料副本中一并迁移，以目标 CLI 校验后再切换项目资料及扩展快照。仅含 `description` 的原则可直接使用。
+
+workbook 的入口目录仍为 `<scope>` 或 `<scope>-<topic>`。`WORKBOOK.md` 的 YAML 头包含 `name`、`description` 和按需 `includes`；已被引用的 `resourceId` 保留，省略时使用 `<source>:workbook:<目录名>`。workbook 可显式包含三类资料。单独加载 principle 或 judgement 只返回自身，分支关联用于列表查询。
+
+完整 ID 精确加载；principle 短名为 `scope/principle`，workbook 和 judgement 的短名为 ID 最后一段，均只在当前目录中唯一时可用。重复身份、短名歧义、缺失 includes 和 workbook 依赖环返回错误。校验不限制正文篇幅。
 
 入口类型取自文件名。正文头与资源清单的结构由 `guides.schema.json` 定义。正文头只接受 schema 声明的键。
 

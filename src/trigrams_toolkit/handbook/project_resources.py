@@ -3,14 +3,15 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Sequence, Any
+from typing import Any, Sequence
 
 from trigrams_toolkit.shared.errors import ProtocolError, require
 from trigrams_toolkit.shared.files import atomic_write
-from .package import manifest_owner, package_manifest, resource_root
 from trigrams_toolkit.shared.paths import confined
 from trigrams_toolkit.shared.schema import SchemaCatalog
 from trigrams_toolkit.shared.serialization import canonical
+from .package import ProviderPackage, manifest_owner, package_manifest, resource_paths, resource_root
+from .sources import ProviderSource
 
 
 @dataclass(frozen=True)
@@ -19,17 +20,25 @@ class ProjectResourceDeclaration:
 
     path: Path
     changed: bool
-    _content: bytes
+    manifest: dict[str, Any]
+    root: Path
+
+    def package_with_entry(self, entry: Path) -> ProviderPackage:
+        """Project the prepared roots and formal entry into discovery before publishing either file."""
+        paths = resource_paths(self.root, self.manifest["resourceRoots"], pending_file=entry)
+        source = ProviderSource(self.root, "package", paths)
+        return ProviderPackage(self.root, self.manifest, (source,))
 
     def write(self) -> bool:
         """Publish changed bytes; report the actual file result after I/O failure."""
         if not self.changed:
             return False
+        content = canonical(self.manifest) + b"\n"
         try:
-            atomic_write(self.path, self._content)
+            atomic_write(self.path, content)
         except OSError as error:
             try:
-                written = self.path.read_bytes() == self._content
+                written = self.path.read_bytes() == content
             except (FileNotFoundError, NotADirectoryError):
                 written = False
             except OSError:
@@ -75,6 +84,6 @@ def prepare_project_resources(project: Path, resource_roots: Sequence[str],
             changed = True
         manifest = {**manifest, "resourceRoots": roots}
         schemas.validate("urn:harness:guides#/$defs/resourceManifest", manifest)
-        return ProjectResourceDeclaration(path, changed, canonical(manifest) + b"\n")
+        return ProjectResourceDeclaration(path=path, changed=changed, manifest=manifest, root=docs)
     except OSError as error:
         raise ProtocolError("io_error", f"Cannot prepare project declaration {path}: {error}") from error

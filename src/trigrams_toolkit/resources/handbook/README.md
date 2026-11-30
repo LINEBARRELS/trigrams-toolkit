@@ -1,18 +1,20 @@
 # Handbook
 
-handbook 提供 workbook 与 principle 的发现、加载和校验，并将已审定原则草稿写入项目正式库。完整契约见 [PROTOCOL.md](PROTOCOL.md)。
+handbook 提供 workbook、principle 与 judgement 的发现、加载和校验，并将已审定原则草稿写入项目正式库。完整契约见 [PROTOCOL.md](PROTOCOL.md)。
 
 | 命令 | 返回与用途 |
 | --- | --- |
-| `scopes [--kind workbook\|principle]` | 返回当前项目可用 scope，去重并排序 |
-| `list [--kind workbook\|principle] [--scope SCOPE]` | 每项只有 resourceId、description；重复 scope 取并集，省略时返回全部 |
-| `load ID [ID ...]` | 一次读取多个入口，返回全局去重的正文、名称、来源、路径及 workbook 递归依赖 |
-| `validate` | 校验布局、头信息、身份和 includes；返回 checkedSources 与 resourceIds |
+| `scopes [--kind workbook\|principle\|judgement]` | 列出当前可见 scope，去重、排序。judgement 的分类取自引用它的原则 |
+| `list [--kind workbook\|principle\|judgement] [--scope SCOPE [SCOPE ...]]` | 返回候选的 ID 与描述。原则菜单在 `judgements[]` 中展开问题、场景与跨 scope 的候选。单独查询 judgement 可取得定义 ID |
+| `load ID [ID ...]` | 返回 `resources` 数组，每项只含 `resourceId` 和 `content`。workbook 递归加载依赖，每份资料只返回一次 |
+| `validate` | 校验布局、头信息、身份、judgement 分支引用及 workbook 的 `includes` |
 | `import-principle FILE --scope SCOPE --name NAME [--replace]` | 写入已审定草稿，返回 resourceId、绝对 entryPath 和 operation（created 或 updated） |
 
 ```powershell
 handbook scopes --kind principle
-handbook list --kind principle --scope programming-design-architecture
+handbook list --kind judgement
+handbook load core:judgement:codebase-change-strategy
+handbook list --kind principle --scope programming-design-architecture programming-workflow
 handbook load core:principle:programming-design-architecture/separate-business-decisions-from-external-details
 handbook validate
 ```
@@ -25,11 +27,11 @@ description: 划分表现渲染、外部交互、编排逻辑与业务数据决�
 ---
 ```
 
-principle 头信息只接受 description，带 includes（包括空数组）返回 invalid_schema。名称和身份从目录取得，改目录后同步当前引用。单条原则只加载自身，长正文和附件仍可使用；正文内的其他资料按条件读取。
+常规 principle 只需 `description`。条件原则可在 `judgementBranches` 中声明 `{judgement, branchId}` 引用。问句与场景统一维护在全局 `principles` Skill 的 `judgements/<name>/JUDGEMENT.md`。菜单中的任一 `when` 适用于当前对象时，按同支候选的 `description` 选读正文。单条加载原则或 judgement 只返回该入口。
 
-workbook 沿用 `<scope>` 或 `<scope>-<topic>` 目录；scope 取第一个连字符前的部分。其 YAML 头保留 name、description、可选 resourceId 与 includes，省略 ID 时由来源、workbook 和目录名派生。目录改名时保留已被引用的显式 ID。includes 可跨 scope 递归包含 workbook 与 principle，principle 为叶子。
+workbook 沿用 `<scope>` 或 `<scope>-<topic>` 目录；scope 取第一个连字符前的部分。其 YAML 头保留 name、description、可选 resourceId 与 includes，省略 ID 时由来源、workbook 和目录名派生。目录改名时保留已被引用的显式 ID。workbook 的 includes 可跨 scope 引用三种资料。
 
-业务命令从目标项目根运行，输出 JSON，成功退出码为 0。检查 ok 后使用结果。批量中任一入口失败时整次失败，不输出部分正文。短名歧义返回可直接重试的完整候选 ID。可在任意目录用 `-h` 或 `--help` 查询参数，用 `-v` 或 `--version` 查看工具包版本。
+业务命令从目标项目根运行，输出 JSON。批量加载失败时不返回部分正文。短名歧义返回可直接重试的完整候选 ID。可在任意目录用 `-h` 或 `--help` 查询参数，用 `-v` 或 `--version` 查看工具包版本。
 
 资料来自目标 agent 的全局 `principles`、`workbook`，以及已登记的项目扩展快照与 `docs/resources.json`。用 `--agent` 指定全局 Skill 的宿主，省略时取安装记录或默认 `codex`。资源清单、来源边界和安装说明见协议的“资源清单与安装”。
 
@@ -42,4 +44,4 @@ handbook load project:principle:design/use-evidence
 
 命令将正文写入当前项目根下的 `docs/knowledge/principles/design/use-evidence/PRINCIPLE.md`，自动创建或补充 `docs/resources.json`。已有有效字段和资源根保留。`FILE` 的相对路径从项目根解析，也可传入已审定草稿的绝对路径。默认同名冲突返回错误，审定修订稿后以 `--replace` 更新已有目标；替换缺失目标和源目标相同也返回错误。
 
-输入、声明与目标冲突在写入前失败。普通写入失败及写入后的发现失败返回 `ok: false`，并用 `error.current` 报告声明与正文的实际写入结果；先核对这些结果，再修复原因和重试。完整错误分类及恢复方式见协议的“入库错误与恢复”。首次成功后可直接通过 scopes、list、load 和 validate 消费该原则。
+预检在写入前核对草稿分支引用和正式身份。引用无效时保留原声明与正文。若发布期间或写后发现失败，`error.current` 给出声明与正文的实际写入状态。恢复时先核对文件，再决定重试方式。

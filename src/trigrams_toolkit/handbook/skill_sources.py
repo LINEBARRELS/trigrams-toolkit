@@ -32,7 +32,10 @@ def global_core(agent: SkillAgent) -> ProviderPackage | None:
         root = installed_skill(skill, agent, required=False)
         if root is not None:
             _check_name(root, skill)
-            sources.append(ProviderSource(root, "installed-skill", resource_paths(root, [directory])))
+            directories = [directory]
+            if skill == "principles" and (root / "judgements").exists():
+                directories.append("judgements")
+            sources.append(ProviderSource(root, "installed-skill", resource_paths(root, directories)))
     if not sources:
         return None
     manifest = {"schemaVersion": 1, "source": "core", "version": "1.0.0",

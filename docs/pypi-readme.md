@@ -26,7 +26,7 @@ python -m pip install trigrams-toolkit
 | --- | --- |
 | `project-state` | Register and query project Modules, Features, Artifacts and relations in `.project-state/state.json`. |
 | `plan-toolkit` | Compile plan snapshots, inspect task dependencies, list runnable tasks and track Plan / Task status. |
-| `handbook` | Discover, load, validate and import workbooks and principles from global Skills, installed extensions and project resources. |
+| `handbook` | Discover, load and validate workbooks, principles and core judgements. Import approved principles into a project. |
 | `harness-install` | Preview and apply project extension snapshots (`.agents/extensions/`), ensure required global Skills, and archive explicit project paths. |
 
 ## Quick Usage

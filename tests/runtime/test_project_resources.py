@@ -74,7 +74,8 @@ class ProjectResourceTests(RuntimeCase):
         entry.parent.mkdir(parents=True)
         entry.write_text("---\nname: Research\ndescription: Follow evidence.\n---\n\n# Research\n", encoding="utf-8")
         catalog = GuideCatalog.discover([self.docs], self.project, self.schemas)
-        self.assertEqual(catalog.load(["project:workbook:research"])["selected"], "project:workbook:research")
+        [loaded] = catalog.load(["project:workbook:research"])["resources"]
+        self.assertEqual(loaded, {"resourceId": "project:workbook:research", "content": entry.read_text(encoding="utf-8")})
 
     def test_existing_overlapping_roots_fail_before_publication(self) -> None:
         write_json(self.path, {"schemaVersion": 1, "source": "project", "version": "1.0.0",

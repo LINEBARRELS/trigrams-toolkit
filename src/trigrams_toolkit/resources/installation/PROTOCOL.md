@@ -6,9 +6,9 @@
 
 在目标项目根目录运行装配和归档命令。帮助（`-h`／`--help`）与版本（`-v`／`--version`）可在任意目录查看。预览在项目根按 `agent` 查找 `extension-setup-<extension>`，读取其 `assets/extension.json`。受支持的名称为 `codex`、`claude-code`、`pi`。省略 `agent` 时沿用已装配记录的选择，首次默认 `codex`。Codex 与 Pi 共享 `.agents/skills/`，Claude Code 使用 `.claude/skills/`，支持链接或同内容复制。发现同名异源时先统一来源再预览。
 
-Vercel skills 安装全局 core Skill 和项目扩展 Skill。全局 `principles`、`workbook` 各自携带 core 资料。`agent` 决定从哪个宿主查找 Skill。
+Vercel skills 安装全局 core Skill 和项目扩展 Skill。全局 `principles` 携带原则和 judgement 定义，`workbook` 携带工作方法。`agent` 决定从哪个宿主查找 Skill。扩展原则在预览和快照读取时引用同一份 core judgement。
 
-`extensions` 是希望保留的完整扩展集合。省略时沿用原选择，显式 `[]` 清空全部扩展。增补时列出已选扩展和新增项。本地开发可显式提供绝对路径 `packages`，使用 `extension.json` 或 `resources.json`。其扩展名称须与所选集合一致，可附带 core 源以验证 includes。
+`extensions` 是希望保留的完整扩展集合。省略时沿用原选择，显式 `[]` 清空全部扩展。增补时列出已选扩展和新增项。本地开发可显式提供绝对路径 `packages`，使用 `extension.json` 或 `resources.json`。其扩展名称须与所选集合一致。显式来源中的扩展引用 core 资料时，一并提供 core 源以校验 `includes` 和 judgement 分支。
 
 ## 快照与归属
 

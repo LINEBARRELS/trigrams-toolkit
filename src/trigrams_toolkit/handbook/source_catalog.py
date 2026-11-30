@@ -51,5 +51,5 @@ def validate_source_catalog(toolkit: Path) -> dict:
     """Validate provider identities, guide metadata and cross-resource references."""
     schemas = SchemaCatalog(schema_paths())
     catalog = GuideCatalog.discover(source_packages(toolkit, schemas), toolkit, schemas)
-    catalog.validate()
-    return {"resources": len(catalog.list()["resources"]), "sources": sorted(catalog.packages)}
+    validated = catalog.validate()
+    return {"resources": len(validated["resourceIds"]), "sources": sorted(catalog.packages)}

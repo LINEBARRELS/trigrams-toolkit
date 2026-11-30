@@ -22,7 +22,7 @@ plan-toolkit cancel docs/plans/P01 T03 --reason "范围已撤销"
 
 `validate --sync` 建立或更新 plan.json 的定义快照，并保留已有状态、note 和 reason。新增 Task 为 pending。同步会检查格式、名称、生产者、阶段顺序、Task / Stub 混合依赖环及完成路径。候选不合规时不替换原状态。
 
-成功时检查退出码为 0、`ok: true`、`data.valid: true`；`data.changed` 表示是否写入。普通 validate 只读，缺少状态或快照过期时失败。计划修订后再次显式同步，不手工维护 JSON 声明。
+`data.changed` 表示本次同步是否写入快照。普通 validate 只读，缺少状态或快照过期时失败。计划修订后再次显式同步，不手工维护 JSON 声明。
 
 ## 获取当前工作
 

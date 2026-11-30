@@ -187,7 +187,7 @@ def render_help(tool: str, argv: Sequence[str], commands: Sequence[dict], schema
     lines.extend(["", "Options:", *help_rows(leaf["options"]), *help_rows([("-h, --help", "Show help.")])])
     if leaf.get("input"):
         lines.extend(["", leaf.get("input_summary") or schemas.summary(leaf["input"], leaf.get("fields"))])
-    lines.extend(["", paragraph("Output: " + leaf["result"] + " Exit 0 on success, 1 on error.")])
+    lines.extend(["", paragraph("Output: " + leaf["result"])])
     if leaf.get("notes"):
         lines.extend(["", paragraph("Notes: " + leaf["notes"])])
     if leaf.get("input"):
