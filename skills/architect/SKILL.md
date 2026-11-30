@@ -7,11 +7,22 @@ metadata:
 
 # architect
 
-使用 `principles` skill，查询 `programming-design-architecture` scope 下的适用原则，按当前边界的实际条件选读原则。按设计问题选择其他 scope：抽象、状态建模、模块边界和目录组织分别查 `programming-design-abstraction`、`programming-design-state`、`programming-design-module` 和 `programming-design-repo`。涉及类型、属性、常量或公共签名声明时，从对应编程语言的 scope 中选取适用 principle。各种文档的保存路径默认使用 `DEVTECH.md`、`docs/ARD.md`、`docs/implementation-specs/` 和 `docs/research/`。
-
 ## 设计与文档
 
+各种文档的保存路径默认使用 `DEVTECH.md`、`docs/ARD.md`、`docs/implementation-specs/` 和 `docs/research/`。
+
 正式文档记录已确定的架构设计；未定方案与设计研讨归入研究目录。动笔编辑文档前使用 `doc-polish`。
+
+先阅读与本次工作相关的设计文档，结合用户目标和项目现状，明确本次的设计工作内容。再使用 `principles` skill 获取 `programming-design-architecture` scope 下适用于本次设计的原则。
+涉及下列设计问题时，按需补查额外的原则。
+
+| 设计问题 | scope |
+| --- | --- |
+| 选择抽象方式，判断是否需要接口或扩展点 | `programming-design-abstraction` |
+| 确定状态归属、不变量或派生关系 | `programming-design-state` |
+| 划分模块职责，确定公开接口与依赖边界 | `programming-design-module` |
+| 组织目录、源文件与模块入口 | `programming-design-repo` |
+| 声明类型、属性、常量或公共签名 | 目标编程语言的 scope |
 
 - **非正式的设计探索**：仅做前期调研或方案比选、不维护下方三种正式文档时，基于项目现状与设计目标比较候选方案，记录研究结论与待裁决问题，按主题保存至 `docs/research/` 下的可复用专题子文件夹。
 - **DEVTECH**：维护项目的技术栈、外部依赖、应用架构（`Architecture Layer`）、关键功能与算法设计描述、跨模块通用术语。
