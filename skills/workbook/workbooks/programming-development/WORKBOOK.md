@@ -30,17 +30,26 @@ includes:
 | 功能 | 沿入口、状态与消费者核对设计，复用既有能力；明确新增代码功能逻辑、边界处理和兼容要求，再实现可观察结果 |
 | 修复 | 用最小代表场景复现期望与实际的差异，定位原因；修复后重验原场景、相关边界与消费者 |
 | 重构 | 明确应保留的行为、公开契约及当前验证依据；按独立可验证范围改结构，持续核对行为与兼容性 |
+
+修复或补正功能时，先安排修订相关技术文档，再安排开发。
 </schedule-rule>
 
 <exec-rule>
 执行编程工作时，遵循“先确立框架契约、再填充具体逻辑与算法”的流程，完成后重验目标行为及受影响消费者，并清除代码中已失效的待办注释。
 
 使用 principles skill 按当前工作内容按需加载原则：
-- **架构与抽象设计**　先查询 `programming-design-architecture`，再按设计问题查询 `programming-design-abstraction`、`programming-design-state`、`programming-design-module` 或 `programming-design-repo`。
-- **源码溯源标识：** 除单文件微小修补外，需加载 `core:principle:programming-workflow/trace-source-declarations-to-plan-stubs` 维护 `@plan-stub` 注释。
-- **编程语言规范：** 按涉及编程语言从对应语言 scope（如 `programming-csharp`、`programming-python`、`programming-typescript-javascript`）加载对应 principle。
 
-模块内有沉淀价值的局部经验时，可在模块所在目录用 `KNOWLEDGE.md` 记录简短、内聚的非强制建议；内容应聚焦模块内部，不外链或耦合模块外代码。
+| 设计问题 | scope |
+| --- | --- |
+| 选择抽象方式，判断是否需要接口或扩展点 | `programming-design-abstraction` |
+| 确定状态归属、不变量或派生关系 | `programming-design-state` |
+| 划分模块职责，确定公开接口与依赖边界 | `programming-design-module` |
+| 组织目录、源文件与模块入口 | `programming-design-repo` |
+| 声明类型、属性、常量或公共签名 | 目标编程语言的 scope：`programming-csharp`、`programming-python`、`programming-typescript-javascript` |
+
+除单文件微小修补外，加载 `core:principle:programming-workflow/trace-source-declarations-to-plan-stubs` 维护 `@plan-stub` 注释。
+
+模块内有沉淀价值的局部经验时，可在模块所在目录用 `KNOWLEDGE.md` 记录简短、内聚的非强制建议；内容应聚焦模块内部，不外链模块外代码。
 </exec-rule>
 
 <exec-rule if="当前工作处于架构规模">
