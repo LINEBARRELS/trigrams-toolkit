@@ -2,6 +2,12 @@
 
 本页记录工具包版本，版本号以 `toolkit.json` 为准。CLI 版本以 `pyproject.toml` 为准，见 [CLI 更新记录](docs/cli-changelog.md)。
 
+## 0.8.0
+
+- 新增手动调用的 `progress-report`。并行核查设计、工程和 Plan 进度，生成附证据和下一步建议的 HTML 报告。[进度报告 Skill](skills/progress-report/SKILL.md)
+- Agile Plan 按完整 ID 列出需特别关注的执行与审核原则。对应阶段规则已要求加载的原则可省略。[Agile 规划指南](skills/to-plan/references/agile/guide.md)
+- 编程开发 workbook 要求功能修复先安排技术文档修订，并按具体设计问题与目标语言选择原则 scope。[编程开发 workbook](skills/workbook/workbooks/programming-development/WORKBOOK.md)
+
 ## 0.7.0
 
 - `principles` 按场景列出抽象与边界深度、代码库变更策略的候选原则。升级 Skill 和扩展快照前，先将 CLI 升级到 `0.7.0`。[原则 Skill](skills/principles/SKILL.md) · [CLI 更新记录](docs/cli-changelog.md#070)

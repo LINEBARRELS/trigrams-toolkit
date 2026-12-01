@@ -51,7 +51,9 @@ status: pending
 - **验证方式**：
   - <具体验证命令、测试场景或核查方法>
 - **审核期 principle**：
-  - `<完整 principle ID 或 scope>`
+  - `<完整 principle ID>`
+
+<执行期和审核期分别列出需特别关注的 principle ID。省略整个 scope 及对应阶段规则已要求加载的 principle。>
 
 ## 附加调度规则（按需）
 
