@@ -2,6 +2,11 @@
 
 本页记录工具包版本，版本号以 `toolkit.json` 为准。CLI 版本以 `pyproject.toml` 为准，见 [CLI 更新记录](docs/cli-changelog.md)。
 
+## 0.8.1
+
+- Agile Plan 模板移除计划级的执行期和审核期 principle 清单，保留 Stub 专用的补充 principle。[Agile 规划指南](skills/to-plan/references/agile/guide.md)
+- 编程开发 workbook 将文档先行要求放入 Stub 工序划分说明，并限定为特定模块的功能修复或补正。[编程开发 workbook](skills/workbook/workbooks/programming-development/WORKBOOK.md)
+
 ## 0.8.0
 
 - 新增手动调用的 `progress-report`。并行核查设计、工程和 Plan 进度，生成附证据和下一步建议的 HTML 报告。[进度报告 Skill](skills/progress-report/SKILL.md)
