@@ -36,9 +36,9 @@ includes:
 <exec-rule>
 执行编程工作时，遵循“先确立框架契约、再填充具体逻辑与算法”的流程，完成后重验目标行为及受影响消费者，并清除代码中已失效的待办注释。
 
-使用 principles skill 按当前工作内容按需加载原则：
+使用 principles skill 按需加载原则：
 
-| 设计问题 | scope |
+| 涉及内容 | scope |
 | --- | --- |
 | 选择抽象方式，判断是否需要接口或扩展点 | `programming-design-abstraction` |
 | 确定状态归属、不变量或派生关系 | `programming-design-state` |
