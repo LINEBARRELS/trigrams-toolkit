@@ -41,8 +41,6 @@ status: pending
 
 - **关联文档与数据源**：
   - `<相对路径>#<章节锚点>`（写作时可采用 Markdown 链接）：<用途说明>
-- **执行期 principle**：
-  - `<完整 principle ID>`（必读 / 选读与触发条件）
 
 ## 验收标准
 
@@ -50,10 +48,6 @@ status: pending
   - <可区分合格与不合格的产物、行为或状态要求>
 - **验证方式**：
   - <具体验证命令、测试场景或核查方法>
-- **审核期 principle**：
-  - `<完整 principle ID>`
-
-<执行期和审核期 principle 仅列出个别需特殊关注的 principle，禁止写入整个 scope，不在此重复声明已在下方附加规则中提及的 principle。>
 
 ## 附加调度规则（按需）
 
