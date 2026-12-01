@@ -2,6 +2,11 @@
 
 本页记录工具包版本，版本号以 `toolkit.json` 为准。CLI 版本以 `pyproject.toml` 为准，见 [CLI 更新记录](docs/cli-changelog.md)。
 
+## 0.8.3
+
+- `execute-plan` 明确主 Agent 专职负责流程调度、Plan 状态维护和工作派发。[执行 Skill](skills/execute-plan/SKILL.md)
+- 编程开发 workbook 明确文档先行的条件。特定模块的功能修复或补正涉及尚未对齐的设计文档时，先安排修订文档，再安排开发。[编程开发 workbook](skills/workbook/workbooks/programming-development/WORKBOOK.md)
+
 ## 0.8.2
 
 - 编程开发 workbook 明确按工作涉及的内容选择 scope，按需加载 principle。[编程开发 workbook](skills/workbook/workbooks/programming-development/WORKBOOK.md)
