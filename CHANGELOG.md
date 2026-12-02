@@ -4,7 +4,8 @@
 
 ## 0.8.4
 
-- 新增 C# 热路径分配与拷贝、Attribute 与元编程两条原则。补充类型选型、泛型契约、静态分派和异步资源管理的评审要点，同步更新编程门禁指引。[C# 原则](skills/principles/principles/programming-csharp/) · [C# 门禁指引](skills/program-guard-setup/references/csharp/partial.md)
+- 新增 C# 热路径分配与拷贝、Attribute 与元编程两条原则。补充类型选型、泛型契约、静态分派和异步资源管理的评审要点。[C# 原则](skills/principles/principles/programming-csharp/)
+- C# 门禁指引补充热路径分配、源生成、AOT 和裁剪的检查。异步检查新增 `ValueTask` 消费与类库 `ConfigureAwait` 规则。[静态分析与评审](skills/program-guard-setup/references/csharp/partial.md) · [静态分析](skills/program-guard-setup/references/csharp/static.md)
 - `architect` 明确 DEVTECH 作为技术总览的内容边界。关键机制一节聚焦跨模块流程、核心算法与全局不变量。[架构设计 Skill](skills/architect/SKILL.md)
 - 新增仓库的 Serena 项目配置，指定 Python 语言服务器。[Serena 项目配置](.serena/project.yml)
 
