@@ -16,10 +16,11 @@
 - **验证工具**：.NET Code Analyzers + `Microsoft.VisualStudio.Threading.Analyzers`。
 - **映射方向**：
   - 禁止同步阻塞异步链路 → 拦截 `.Result`、`.Wait()` 与 `.GetAwaiter().GetResult()` 的分析器规则。
+  - 约束 `ValueTask` 消费与类库 `ConfigureAwait` → 启用正确消费 `ValueTask` 的分析器规则（如 `CA2012`）；通用类库按需启用 `ConfigureAwait(false)` 规则（`CA2007`）。
   - 沿调用链传递取消令牌 → 强制转发 `CancellationToken` 的分析器规则。
   - 显式释放拥有资源 → 检查 `IDisposable`／`IAsyncDisposable` 未释放与 `using` 管理的分析器规则。
   - 异常重抛保留堆栈 → 拦截 `throw ex;` 破坏原始堆栈的分析器规则。
-- **注意**：借用资源归属区分与长生命周期事件订阅解绑，静态分析仅能覆盖常见模式，仍应在 Review 中复核。
+- **注意**：`ValueTask` 重复/并发 `await`、异步并发原语（`lock`/`SemaphoreSlim`/`Channel<T>`）选型、借用资源归属区分与长生命周期事件订阅解绑，静态分析仅能覆盖常见模式，仍应在 Review 中复核。
 
 ## `core:principle:programming-csharp/keep-csharp-method-bodies-exhaustive-and-materialized`
 
