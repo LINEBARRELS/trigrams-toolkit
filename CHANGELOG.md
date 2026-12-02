@@ -2,6 +2,10 @@
 
 本页记录工具包版本，版本号以 `toolkit.json` 为准。CLI 版本以 `pyproject.toml` 为准，见 [CLI 更新记录](docs/cli-changelog.md)。
 
+## 0.8.5
+
+- `architect` 将 DEVTECH 的术语范围明确为跨模块技术术语，并移除对逐用例或工具名罗列与入参裁剪规则的单独禁令。[架构设计 Skill](skills/architect/SKILL.md)
+
 ## 0.8.4
 
 - 新增 C# 热路径分配与拷贝、Attribute 与元编程两条原则。补充类型选型、泛型契约、静态分派和异步资源管理的评审要点。[C# 原则](skills/principles/principles/programming-csharp/)
