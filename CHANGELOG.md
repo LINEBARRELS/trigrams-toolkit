@@ -2,6 +2,12 @@
 
 本页记录工具包版本，版本号以 `toolkit.json` 为准。CLI 版本以 `pyproject.toml` 为准，见 [CLI 更新记录](docs/cli-changelog.md)。
 
+## 0.8.4
+
+- 新增 C# 热路径分配与拷贝、Attribute 与元编程两条原则。补充类型选型、泛型契约、静态分派和异步资源管理的评审要点，同步更新编程门禁指引。[C# 原则](skills/principles/principles/programming-csharp/) · [C# 门禁指引](skills/program-guard-setup/references/csharp/partial.md)
+- `architect` 明确 DEVTECH 作为技术总览的内容边界。关键机制一节聚焦跨模块流程、核心算法与全局不变量。[架构设计 Skill](skills/architect/SKILL.md)
+- 新增仓库的 Serena 项目配置，指定 Python 语言服务器。[Serena 项目配置](.serena/project.yml)
+
 ## 0.8.3
 
 - `execute-plan` 明确主 Agent 专职负责流程调度、Plan 状态维护和工作派发。[执行 Skill](skills/execute-plan/SKILL.md)
