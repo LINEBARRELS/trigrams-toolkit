@@ -2,6 +2,11 @@
 
 本页记录工具包版本，版本号以 `toolkit.json` 为准。CLI 版本以 `pyproject.toml` 为准，见 [CLI 更新记录](docs/cli-changelog.md)。
 
+## 0.8.6
+
+- `architect` 新增两份设计探索模板。需求或取舍尚未明确时，用 `frontier.md` 记录待决问题。边界明确后，用 `deep-dive.md` 比较方案、记录验证结果。DEVTECH、ARD 与 Implementation Spec 各有独立指引。[设计探索指引](skills/architect/references/design-exploration.md) · [架构设计 Skill](skills/architect/SKILL.md)
+- 编程开发 workbook 要求审核者独立运行受影响的调用方和回归测试。Plan 终验从使用方视角验证跨 Stub 集成与端到端场景，并记录未运行的范围和原因。[编程开发 workbook](skills/workbook/workbooks/programming-development/WORKBOOK.md)
+
 ## 0.8.5
 
 - `architect` 将 DEVTECH 的术语范围明确为跨模块技术术语，并移除对逐用例或工具名罗列与入参裁剪规则的单独禁令。[架构设计 Skill](skills/architect/SKILL.md)
