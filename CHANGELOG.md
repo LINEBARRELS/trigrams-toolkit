@@ -2,6 +2,11 @@
 
 本页记录工具包版本，版本号以 `toolkit.json` 为准。CLI 版本以 `pyproject.toml` 为准，见 [CLI 更新记录](docs/cli-changelog.md)。
 
+## 0.8.7
+
+- `to-plan` 明确以正式设计文档为规划依据。Plan 应供后续执行者独立阅读，避免使用仅在当前对话中成立的临时编号或概念。[规划 Skill](skills/to-plan/SKILL.md)
+- 仓库和项目初始化模板的 `.rgignore` 恢复 `docs/plans/` 与 `plans/` 的搜索可见性。[项目搜索模板](skills/workbook/workbooks/project-setup/assets/templates/.rgignore)
+
 ## 0.8.6
 
 - `architect` 新增两份设计探索模板。需求或取舍尚未明确时，用 `frontier.md` 记录待决问题。边界明确后，用 `deep-dive.md` 比较方案、记录验证结果。DEVTECH、ARD 与 Implementation Spec 各有独立指引。[设计探索指引](skills/architect/references/design-exploration.md) · [架构设计 Skill](skills/architect/SKILL.md)
