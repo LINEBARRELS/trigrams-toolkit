@@ -2,6 +2,11 @@
 
 本页记录工具包版本，版本号以 `toolkit.json` 为准。CLI 版本以 `pyproject.toml` 为准，见 [CLI 更新记录](docs/cli-changelog.md)。
 
+## 0.8.6
+
+- `architect` 新增两份设计探索模板。需求或取舍尚未明确时，用 `frontier.md` 记录待决问题。边界明确后，用 `deep-dive.md` 比较方案、记录验证结果。DEVTECH、ARD 与 Implementation Spec 各有独立指引。[设计探索指引](skills/architect/references/design-exploration.md) · [架构设计 Skill](skills/architect/SKILL.md)
+- 编程开发 workbook 要求审核者独立运行受影响的调用方和回归测试。Plan 终验从使用方视角验证跨 Stub 集成与端到端场景，并记录未运行的范围和原因。[编程开发 workbook](skills/workbook/workbooks/programming-development/WORKBOOK.md)
+
 ## 0.8.5
 
 - `architect` 将 DEVTECH 的术语范围明确为跨模块技术术语，并移除对逐用例或工具名罗列与入参裁剪规则的单独禁令。[架构设计 Skill](skills/architect/SKILL.md)
@@ -46,7 +51,7 @@
 - 新增领域不变量原则，将值约束、状态转移和业务规则放入领域模型。依赖方向原则明确内层接口由外层基础设施实现，并在组合根装配。[领域不变量原则](skills/principles/principles/programming-design-architecture/keep-domain-invariants-in-domain-models/PRINCIPLE.md) · [依赖方向原则](skills/principles/principles/programming-design-architecture/point-dependencies-inward-toward-business-decisions/PRINCIPLE.md)
 - `program-guard-setup` 依据 DEVTECH 与 ARD 配置 C#、Python 和 TypeScript 项目的架构门禁。架构待定时，先配置语言门禁和通用检查。[编程门禁 Skill](skills/program-guard-setup/SKILL.md)
 - 编程开发 workbook 将常规的新模块开发归入单轮交付，将复杂逻辑、应用框架或主循环重构等工作归入分阶段审核。[编程开发 workbook](skills/workbook/workbooks/programming-development/WORKBOOK.md)
-- 架构报告输出到 `.tmp/answer-me/arch-report/`。项目 `AGENTS.md` 模板的公共工具速查移除 `plan-toolkit` 条目。[报告指引](skills/architect/references/report-guide.md) · [AGENTS.md 模板](skills/workbook/workbooks/project-setup/assets/templates/AGENTS.md)
+- 架构报告输出到 `.tmp/answer-me/arch-report/`。项目 `AGENTS.md` 模板的公共工具速查移除 `plan-toolkit` 条目。[报告指引](skills/architect/references/reports/report-guide.md) · [AGENTS.md 模板](skills/workbook/workbooks/project-setup/assets/templates/AGENTS.md)
 
 ## 0.6.3
 
@@ -61,7 +66,7 @@
 
 ## 0.6.1
 
-- `architect` 的 Implementation Spec 用目标语言的精简声明定义核心类型和公开签名，并用文字补充数据所有权、不变量和失败语义。模板新增常驻的生命周期与驱动机制小节，报告指引同步更新。[架构设计 Skill](skills/architect/SKILL.md) · [Implementation Spec 模板](skills/architect/references/templates/implementation-spec.temp.md) · [报告指引](skills/architect/references/implementation-spec-report.md)
+- `architect` 的 Implementation Spec 用目标语言的精简声明定义核心类型和公开签名，并用文字补充数据所有权、不变量和失败语义。模板新增常驻的生命周期与驱动机制小节，报告指引同步更新。[架构设计 Skill](skills/architect/SKILL.md) · [Implementation Spec 模板](skills/architect/references/templates/implementation-spec.temp.md) · [报告指引](skills/architect/references/reports/implementation-spec-report.md)
 - `principle-maintenance` 在起草新原则前核对已有 scope，优先复用匹配的 scope，并检查候选名称是否重名。[原则维护 Skill](skills/principle-maintenance/SKILL.md)
 - 编程开发 workbook 明确按任务涉及的语言加载对应 scope 下的 principle。[编程开发 workbook](skills/workbook/workbooks/programming-development/WORKBOOK.md)
 
@@ -84,7 +89,7 @@
 ## 0.5.2
 
 - 明确 `architect` 的 Implementation Spec 承载 Module 与 Feature 的详细程序设计。模板集中定义模块边界、公开契约和核心状态，并按模块形态选用运行机制与可靠性章节。[架构设计 Skill](skills/architect/SKILL.md) · [Implementation Spec 模板](skills/architect/references/templates/implementation-spec.temp.md)
-- Implementation Spec 的可视化报告将独立功能流和复杂子流程分别成图。[报告指引](skills/architect/references/implementation-spec-report.md)
+- Implementation Spec 的可视化报告将独立功能流和复杂子流程分别成图。[报告指引](skills/architect/references/reports/implementation-spec-report.md)
 
 ## 0.5.1
 
@@ -120,14 +125,14 @@
 
 ## 0.3.1
 
-- 从 [skills/architect/SKILL.md](skills/architect/SKILL.md) 抽离架构可视化报告公共约束至 [report-guide.md](skills/architect/references/report-guide.md)，并由 [ARD 报告指引](skills/architect/references/ard-report.md) 与 [Spec 报告指引](skills/architect/references/implementation-spec-report.md) 统一引用。
-- 修正 [architect](skills/architect/SKILL.md)、`skills/architect/references/exploration-experiments.md`、[report-guide.md](skills/architect/references/report-guide.md) 与 [programming-development](skills/workbook/workbooks/programming-development/WORKBOOK.md) 中把 principle `scope` 误作单条原则或残留旧聚合表述的写法，明确按 `scope` 筛选与加载原则。
+- 从 [skills/architect/SKILL.md](skills/architect/SKILL.md) 抽离架构可视化报告公共约束至 [report-guide.md](skills/architect/references/reports/report-guide.md)，并由 [ARD 报告指引](skills/architect/references/reports/ard-report.md) 与 [Spec 报告指引](skills/architect/references/reports/implementation-spec-report.md) 统一引用。
+- 修正 [architect](skills/architect/SKILL.md)、`skills/architect/references/exploration-experiments.md`、[report-guide.md](skills/architect/references/reports/report-guide.md) 与 [programming-development](skills/workbook/workbooks/programming-development/WORKBOOK.md) 中把 principle `scope` 误作单条原则或残留旧聚合表述的写法，明确按 `scope` 筛选与加载原则。
 - 明确 [extension-setup-toolkit-maintenance](extensions/toolkit-maintenance/skills/extension-setup-toolkit-maintenance/SKILL.md) 中按工作对象加载的是维护 `workbook`，并将 [Handbook 协议](src/trigrams_toolkit/resources/handbook/PROTOCOL.md) 中的 `programming-design` 示例同步为 `programming-design-architecture`。
 
 ## 0.3.0
 
 - 将架构可视化报告的全局外部依赖从 `archify` 替换为 `answer-me-with-html`（`QingYunA/answer-me-with-html`），同步更新 `harness-install` 的全局依赖声明、装配协议、第三方声明及项目接入文档。
-- 重构 `architect` 的可视化汇报流程与 [ARD 报告指引](skills/architect/references/ard-report.md)、[Spec 报告指引](skills/architect/references/implementation-spec-report.md)：采用 `tree`、`flow`、`sequence`、`class`、`state`、`api`、`er` 等原生组件展示架构与执行流程，支持 `+`/`-`/`~` 变更对比与 `ask` 审阅决策卡片，并禁止借用源码实现补充设计事实。
+- 重构 `architect` 的可视化汇报流程与 [ARD 报告指引](skills/architect/references/reports/ard-report.md)、[Spec 报告指引](skills/architect/references/reports/implementation-spec-report.md)：采用 `tree`、`flow`、`sequence`、`class`、`state`、`api`、`er` 等原生组件展示架构与执行流程，支持 `+`/`-`/`~` 变更对比与 `ask` 审阅决策卡片，并禁止借用源码实现补充设计事实。
 - 新增显式触发的工作流 Skill `program-guard-setup`，为 TypeScript/JavaScript、C#/.NET 与 Python 提供按原则映射编译器、Linter 与架构检查的工具链指引，并在 `verify_toolkit.py` 中校验其原则引用。
 - 更新 `keep-code-within-scale-limits` 规模检查表述及首页 `README.md` 引导说明。
 
