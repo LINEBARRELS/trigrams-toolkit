@@ -27,7 +27,7 @@ metadata:
 - **非正式的设计探索**：仅做前期调研、需求展开或方案比选、不维护下方三种正式文档时，读取[非正式设计探索规范](references/design-exploration.md)。
 - **DEVTECH**：项目的正式技术入口总览，维护前读取[DEVTECH 编写规范](references/devtech.md)。
 - **ARD**：依据 DEVTECH 的 `Architecture Layer` 规划 `Module → Feature` 结构，维护前读取[ARD 编写规范](references/ard.md)。
-- **Implementation Spec**：单 Module 及其 Feature 的详细实现设计，维护前读取[Implementation Spec 编写规范](references/implementation-spec.md)。
+- **Implementation Spec**：单 Module 及其 Feature 的详细实现设计与渐进式摘要维护，维护前读取[Implementation Spec 编写规范](references/implementation-spec.md)。
 
 技术术语按适用范围单点维护：模块内术语写入对应 Implementation Spec，跨模块共享时上浮至 DEVTECH 并移除局部重复定义，跨顶层概念同步至 AGENTS.md。直接引用上游规则与术语，不维护多处副本。
 
@@ -35,7 +35,7 @@ metadata:
 
 ## 身份登记与回写
 
-仅在获授权的正式交付时，依次登记本次工作涉及的正式文件与架构实体。
+仅在获授权的正式交付时，依次登记本次工作涉及的新建正式文件与架构实体。
 
 1. **Module**：新建时运行 `project-state register module "<Module 名称>"`，将返回的实体 ID 回填至 ARD 对应节点。已有 Module 改名时带 `--id <已有 Module ID>` 保持身份。
 2. **Feature**：新建时运行 `project-state register feature "<Feature 名称>" --module <Module ID>`，将返回的实体 ID 回填至 ARD 对应节点。已有 Feature 改名或调整归属时传入原 `--id` 与目标 `--module`。
