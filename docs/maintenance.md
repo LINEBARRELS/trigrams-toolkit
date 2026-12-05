@@ -39,7 +39,7 @@ python tasks.py check
 
 ## CI 与发布
 
-仓库采用 `dev`（日常集成）+ `main`（正式发版）双分支策略，并拆分日常校验与标签发布两条工作流，隔离只读检查与发布凭据。分支职责与合并策略见[参与维护](../CONTRIBUTING.md#分支与合并模型)。
+仓库采用 `dev`（日常集成）+ `main`（正式发版）双分支策略。日常校验与标签发布使用独立工作流，隔离只读检查与发布权限。分支职责与合并策略见[参与维护](../CONTRIBUTING.md#分支与合并模型)。
 
 ### 版本来源
 
@@ -61,6 +61,10 @@ python tasks.py check
 - **手动与定时检查**运行源码检查、测试和隔离包验收。定时检查在 `origin/dev` 过去 24 小时有提交时检出 `dev`。
 
 `PR checks` 汇总 PR 的四组平台检查。四组均成功时，`PR checks` 才通过。
+
+### 工具包自动发布（`.github/workflows/release-toolkit.yml`）
+
+推送 `vX.Y.Z` 标签后，工作流核对标签提交位于 `origin/main` 的历史中，并用 `python tasks.py check-release` 校验版本与清单。工作流提取标签提交中 `CHANGELOG.md` 的对应版本条目，复用已有标签创建 GitHub Release，并设为 `Latest`。同一标签已有 Release 时跳过创建。
 
 ### CLI 自动发布（`.github/workflows/release.yml`）
 
@@ -101,6 +105,6 @@ python tasks.py check
    git push origin <tag>
    ```
 
-工具包标签标记 GitHub 上的 Skill 和资源版本。CLI 标签触发 `Release to PyPI` 工作流，跨平台验收通过后上架 PyPI。
+工具包标签触发 `Release Toolkit on GitHub` 工作流。CLI 标签触发 `Release to PyPI` 工作流，跨平台验收通过后上架 PyPI。
 
 如需本地试发 TestPyPI 或应急手动上传，可使用 `python tasks.py publish --test`（或 `--dry-run` 预演）。
