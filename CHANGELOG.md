@@ -2,6 +2,10 @@
 
 本页记录工具包版本，版本号以 `toolkit.json` 为准。CLI 版本以 `pyproject.toml` 为准，见 [CLI 更新记录](docs/cli-changelog.md)。
 
+## 0.8.9
+
+- `architect` 明确设计报告的取证依据。未实现或新修订的设计以设计文档为准。已实现部分可对照源码补充细节，并标明文档与实现之间的偏差。[设计报告指引](skills/architect/references/reports/report-guide.md)
+
 ## 0.8.8
 
 - `architect` 补充核心功能算法的图示与公式写法。Implementation Spec 可将已实现且稳定的细节收敛为摘要和源码锚点，保留核心契约。设计报告可沿源码锚点呈现实现细节，并标明实现与设计的偏差。[Implementation Spec 指引](skills/architect/references/implementation-spec.md) · [设计报告指引](skills/architect/references/reports/report-guide.md)

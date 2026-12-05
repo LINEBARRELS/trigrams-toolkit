@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "name": "trigrams-toolkit",
-  "version": "0.8.8",
+  "version": "0.8.9",
   "core": {
     "manifest": "skills/resources.json",
     "skills": "skills",

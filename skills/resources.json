@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "source": "core",
-  "version": "0.8.8",
+  "version": "0.8.9",
   "resourceRoots": [
     "principles/principles",
     "principles/judgements",
