@@ -1,0 +1,72 @@
+name: Release Toolkit on GitHub
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: toolkit-github-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: ${{ !github.event.deleted }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify release tag is on main
+        run: |
+          if ! git merge-base --is-ancestor HEAD refs/remotes/origin/main; then
+            echo "::error::Release tag ${GITHUB_REF_NAME} is not on origin/main." >&2
+            exit 1
+          fi
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - name: Check toolkit release metadata
+        run: python tasks.py check-release --target toolkit --tag "$GITHUB_REF_NAME"
+      - name: Publish GitHub Release from changelog
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release ${GITHUB_REF_NAME} already exists."
+            exit 0
+          fi
+
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          import re
+
+          tag = os.environ["GITHUB_REF_NAME"]
+          version = tag.removeprefix("v")
+          changelog = Path("CHANGELOG.md").read_text(encoding="utf-8")
+          heading = re.search(rf"^##[ \t]+{re.escape(version)}(?=[ \t]|$)[^\n]*$", changelog, re.MULTILINE)
+          if heading is None:
+              raise SystemExit(f"CHANGELOG.md has no section for {version}.")
+          notes = re.split(r"^##[ \t]+", changelog[heading.end():], maxsplit=1, flags=re.MULTILINE)[0]
+          notes = notes.strip("\n")
+          if not notes.strip():
+              raise SystemExit(f"CHANGELOG.md has no release notes for {version}.")
+
+          # Resolve changelog links against the tagged source tree.
+          source_url = f'{os.environ["GITHUB_SERVER_URL"]}/{os.environ["GITHUB_REPOSITORY"]}/blob/{tag}/'
+          relative_link = r"(\]\(<?)(?![A-Za-z][A-Za-z0-9+.-]*:|[/#])(?=[^\s()<>])"
+          notes = re.sub(relative_link, r"\g<1>" + source_url, notes)
+          (Path(os.environ["RUNNER_TEMP"]) / "toolkit-release-notes.md").write_text(notes + "\n", encoding="utf-8")
+          PY
+
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --title "$GITHUB_REF_NAME" --latest \
+            --notes-file "$RUNNER_TEMP/toolkit-release-notes.md"
