@@ -2,6 +2,10 @@
 
 本页记录工具包版本，版本号以 `toolkit.json` 为准。CLI 版本以 `pyproject.toml` 为准，见 [CLI 更新记录](docs/cli-changelog.md)。
 
+## 0.8.10
+
+- `to-plan` 明确 Agile Plan 的 `summary.md` 应记录交付边界、依赖顺序和验收要求，并通过章节锚点引用正式设计。模板和审核指引将验收要点聚焦于跨 Stub 交付目标与高风险交接。[Agile 规划指南](skills/to-plan/references/agile/guide.md)
+
 ## 0.8.9
 
 - `architect` 明确设计报告的取证依据。未实现或新修订的设计以设计文档为准。已实现部分可对照源码补充细节，并标明文档与实现之间的偏差。[设计报告指引](skills/architect/references/reports/report-guide.md)
