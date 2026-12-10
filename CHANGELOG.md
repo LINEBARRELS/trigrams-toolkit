@@ -2,6 +2,13 @@
 
 本页记录工具包版本，版本号以 `toolkit.json` 为准。CLI 版本以 `pyproject.toml` 为准，见 [CLI 更新记录](docs/cli-changelog.md)。
 
+## 0.9.0-beta.1
+
+- `execute-plan` 精简 Agile 模式调度与子代理约束。取消默认每 Stub 强制过程审核，收敛为必需的 Plan 总体终验与按需过程检查点审核；解绑 Stub 与开发子代理的 1:1 映射，将 `Sxx/` 降级为按需目录，并保留独立 `findings/Rxx.md` 问题单。[Agile 调度指引](skills/execute-plan/references/agile/guide.md) · [Agile 开发约束](skills/execute-plan/references/agile/dev-constraints.md) · [Agile 审核约束](skills/execute-plan/references/agile/review-constraints.md)
+- `to-plan` 为 Agile `summary.md` 的 Stub 清单顶部新增标准 Markdown 复选框作进度提示，并明确中途接手或断点恢复时应核验真实工作区现状；常规 Agile Plan 改为规划自核为主、复杂场景按需派发独立质检。[Agile 规划指南](skills/to-plan/references/agile/guide.md)
+- 同步精简编程开发、游戏开发与扩展维护 workbook，将局部规模调整为开发自验加统一终验、架构规模保留框架检查点审核，并移除顶部规模判定表的重复“推进方式”列与冗余强语气词。[编程开发 workbook](skills/workbook/workbooks/programming-development/WORKBOOK.md) · [游戏程序开发 workbook](extensions/game/skills/extension-setup-game/assets/workbooks/game-programming-development/WORKBOOK.md) · [扩展维护 workbook](extensions/toolkit-maintenance/skills/extension-setup-toolkit-maintenance/assets/workbooks/maintenance-extension/WORKBOOK.md)
+- 新增工具包 GitHub Pre-release 测试版发布通道。在 `dev` 分支推送 `vX.Y.Z-<pre>` 标签可自动创建 Pre-release（不修改 `Latest`），`main` 发版 PR 门禁保持 `--stable-only`，默认 `npx skills add` 仍从 `main` 安装正式版，测试用户可通过 `#<tag>` 选用测试版。[维护与发布](docs/maintenance.md) · [工具包发布工作流](.github/workflows/release-toolkit.yml)
+
 ## 0.8.10
 
 - `to-plan` 明确 Agile Plan 的 `summary.md` 应记录交付边界、依赖顺序和验收要求，并通过章节锚点引用正式设计。模板和审核指引将验收要点聚焦于跨 Stub 交付目标与高风险交接。[Agile 规划指南](skills/to-plan/references/agile/guide.md)
