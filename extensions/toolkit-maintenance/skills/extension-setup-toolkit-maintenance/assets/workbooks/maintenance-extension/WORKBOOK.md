@@ -42,9 +42,9 @@ includes:
    - 公共 CLI、私有脚本、静态契约与 Schema：从 `maintenance-tooling` 按需加载；
    - 规则分层、公开契约暴露与正向表述：从 `maintenance` 按需加载；
    - Python 源码与测试改动：从 `programming-python` scope 选读语言原则，按编程开发 workbook 的指引选读跨语言原则。
-4. 执行“扩展结构预期检查”硬性核心流程（逐项落实，发现不符应修复或明确标定阻断，不应跳过）：
+4. 执行“扩展结构预期检查”（逐项核验，发现不符应修复或明确标定阻断）：
 
-| 检查维度 | 硬性检查动作 | 对应原则 / 验证入口 |
+| 检查维度 | 检查动作 | 对应原则 / 验证入口 |
 | --- | --- | --- |
 | 1. 仓库登记与包边界 | 核对 `toolkit.json` 指向唯一包根 `assets/`，无散落清单、生成物缓存或退役打包物 | `maintenance-extension/keep-extension-self-contained-in-setup-assets`、`scripts/verify_toolkit.py` |
 | 2. Setup 入口契约 | 核对 `extension-setup-<name>/SKILL.md` 四段正交结构、`disable-model-invocation: true` 及 `agents/openai.yaml` | `maintenance-extension/structure-extension-setup-as-orthogonal-increment`、`tests/test_toolkit_validation.py` |
@@ -67,7 +67,7 @@ includes:
 交付扩展维护源改动（只读核验交付结构检查结论）、关联文档与测试同步状态、实测校验命令与输出，以及未运行范围和原因（若有）。
 
 <review-rule>
-**独立审核：** 必读 `toolkit-maintenance:principle:maintenance/ground-review-in-verifiable-evidence`、`maintenance-extension` 全部 principle 及改动材料对应的 scope principle。涉及源码改动时，按 `programming-review` scope 列出原则并加载返回的资源 ID。
+**独立审核：** 应加载 `toolkit-maintenance:principle:maintenance/ground-review-in-verifiable-evidence`、`maintenance-extension` 全部 principle 及改动材料对应的 scope principle。涉及源码改动时，按 `programming-review` scope 列出原则并加载返回的资源 ID。
 
 逐项复核以下 6 个结构预期维度与实测证据：
 1. `toolkit.json` 登记、`assets/` 唯一包根及禁用产物清理情况；

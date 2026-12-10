@@ -13,7 +13,7 @@
 | **principle** | 提供特定工作范围内普适的判断标准 |
 | **judgement** | 描述同一判断对象的场景分支，为 Agent 提供候选原则 |
 | **Artifact** | 保存正式设计与交付物；正文单点维护，身份与关系进入登记库 |
-| **Plan / Stub / Task** | Plan 统筹目标与 Stub 范围边界；`agile` 模式以单份 `summary.md` 规划、执行期按 Stub 建 `Sxx/` 子目录沉淀交付与审核，`flow` 模式额外拆分为 `tasks/Txx/` 并由 `plan-toolkit` 校验拓扑 |
+| **Plan / Stub / Task** | Plan 统筹目标与 Stub 范围边界；`agile` 模式以单份 `summary.md` 规划并用复选框记录进度提示，默认灵活调度开发并强制根级 `review.md` 独立终验（`Sxx/` 按需创建）；`flow` 模式额外拆分为 `tasks/Txx/` 并由 `plan-toolkit` 校验拓扑 |
 | **项目知识** | 保存项目 principle、规划决策、关键变更和模块建议，按用途维护 |
 | **常用 CLI** | `handbook` 提供资料检索与加载，`project-state` 提供架构身份登记与成果定位 |
 | **专项 CLI** | `plan-toolkit` 服务于 `flow` 模式的 Plan 工作流，`harness-install` 服务于项目接入、扩展装配与旧状态归档 |

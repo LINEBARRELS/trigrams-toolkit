@@ -11,10 +11,8 @@
 | `architect` | 维护宏观架构（ARD）、Module / Feature 边界与 Implementation Spec |
 | `doc-polish` | 中文技术文档标准语言规范与润色检查 |
 | `how` / `why` / `effect` | 调查当前实现机制与历史设计决策理由；在用户显式触发时评估变更影响范围 |
-| [`progress-report`](../../progress-report/SKILL.md) | 用户手动触发后，派发子代理核查工程现状和 Plan 进展，生成开发进度报告与下一步建议 |
 | `axiomatic-audit` | 在用户显式触发时，以 `PRODUCT.md` 与 ARD 为入口直查源码，基于 MIT 公理设计重排设计矩阵并输出可视化耦合报告 |
 | `principle-maintenance` / `decision-maintenance` | 提炼与入库项目 principle 草稿；在用户显式触发时提炼、修订与演进项目决策记录 |
-| `answer-me-with-html` / `smell-check` | 外部必需全局依赖，分别负责可视化架构报告与代码坏味道审计。应用项目装配时补齐缺项 |
 
 ## CLI
 
@@ -32,7 +30,7 @@
 | 工作目标 | 推荐入口 | 核心交付 |
 | --- | --- | --- |
 | 单步调查或专项工作 | 对应基础或领域 Skill | 事实结论、代码／文稿产物或专项判断 |
-| 编写或修订计划 | `to-plan` | `agile`：`summary.md`（含 Stub 清单）与规划自检；`flow`：`summary.md`、各 `task.md` 与拓扑校验 |
+| 编写或修订计划 | `to-plan` | `agile`：`summary.md`（含 Stub 清单与进度）与规划自核（复杂时按需独立质检）；`flow`：`summary.md`、各 `task.md` 与拓扑校验 |
 | 组织 Plan 全流程执行 | `execute-plan` | 开发与独立审核调度、成果整合、状态推进与总体结论 |
 | 项目配置、接入、扩展管理与迁移准备 | `toolkit-steward` → `core:workbook:project-setup` | `.agents/harness.json`、扩展快照、目录骨架、项目核心文档与按需迁移清单 |
 

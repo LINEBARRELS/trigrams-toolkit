@@ -18,7 +18,9 @@ ROOT = Path(__file__).resolve().parent
 DIST_DIR = ROOT / "dist"
 DIRECT_WHEEL_DIR = ROOT / ".tmp/direct-wheel"
 TEST_PYPI_URL = "https://test.pypi.org/legacy/"
-VERSION_RE = re.compile(r"^\d+\.\d+\.\d+(?:(?:a|b|rc)\d+)?$")
+TOOLKIT_VERSION_RE = re.compile(r"^\d+\.\d+\.\d+(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$")
+CLI_VERSION_RE = re.compile(r"^\d+\.\d+\.\d+(?:(?:a|b|rc)\d+)?$")
+VERSION_RE = CLI_VERSION_RE
 PROJECT_SECTION_RE = re.compile(r"^\[project\]\s*$", re.MULTILINE)
 SECTION_HEADER_RE = re.compile(r"^\[[^\]]+\]\s*$", re.MULTILINE)
 VERSION_LINE_RE = re.compile(r'^(version\s*=\s*)(["\'])[^"\']*\2', re.MULTILINE)
@@ -31,6 +33,17 @@ class ReleaseTarget(StrEnum):
 
 RELEASE_TAG_PREFIXES: Final = {ReleaseTarget.TOOLKIT: "v", ReleaseTarget.CLI: "vcli-"}
 RELEASE_CHANGELOGS: Final = {ReleaseTarget.TOOLKIT: "CHANGELOG.md", ReleaseTarget.CLI: "docs/cli-changelog.md"}
+
+
+def is_valid_version(version: str, target: ReleaseTarget = ReleaseTarget.TOOLKIT) -> bool:
+    pattern = CLI_VERSION_RE if target == ReleaseTarget.CLI else TOOLKIT_VERSION_RE
+    return bool(pattern.fullmatch(version))
+
+
+def is_prerelease_version(version: str, target: ReleaseTarget = ReleaseTarget.TOOLKIT) -> bool:
+    if target == ReleaseTarget.CLI:
+        return bool(re.search(r"(?:a|b|rc)\d+$", version))
+    return "-" in version
 
 
 def _project_metadata(root: Path = ROOT) -> tuple[str, str]:
@@ -104,8 +117,9 @@ def bump_version(
     dry_run: bool = False,
 ) -> dict:
     """Update the version files for one release target."""
-    if not VERSION_RE.fullmatch(version):
-        raise ValueError(f"Invalid version {version!r}. Expected X.Y.Z without a tag prefix.")
+    if not is_valid_version(version, target):
+        expected = "X.Y.Z or X.Y.Z{a|b|rc}N" if target == ReleaseTarget.CLI else "X.Y.Z or X.Y.Z-<prerelease>"
+        raise ValueError(f"Invalid {target.value} version {version!r}. Expected {expected} without a tag prefix.")
 
     staged: dict[str, str] = {}
     unchanged: list[str] = []
@@ -144,6 +158,7 @@ def bump_version(
         "ok": True,
         "target": target.value,
         "version": version,
+        "prerelease": is_prerelease_version(version, target),
         "dryRun": dry_run,
         "updated": list(staged),
         "unchanged": unchanged,
@@ -157,6 +172,7 @@ def check_release_metadata(
     tag: str | None = None,
     target: ReleaseTarget | None = None,
     check_changelog: bool = True,
+    allow_prerelease: bool = True,
 ) -> dict:
     if target is None:
         cli_prefix = RELEASE_TAG_PREFIXES[ReleaseTarget.CLI]
@@ -182,8 +198,12 @@ def check_release_metadata(
                 issues.append(f"{relative} version {data.get('version')!r} != {version!r}.")
 
     expected_tag = RELEASE_TAG_PREFIXES[target] + version
-    if not VERSION_RE.fullmatch(version):
+    valid_version = is_valid_version(version, target)
+    prerelease = valid_version and is_prerelease_version(version, target)
+    if not valid_version:
         issues.append(f"{version_file} has invalid version {version!r}.")
+    elif not allow_prerelease and prerelease:
+        issues.append(f"{version_file} version {version!r} is a prerelease; a stable version is required.")
     if tag is not None and tag != expected_tag:
         issues.append(f"Git tag {tag!r} does not match {version_file} version {version!r} (expected {expected_tag!r}).")
 
@@ -198,6 +218,7 @@ def check_release_metadata(
         "target": target.value,
         "package": package,
         "version": version,
+        "prerelease": prerelease,
         "tag": tag,
         "checked": checked,
         "issues": issues,
@@ -222,7 +243,13 @@ def _cmd_setup_hooks(_args: argparse.Namespace) -> None:
 
 
 def _cmd_check_release(args: argparse.Namespace) -> None:
-    report = check_release_metadata(ROOT, tag=args.tag, target=args.target, check_changelog=not args.skip_changelog)
+    report = check_release_metadata(
+        ROOT,
+        tag=args.tag,
+        target=args.target,
+        check_changelog=not args.skip_changelog,
+        allow_prerelease=not args.stable_only,
+    )
     print(json.dumps(report, ensure_ascii=False, indent=2))
     if not report["ok"]:
         raise SystemExit(1)
@@ -322,7 +349,7 @@ def _parser() -> argparse.ArgumentParser:
         "bump",
         help="Update the toolkit manifests or CLI package version.",
     )
-    bump.add_argument("version", help="Release version without a tag prefix (e.g. 0.5.4).")
+    bump.add_argument("version", help="Release version without a tag prefix (e.g. 0.9.0 or 0.9.0-beta.1 for toolkit; 0.7.0 or 0.7.0b1 for CLI).")
     bump.add_argument("--target", type=ReleaseTarget, choices=list(ReleaseTarget), default=ReleaseTarget.TOOLKIT,
                       help="Version to update (default: toolkit).")
     bump.add_argument("--dry-run", action="store_true", help="Report planned version updates without writing files.")
@@ -331,10 +358,11 @@ def _parser() -> argparse.ArgumentParser:
         "check-release",
         help="Verify the version and changelog for one release target.",
     )
-    check_release.add_argument("--tag", help="Expected Git tag (vX.Y.Z for toolkit, vcli-X.Y.Z for CLI).")
+    check_release.add_argument("--tag", help="Expected Git tag (vX.Y.Z / vX.Y.Z-<pre> for toolkit, vcli-X.Y.Z for CLI).")
     check_release.add_argument("--target", type=ReleaseTarget, choices=list(ReleaseTarget),
                                help="Release to check (default: inferred from --tag, or toolkit).")
     check_release.add_argument("--skip-changelog", action="store_true", help="Skip checking the release's changelog.")
+    check_release.add_argument("--stable-only", action="store_true", help="Reject prerelease versions.")
     sub.add_parser("test", help="Run tests/ and tests/runtime/ unit test suites.")
 
     build = sub.add_parser("build", help="Clean and build sdist + wheel into dist/ (plus direct wheel in .tmp/).")

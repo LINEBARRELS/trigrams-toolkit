@@ -7,16 +7,16 @@ metadata:
 
 # execute-plan
 
-## 模式识别与分流
+## 模式分流
 
-读取目标 Plan 目录内的 `summary.md`，按其 YAML 头 `plan-type` 字段进行分流：
+按目标 Plan `summary.md` 的 YAML 头 `plan-type` 分流：
 
-- **`plan-type: agile`**：读取并执行[Agile 模式调度指引](references/agile/guide.md)。
-- **`plan-type: flow` 或未声明 `plan-type`（legacy 兼容）**：读取并执行[Flow 模式调度指引](references/flow/guide.md)。
+- `agile`：执行[Agile 模式调度指引](references/agile/guide.md)。
+- `flow` 或未声明（legacy 兼容）：执行[Flow 模式调度指引](references/flow/guide.md)。
 
-## plan 调度通用规则
+## 通用规则
 
-1. **职责隔离**：主 Agent 专职负责流程调度、维护 Plan 状态与工作派发，不阅读或执行 subagent 的约束文档，也不直接参与工作执行或代为生成验收证据，以保持调度与交付的边界清晰。
-2. **开发与审核独立**：开发与审核工作应分别派发给独立的 subagent，按当前宿主环境灵活分派。缺少独立 subagent 能力时，暂停执行并向用户报告。
-3. **约束文档传递**：派发 subagent 工作时，应传递对应约束文档的绝对路径。
-4. **保留历史审计证据**：非当前 Plan 或已完成 Plan 的历史报告与审核记录属于审计证据，不应修改。
+1. **职责隔离**：主 Agent 专职调度与状态维护，不阅读子代理约束文档，不修改业务产物或代为取证（断点恢复时可只读核对工作区）。
+2. **开发与审核独立**：开发与审核应分派给独立 subagent，防止同上下文确认偏误；缺少独立 subagent 能力时暂停并报用户。
+3. **传递约束路径**：派发 subagent 时传入对应约束文档的绝对路径。
+4. **保留历史证据**：不修改非当前 Plan 或已完成 Plan 的记录与产物。

@@ -21,7 +21,7 @@
 
 **警告：** 将 `dev` 合并至 `main` 时，使用 Merge Commit 或 Fast-Forward，不要使用 Squash Merge。Squash Merge 会重写提交历史，导致后续每次发版 PR 产生重复冲突。
 
-日常分支合并回 `dev` 可使用 Squash Merge。仓库提供本地保护钩子 `.githooks/pre-commit` 与 `.githooks/pre-push`，拦截直接向 `main` 提交以及向非 `main` 历史推送 `v*` 标签。
+日常分支合并回 `dev` 可使用 Squash Merge。仓库提供本地保护钩子 `.githooks/pre-commit` 与 `.githooks/pre-push`，拦截直接向 `main` 提交以及向非 `main` 历史推送正式 `v*` 标签（工具包预发布标签 `vX.Y.Z-*` 允许在 `dev` 上推送）。
 
 ## 实施与验证
 

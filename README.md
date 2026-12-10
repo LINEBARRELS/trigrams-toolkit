@@ -27,7 +27,7 @@
 # 安装或升级全局 CLI
 uv tool install -U trigrams-toolkit
 
-# 全局安装 core Skill（含 toolkit-steward）及随附的 workbook、principle 和 judgement
+# 全局安装 core Skill（默认拉取 main 正式版；测试版可在路径末尾附加 #<tag>，如 #v0.9.0-beta.1）
 npx skills add LINEBARRELS/trigrams-toolkit/skills --skill '*' -g
 ```
 
@@ -62,17 +62,17 @@ npx skills add LINEBARRELS/trigrams-toolkit/skills --skill '*' -g
 
 <sub>随势布阵</sub>
 
-Plan 将多步工作拆成可独立验收的交付单元（Stub）。Agent 按依赖安排交付与独立审核，最后验收整份 Plan。单步工作可直接调用对应的 Skill。
+Plan 将多步工作拆成可独立验收的交付单元（Stub）。Agent 按上下文与风险灵活安排开发与按需过程检查点，全部就绪后由独立审核终验整份 Plan。单步工作可直接调用对应的 Skill。
 
 <details>
 <summary>查看 Plan 的文件结构</summary>
 
 | 路径 | 内容 |
 | --- | --- |
-| `summary.md` | 工作目标、验收标准、生效规则与 Stub 清单 |
-| `Sxx/` | 单个 Stub 的目录，包含开发交付（`result.md`）、审核记录（`stub-review.md`），以及按需创建的跨 Stub 交接（`handoff.md`）与问题记录（`findings/`） |
-| `review.md` | 所有 Stub 通过后的整份 Plan 验收结论（跨 Stub 问题附 `findings/`） |
+| `summary.md` | 工作目标、验收标准、生效规则、Stub 进度复选框与 Stub 清单 |
+| `review.md` | 全部 Stub 就绪后的整份 Plan 独立终验结论（发现问题时附 `findings/`） |
 | `evidence/` | 按需存放通过验收的最终关键证据 |
+| `Sxx/` | 按需创建：仅在跨子代理交接、持久化交付记录或触发过程检查点审核时存放 `result.md`、`handoff.md`、`stub-review.md` 与 `findings/` |
 
 </details>
 
