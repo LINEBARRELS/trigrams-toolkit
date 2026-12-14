@@ -8,7 +8,8 @@
 
 1. **检查当前项目与计划状态**：
    - 优先检查用户指定材料、项目入口与 `.agents/harness.json`。查询登记身份或关系时，按需只读调用 `project-state`。
-   - 查询 Plan 进度时，`agile` 模式（模式在 Plan 的 header 中定义）的 Plan 直接读取 `summary.md` 和相关交付记录。`flow` 模式的 Plan 只读调用 `plan-toolkit`。未声明 `plan-type` 的历史 Plan 按 `flow` 模式查询。
+   - 查询 Plan 进度或追溯归档资料时，直接按已知路径读取，或从项目约定的对应目录开始检索（默认 `docs/plans/` 和 `docs/archives/`）。全仓搜索无结果时仍应核对目标目录。
+   - 按 `summary.md` 头部的 `plan-type` 查询进度。`agile` 模式直接读取 `summary.md` 和相关交付记录。`flow` 模式及未声明模式的历史 Plan 只读调用 `plan-toolkit`。
    - 命令缺失、查询失败，或遇到缺少身份、快照缺失、快照过期时，将其记录为取证缺口（写明对象、结果与受影响的诊断范围），不自行补写或同步。
 2. **推荐或加载工作方法**：
    - 调用 `workbook` Skill（或通过 `handbook` 查询可用分类与条目），按任务目标匹配适用的 workbook，列出推荐条目或方法缺口。
@@ -25,7 +26,7 @@
 | 数据事实来源、状态机门禁与交接契约 | [contracts.md](contracts.md) |
 | 全局 CLI、core Skill 与外部依赖的安装与恢复 | [deployment.md](deployment.md) |
 
-项目配置、目录文档搭建、扩展增删同步与存量迁移流程由 `core:workbook:project-setup` 统一维护，不在此处重复。资料不可读时，报告受影响的咨询范围，仅答复已有证据支持的部分。
+只要求诊断时，报告现状与缺口。用户要求变更时，按 `core:workbook:project-setup` 选择配置、项目文档与目录、扩展管理或存量迁移说明。资料不可读时，报告受影响的咨询范围，仅答复已有证据支持的部分。
 
 ## 职责边界
 

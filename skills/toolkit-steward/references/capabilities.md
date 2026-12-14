@@ -31,4 +31,4 @@
 | 单步调查或专项工作 | 对应基础或领域 Skill | 事实结论、代码／文稿产物或专项判断 |
 | 编写或修订计划 | `to-plan` | `agile`：`summary.md`（含 Stub 清单与进度）与规划自核（复杂时按需独立质检）；`flow`：`summary.md`、各 `task.md` 与拓扑校验 |
 | 组织 Plan 全流程执行 | `execute-plan` | 开发与独立审核调度、成果整合、状态推进与总体结论 |
-| 项目配置、接入、扩展管理与迁移准备 | `toolkit-steward` → `core:workbook:project-setup` | `.agents/harness.json`、目录骨架与项目核心文档，按需生成扩展快照或迁移清单 |
+| 项目配置、接入、扩展管理与迁移准备 | `toolkit-steward` → `core:workbook:project-setup` | 按需核对配置或维护项目入口与文档。按明确要求装配扩展或交付迁移清单 |

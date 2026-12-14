@@ -1,32 +1,31 @@
 # 基础配置与资源核对
 
-本说明对应[主 workbook](../WORKBOOK.md#原子工作目录)的**工作 1（基础配置与资源核对）**，并维护工作 1 与工作 4 共用的 `harness-install` 装配门禁。全局 CLI 与 core Skill 的安装和恢复见 `toolkit-steward`。
+在目标项目根核对 `.agents/harness.json` 的 `agent`、`extensions` 与实际资源。安装或恢复全局 CLI 和 core Skill 时查阅 `toolkit-steward` 的全局安装指引。
 
-## 材料归属与边界
+## 检查与修复
 
-| 组件 | 维护与安装方式 | 项目内位置与说明 |
-| --- | --- | --- |
-| 项目安装记录 | `harness-install` 维护 | `.agents/harness.json`；记录目标 `agent`、已启用扩展与受管文件基线 |
-| 外部必需 Skill | `harness-install install apply` 补齐 `answer-me-with-html` 与 `smell-check` | 目标 `agent` 的全局 Skill 目录 |
-| 扩展 Skill 与快照 | 见[扩展管理](extensions.md) | `.agents/skills/`（Claude Code 为 `.claude/skills/`）与 `.agents/extensions/<extension>/` |
-| 项目自有资料 | 项目自行维护 | `docs/resources.json` 不纳入 `.agents/harness.json` |
+- 首次接入、修复受管文件或调整扩展时，按下方装配流程执行。已有配置符合目标时保留原状。
+- 首次装配默认使用 `codex`，也可指定 `claude-code` 或 `pi`。已有项目默认沿用当前宿主和扩展。首次仅接入 core 可传 `extensions: []`，已有项目传空数组会停用全部扩展。
+- 若需替换退役的 `.agents/harness.yaml`、`.agents/harness-lock.json` 或不兼容的旧安装记录，先停止相关写入。核对已确认的项目内相对路径，用 `harness-install archive PATH...` 归档至 `.harness-archive/<批次>/`。
+- 核对项目自建资料与 `docs/resources.json` 中的 `project` 来源及 `resourceRoots` 是否一致。无自建资料时无需创建空声明。用户显式调用 `principle-maintenance` 并审定原则后，`handbook import-principle` 在入库时自动维护声明。
 
-调用 `harness-install` 时，通过 `agent` 指定 Vercel skills 宿主（单选：`codex`、`claude-code`、`pi`；省略时沿用已有记录或默认 `codex`）。详细字段通过 `harness-install install preview --help`、`apply --help` 与 `--help schema` 查询。
+## 装配预览与应用
 
-## 执行步骤
+`.agents/harness.json` 与扩展快照由 `harness-install` 维护。输入格式可查阅子命令的 `--help` 与 `--help schema`。
 
-1. **旧运行状态归档（按需）**：若存在退役的 `.agents/harness.yaml`、`.agents/harness-lock.json` 或不兼容的旧 `.agents/harness.json`，先停止相关写入并向用户确认项目内相对路径，运行 `harness-install archive PATH...` 移入 `.harness-archive/<批次>/`。
-2. **核对并收敛 `.agents/harness.json`**：
-   - 检查现有 `.agents/harness.json` 中的 `agent` 与 `extensions` 是否正确；缺失、需修复或存在旧版受管角色入口待清理时，执行下方统一装配门禁（首次纯核心装配传入 `extensions: []`；已有正常扩展配置时保留原 `extensions` 列表）。
-3. **合并根忽略文件（按需）**：将 [.gitignore](../assets/templates/.gitignore)、[.ignore](../assets/templates/.ignore) 与 [.rgignore](../assets/templates/.rgignore) 置入项目根；已有对应文件时增量合并规则，不覆盖项目既有条目。
-4. **核对项目资源配置（`docs/resources.json` 与已装配资源）**：
-   - 若项目已有 `docs/resources.json` 或自建 `docs/workbooks/`、`docs/knowledge/principles/`，核对其声明为 `project` 来源且 `resourceRoots` 与实际目录一致；项目尚无自建 workbook 或 principle 时，不必创建空 `docs/resources.json`。
-   - 项目原则仅在用户显式调用 `principle-maintenance` 时提炼或修订。用户审定后，`handbook import-principle` 在入库时自动维护资源声明。
-   - 在项目根运行 `handbook validate`，确认 core、已装配的 `.agents/extensions/` 资源与项目自建资源均通过校验。
+1. 准备目标 `agent` 与完整扩展集合，运行 `harness-install install preview --input <输入文件>`。核对 `projectRoot`、受管路径的增删改与冲突。预览只读，可离线运行。
+2. 核对授权覆盖范围。首次装配、增补或同步时，应用操作还可能联网补齐目标宿主全局的 `answer-me-with-html` 和 `smell-check`。已有授权覆盖预览结果时直接继续。遇到本地修改或同名来源冲突，先确定保留或归档方式，解决后重新预览。
+3. 将原样 `preview` 与真实的 `confirmedBy` 写入确认文件。运行 `harness-install install apply --input <确认文件> --request-id <请求ID> --expected-revision <baseRevision>`。来源、目标或修订号变化时重新预览。全局依赖补齐失败时按回执排查后重试。
 
-## 统一装配门禁（preview → apply）
+## 忽略文件
 
-工作 1 与工作 4 的所有 `.agents/harness.json` 与扩展快照写入均遵循同一两步门禁：
+使用 Git 的项目默认合并 [.gitignore](../assets/templates/.gitignore) 中的本地环境、根目录 `/.tmp/`、工具包运行文件和本地 Skill 安装规则。保留项目已有规则及例外，核对合并后的匹配顺序。公开的环境配置样例只放占位值。项目安装记录、扩展快照和已登记的项目状态应与对应资料一同提交。
 
-1. **预览装配并说明影响**：将 `agent` 与 `extensions` 写入输入，运行 `harness-install install preview --input <输入文件>`（只读，可离线运行）。审阅变更、冲突与 `projectRoot`，向用户说明项目内将写入或移除的受管路径、目标 `agent`，以及 `apply` 可能写入目标 `agent` 全局 Skill 目录以补齐缺失的 `answer-me-with-html`、`smell-check`。出现本地修改或同名冲突时，先确认保留或归档策略并重新预览。
-2. **应用装配**：取得确认后运行 `harness-install install apply --input <确认文件> --request-id <请求ID> --expected-revision <baseRevision>`（确认文件包含原样 `preview` 与 `confirmedBy`）。全局依赖补齐失败时，按返回的 Skill 与 agent 排查环境后重试。
+语言和构建工具规则按实际技术栈选用。先确认输出目录，再按项目布局限定路径。多模块项目分别核对各模块的构建位置，避免忽略同名源码目录或正式交付物。
+
+用户要求调整检索范围时，按需选用以下模板。依赖锁文件是否提交沿用项目约定。
+
+- [.ignore](../assets/templates/.ignore) 过滤覆盖率报告、打包产物和缓存。
+- [.rgignore](../assets/templates/.rgignore) 让 ripgrep 在全仓检索时跳过依赖锁文件、`/docs/plans/` 和 `/docs/archives/`。项目另有目录约定时，按相对项目根的准确路径配置，保留开头的 `/`，避免误过滤同名目录。
+
+核对测试夹具、快照、设计资源、决策和复盘仍可检索。查询计划或归档时，直接指定对应目录，例如 `rg --files docs/plans`。

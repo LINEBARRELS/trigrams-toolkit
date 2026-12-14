@@ -8,7 +8,7 @@ metadata:
 
 # 接入工具包维护扩展
 
-本 Skill 携带 toolkit-maintenance 的[扩展清单](assets/extension.json)、principles 与 workbooks，资源身份沿用 `toolkit-maintenance:*`。在 `core:workbook:project-setup` 的工作 4（扩展管理）中由 Agent 直接按项目路径读取。
+本 Skill 携带 toolkit-maintenance 的[扩展清单](assets/extension.json)、principles 与 workbooks，资源身份沿用 `toolkit-maintenance:*`。使用 `core:workbook:project-setup` 管理扩展时，按项目路径查阅本说明。
 
 ## 1. 资源结构与依赖检查
 
@@ -18,13 +18,13 @@ metadata:
 
 ## 2. 特定目录路径
 
-无固定预设目录；保持 core `docs/` 骨架，不创建空占位目录或文件。
+沿用项目已有目录。启用本扩展无需预建目录或文件。
 
 ## 3. 项目级文档补充与新增
 
-- **补充现有核心文档**：若项目存在专门的工具包维护源码目录、审核文稿或校验命令，将实际路径、用途与校验命令增量合入 `AGENTS.md`；无专项路径时保持 core 结构不变。
+- **补充现有核心文档**：若项目存在专门的工具包维护源码目录、审核文稿或校验命令，沿用 `AGENTS.md` 的组织方式补充实际路径、用途与命令。新增项目级术语时，在「项目术语」正文中维护定义或查阅位置。
 - **按需新增扩展专属文档**：无。
-- **移除扩展清理项**：移除本扩展时，从 `AGENTS.md` 摘除仅为工具包维护新增的专属导航与命令条目（保留项目已有文稿与源码）。
+- **移除扩展清理项**：移除本扩展时，仅清理 `AGENTS.md` 中已失效的扩展专属导航、命令与术语引用。保留「项目术语」及其维护规则、项目自有定义、文稿与源码。
 
 ## 4. 存量迁移与归档建议（按需）
 

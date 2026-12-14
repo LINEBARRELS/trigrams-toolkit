@@ -42,7 +42,7 @@ CI 在 Ubuntu 与 Windows 的 Python 3.11／3.13 上运行源码检查与测试�
 分发层次与安装归属见[架构说明](../skills/toolkit-steward/references/architecture.md#5-包层次与分发边界)与[全局安装指引](../skills/toolkit-steward/references/deployment.md)：
 
 1. **安装全局 CLI 与 core Skill**。用 `uv tool install -U trigrams-toolkit` 安装或更新统一 Python 包。core Skill 默认从 `main` 正式版通道安装：`npx skills add LINEBARRELS/trigrams-toolkit/skills --skill '*' -g`。如需尝鲜 GitHub Pre-release 测试版或追随 `dev` 开发分支，在路径末尾附加 `#<tag>` 或 `#dev`（例如 `npx skills add LINEBARRELS/trigrams-toolkit/skills#v0.9.0-beta.1 --skill '*' -g`）。Node.js 与 `npx` 遵循当前 Vercel skills 的运行要求。
-2. **接入项目**。通过全局 `toolkit-steward` 加载 [`core:workbook:project-setup`](../skills/workbook/workbooks/project-setup/WORKBOOK.md)，按项目现状核对基础配置、搭建目录骨架、维护核心文档。仅在用户明确要求时生成存量迁移清单。
+2. **接入项目**。通过全局 `toolkit-steward` 加载 [`core:workbook:project-setup`](../skills/workbook/workbooks/project-setup/WORKBOOK.md)，按需核对配置、完善项目入口和文档。目录随实际内容建立。维护 `AGENTS.md` 时保留「项目术语」及其查阅和更新规则。仅在用户明确要求时整理存量资料。
 3. **按需启用扩展**。在目标项目根运行 `npx skills add LINEBARRELS/trigrams-toolkit/extensions/<extension>/skills --skill '*'`，将 `<extension>` 替换为扩展名。测试版可在路径末尾附加 `#<tag>` 或 `#dev`。使用 Claude Code 时附加 `-a claude-code`。用 `harness-install` 预览并应用装配，再按项目中的 `extension-setup-<extension>/SKILL.md` 补充配置与文档。应用装配时，工具会检查并补齐目标 `agent` 的全局 `answer-me-with-html` 和 `smell-check`。
 
 工具契约与命令细节见[装配协议](../src/trigrams_toolkit/resources/installation/PROTOCOL.md)及 [Project State 协议](../src/trigrams_toolkit/resources/state/PROTOCOL.md)。
