@@ -1,6 +1,6 @@
 # Flow 模式规划指引
 
-Flow 模式适用于多模块并行依赖、需跨会话强状态追踪与拓扑校验的复杂任务：通过 `summary.md` 与 `tasks/Txx/task.md` 声明依赖与 Stub 交接，并由 `plan-toolkit` 编译快照和校验拓扑。
+Flow 模式适用于多模块并行依赖、需跨会话强状态追踪与拓扑校验，或需要强流程约束兜底的复杂任务：通过 `summary.md` 与 `tasks/Txx/task.md` 声明依赖与 Stub 交接，并由 `plan-toolkit` 编译快照和校验拓扑。
 
 ## 编写与拆分
 

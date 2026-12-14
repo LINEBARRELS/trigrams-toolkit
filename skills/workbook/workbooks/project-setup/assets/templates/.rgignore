@@ -1,14 +1,14 @@
-*-lock.yaml
+# Dependency lockfiles
 package-lock.json
-bun.lock*
+pnpm-lock.yaml
+yarn.lock
+bun.lock
+bun.lockb
 Cargo.lock
+composer.lock
+poetry.lock
+uv.lock
 
-docs/audits/
-docs/knowledge/retrospectives/
-
-docs/assets/
-*.svg
-
-tests/fixtures/
-
-docs/licenses/
+# Work records and retired materials
+/docs/plans/
+/docs/archives/

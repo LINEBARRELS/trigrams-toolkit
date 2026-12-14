@@ -1,13 +1,34 @@
 ---
 name: toolkit-steward
-description: 仅在任务明确涉及 Trigrams toolkit 体系时使用。解答工具包架构与组件分工，推荐适用的 Skill、workbook 和 CLI，诊断项目与环境状态，并引导项目配置、接入与扩展管理。
+description: 未知当前项目整体结构、工作方式与工具约定，或需要安装、了解、排查 Trigrams toolkit 时使用。可直接通过项目文档了解工作内容与方式时不必使用该 skill。
 metadata:
   harness-toolkit-type: workflow
 ---
 
 # toolkit-steward
 
-负责 Trigrams toolkit 体系咨询、能力选型、环境诊断，以及项目配置与接入分流。
+## 接手项目
 
-1. **体系咨询、能力选型或状态诊断**：将问题与已知上下文交给 subagent，指示其读取[咨询工作指引](references/consultation.md)并按需查阅专题资料或检查当前项目状态；由子代理返回结论、依据位置与下一步建议，不回传整篇文档。当前环境不支持 subagent 时，由当前 Agent 按同一指引执行。
-2. **工具包的项目配置、接入、扩展管理或存量迁移**：确认全局 CLI 与 core Skill 可用（异常时查阅[全局安装指引](references/deployment.md)），随后通过 `workbook` Skill 直接加载 `core:workbook:project-setup` 并按其原子工作组合推进。
+检查项目根是否存在 `.agents/harness.json`。
+
+- 没有装配记录时，沿用项目现有做法。需要工作原则参考时，可通过已安装的 `principles` 查阅全局原则，无需先接入项目。
+- 有装配记录时，优先按项目 `AGENTS.md` 的指引开展工作。仅在问题涉及具体配置时核对记录内容。
+
+若只是接手工作，了解约定后就继续原任务，不再加载本 Skill 的参考资料，也不主动介绍工具包或建议安装。
+
+## 咨询与诊断
+
+无论项目是否接入，已有可靠依据时直接回答，必要时按问题选读资料。
+
+| 问题 | 参考资料 |
+| --- | --- |
+| 这项工作可以直接做吗？该选哪个 Skill、workbook 或 CLI？ | [能力选用指南](references/capabilities.md) |
+| 各组件如何协作？项目知识放在哪里？ | [体系架构](references/architecture.md) |
+| 怎样核实实现、进度、登记关系或安装状态？ | [查阅依据](references/contracts.md) |
+| 如何安装工具或恢复缺失的依赖？ | [全局安装与恢复](references/deployment.md) |
+
+咨询与诊断保持只读。区分已核实的事实与未知项，不自行补写或同步缺失、过期的记录。
+
+## 项目接入与维护
+
+用户明确要求接入或调整项目配置时，通过 `workbook` 加载 `core:workbook:project-setup`，按请求范围执行。扩展管理与存量迁移也只在用户明确要求时开展。

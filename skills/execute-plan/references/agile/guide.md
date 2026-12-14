@@ -1,54 +1,26 @@
 # Agile 模式调度指引
 
-依据当前 Plan 的 `summary.md` 完成工作。
+依据 `summary.md` 组织交付与终验。主 Agent 遵循 `<schedule-rule>`，独占维护 `summary.md` YAML 头 `status`（`pending`/`doing`/`blocked`/`done`）与 Stub 复选框（`[ ]`/`[x]`）。
 
-- **规则分工**：主 Agent 遵循 `<schedule-rule>`，开发 subagent 遵循 `<exec-rule>`，审核 subagent 遵循 `<review-rule>`。
-- **状态维护**：`summary.md` YAML 头的 `status`（`pending`、`doing`、`blocked`、`done`）仅由主 Agent 维护。
+## 1. 启动与恢复
 
-## 目录与文件布局
+读取 `summary.md` 及已有的 `review.md`、`Sxx/` 记录。`status` 为 `pending` 或 `blocked` 时置为 `doing`。
 
-```text
-docs/plans/<label>/
-  summary.md              # Plan 唯一正文（含 YAML 状态头与全部 Stub 定义）
-  review.md               # Plan 总体终验结论与问题索引
-  findings/               # 按需：仅当 Plan 总体终验提出跨 Stub 问题时创建
-    R01.md
-  evidence/               # 按需仅存放通过验收的最终关键证据
-  S01/                    # 执行期开工时按需创建
-    result.md             # 开发维护：产物清单与验证依据
-    handoff.md            # 开发按需维护：交接与遗留（无特殊交接时不创建）
-    stub-review.md        # 审核维护：各轮结论、验证摘要与问题索引
-    findings/             # 审核按需维护：每条 Rxx 独立文档（无问题时不创建）
-      R01.md
-```
+复选框与已有记录仅作进度提示，不能替代项目现状。中途接手或断点恢复时，先只读核对工作区改动与关键产物（核实 `[x]` 产物在位未漂移、`[ ]` 是否已有半成品），修正复选框后再确定续跑起点。
 
-## 执行调度流程
+## 2. 开发与按需过程审核
 
-### 1. 启动与断点恢复
+Stub 划定交付边界，不强制与开发 subagent 或审核 1:1 绑定。优先遵守 `<schedule-rule>`；无特别规定时按依赖、并行度与上下文边界灵活派发：
 
-核对 Plan 目录及既有 `Sxx/stub-review.md`、`Sxx/result.md`、`review.md`。
+- **开发**：独立无文件竞争的 Stub 可并行，小而耦合的串行 Stub 可合并交由同一开发 subagent 连续交付。派发时传入 `summary.md` 路径、Stub 范围、上游交接（如有）及[开发约束文档](dev-constraints.md)绝对路径；仅需跨子代理交接、跨会话留档或即将过程审核时要求落盘 `Sxx/result.md`（及按需 `handoff.md`）。开发自验交付无异常后勾选 `[x]`。
+- **过程审核（默认不强制）**：仅在 `<schedule-rule>` 或 Stub 标明检查点，或出现高扇出契约／架构骨架、不可逆高风险边界、开发回报异常风险时，按需派发独立审核 subagent（传入 `summary.md`、待验范围、交付摘要／既有 `Sxx/` 记录及[审核约束文档](review-constraints.md)绝对路径）。
 
-- `status` 为 `pending` 或需从 `blocked` 恢复时，更新为 `doing`。
-- 断点恢复时，优先依据各 `Sxx/stub-review.md` 与根级 `review.md` 识别已完成的交付与审核节点，跳过已最终 `pass` 的部分，从中断点续跑。
+## 3. Plan 总体终验（必需）
 
-### 2. 按 Plan 调度开发与审核
+全部必要 Stub 勾选 `[x]` 后，派发独立审核 subagent 执行 Plan 总体终验，传入 `summary.md`、各轮开发交付汇总（及按需存在的 `Sxx/` 记录）与[审核约束文档](review-constraints.md)绝对路径。
 
-默认以 `Stub` 为调度单元，按依赖顺序推进（无依赖且无共享文件竞争时可并行），每个 Stub 经开发交付与独立审核闭环；若 `summary.md` 的 `<schedule-rule>` 定义了附加调度方式和阶段划分，优先遵守 `<schedule-rule>`。
+## 4. 结论与异常处理
 
-1. **派发开发**：派发独立开发 subagent，告知当前 `summary.md` 路径、本次负责的 Stub 目录（`<Plan目录>/<StubID>/`）及所需上游 `handoff.md`（如有），要求其遵守[开发约束文档](dev-constraints.md)。
-   1. 开发 agent 汇报因外部缺项受阻时，将 `status` 更新为 `blocked` 并汇报缺项内容并停止工作。
-2. **派发审核**：开发交付后，派发独立审核 subagent，告知当前 `summary.md` 路径、本次待核验的 Stub 以及开发 agent 汇报的交接产物，要求其遵守[审核约束文档](review-constraints.md)。
-3. **审核结论**：
-   - **`pass`**：确认产物就绪，推进后续调度。
-   - **`rework`**：从 `Sxx/stub-review.md` 的问题索引读取 `open` 条目，将对应的 `Sxx/findings/Rxx.md` 路径派发给开发 agent 返工（多个正交问题且无共享文件竞争时可拆分并行返工），完成后复验。
-   - **`inconclusive`**：优先指定开发 agent 携带对应 `findings/Rxx.md` 按 `rework` 处理；明确因外部依据或环境依赖缺失而无法推进时，将 `status` 更新为 `blocked` 并汇报待裁决项。
-
-### 3. Plan 总体终验与收尾
-
-全部必要 Stub 达到最终 `pass` 后，派发独立审核 subagent 执行 Plan 总体终验，命令其：
-- 基于 `summary.md` 与各 `Sxx/`（优先核对 `stub-review.md`、`result.md` 及按需存在的 `handoff.md`），核实整个 Plan 的目标实现、总体验收标准、跨 Stub 一致性（如有）及遗留项，遵守[审核约束文档](review-constraints.md)
-
-根据返回的审核结论：
-  - **`pass`**：将 Plan 的 `status` 更新为 `done`，完成交付。
-  - **`rework`**：定位缺陷所属 Stub 或按根级 `findings/Rxx.md` 派发返工与复验；涉及整体方案偏差时，暂停调度并汇报问题所在。
-  - **`inconclusive`**：将 `status` 更新为 `blocked` 并汇报待裁决项。
+- **`pass`**：过程审核通过勾选 `[x]` 并继续；总体终验通过将 `status` 置为 `done`。
+- **`rework`**：取消受影响 Stub 勾选，按 `findings/Rxx.md`（`Sxx/findings/` 或根级 `findings/`）派发返工（正交无竞争时可并行）并复验；整体方案偏差或反复不收敛时暂停并报用户。
+- **`inconclusive` / 开发缺项受阻**：可补证按 `rework` 处理；缺外部依据、权限或环境依赖时置 `status: blocked` 并报用户。

@@ -1,6 +1,6 @@
 # game 扩展接入说明
 
-本说明为 `extension-setup-game` 的配套细则，供 `core:workbook:project-setup` 在工作 4（扩展管理）与工作 5（仅用户明确要求时）按节查阅。
+本说明为 `extension-setup-game` 的配套细则，供 `core:workbook:project-setup` 在管理扩展或按用户要求整理存量资料时选读。
 
 ## 资源与依赖明细
 
@@ -9,7 +9,7 @@
 
 ## 目录与项目级文档明细
 
-基础文档沿用项目既有路径；领域增量如下：
+沿用项目既有路径。按实际产出选用下列文档和目录。
 
 | 文稿 / 目录 | 推荐路径 | 职责与读取时机 |
 | --- | --- | --- |
@@ -22,12 +22,12 @@
 
 ### AGENTS.md 增量与移除规则
 
-- **接入合并**：在“项目结构”文档表中补充实际存在的 `DESIGN.md` 与 `docs/GAME-VISUALS.md`，在路径表中合入 `docs/gameplays/` 与 `docs/research/gameplay/`，不列入不存在的路径或加设“适用条件”列；在“项目约束 → 项目术语 → 术语检索说明”中合并两级路由（全局业务术语指向 `PRODUCT.md`，各玩法局部术语指向 `docs/gameplays/` 中对应 `gameplay-spec`）。
-- **移除清理**：卸载 `game` 扩展时，从 `AGENTS.md` 删除上述 `docs/GAME-VISUALS.md`、`docs/gameplays/`、`docs/research/gameplay/` 导航行及玩法局部术语路由，不删除项目已有文稿。
+- **接入合并**：沿用现有导航格式，补充实际存在的 `DESIGN.md`、`docs/GAME-VISUALS.md`、`docs/gameplays/` 和 `docs/research/gameplay/`。在「项目术语」正文标明实际查阅位置。跨玩法业务术语查阅 `PRODUCT.md`，局部术语查阅 `docs/gameplays/` 下对应的 `gameplay-spec`。
+- **移除清理**：卸载时仅清理本扩展引入且不再适用的导航和玩法术语引用。保留「项目术语」章节、查阅与维护规则、项目仍在使用的定义和文稿。
 
 ## 存量项目迁移
 
-仅当用户明确要求执行 `core:workbook:project-setup` 工作 5 时，将以下领域调查与处置建议并入 `migration/checklist.md`：
+仅当用户明确要求整理存量资料时，将以下领域调查与处置建议并入 `migration/checklist.md`：
 
 1. **迁移 gameplay-spec 与研究草稿**：
    - 将旧 `docs/gameplay-specs/` 下已定稿的正式稿移入 `docs/gameplays/`，尚未定稿的探索草稿按主题移入 `docs/research/gameplay/<topic>/`，修复内部相对链接。

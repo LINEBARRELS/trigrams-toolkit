@@ -33,7 +33,7 @@ class SourceCatalogTests(unittest.TestCase):
     def test_document_changes_need_no_generated_declarations(self):
         declaration = self.manifest.read_bytes()
         before = validate_source_catalog(self.root)
-        path = self.root / "skills/how/SKILL.md"
+        path = self.root / "skills/workbook/SKILL.md"
         path.write_bytes(path.read_bytes() + b"\nFixture source update.\n")
         result = validate_source_catalog(self.root)
         self.assertEqual(result, before)

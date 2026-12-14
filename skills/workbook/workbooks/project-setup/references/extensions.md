@@ -1,30 +1,21 @@
 # 扩展管理
 
-本说明对应[主 workbook](../WORKBOOK.md#原子工作目录)的**工作 4（扩展管理）**。扩展层作为完全可选项，叠加在已就绪的核心底座（工作 1–3）之上。
+根据用户要求安装、同步或移除指定扩展。先读已有 `.agents/harness.json`，确认宿主和已启用扩展。首次接入可与扩展合并装配，只补齐目标扩展实际依赖的资料和配置。
 
-## 前置护栏与寻址规则
+## 确定来源和目标集合
 
-- **核心底座前置检查**：独立调用工作 4 前，先确认 `.agents/harness.json` 与 `AGENTS.md` 已存在；若缺失，先向用户说明并补齐必需的工作 1–3，再叠加扩展。同一会话中已确认同时做工作 1–3 与工作 4 时，可先完成工作 1–3，或在工作 4 安装扩展 Skill 后合并一次 `harness-install` 装配以减少重复确认。
-- **直接按路径读取 setup**：所有 `extension-setup-<extension>` 均设为仅手动触发（`disable-model-invocation: true`）。执行工作 4 时，由当前 Agent 直接按项目路径读取该 Skill 正文：
-  - 通用目录：`.agents/skills/extension-setup-<extension>/SKILL.md`
-  - Claude Code：同步检查 `.claude/skills/extension-setup-<extension>/SKILL.md`
-- **完整集合语义**：`harness-install` 的 `extensions` 参数接收本次期望保留的**完整扩展集合**（省略时沿用已有选择，传入 `[]` 清空全部扩展）。上游扩展 Skill 更新后，在显式运行 `harness-install` 同步前，`handbook` 与 `project-state` 继续读取既有快照。开发调试或旧来源缺失时，可通过绝对路径 `packages` 指定来源根。
+- Vercel skills 管理项目 Skill 及 `skills-lock.json`。Codex 和 Pi 从 `.agents/skills/` 读取，Claude Code 从 `.claude/skills/` 读取。按宿主路径直接查阅 `extension-setup-<extension>/SKILL.md`，核对同名来源是否一致。
+- `harness-install` 的 `extensions` 是最终保留的完整集合。省略沿用当前选择，`[]` 停用全部扩展。开发调试或原来源缺失时，可用 `packages` 指定来源根的绝对路径。
+- `handbook` 和 `project-state` 读取项目快照 `.agents/extensions/<extension>/`。更新上游 Skill 后，显式同步才会更新快照。
 
-## 安装或增补扩展
+## 安装与同步
 
-1. **确认当前配置**：读取 `.agents/harness.json` 中的 `agent` 与 `extensions`，增补扩展沿用同一 `agent`。
-2. **安装扩展 Skill**：在项目根目录运行：
-   ```sh
-   npx skills add LINEBARRELS/trigrams-toolkit/extensions/<extension>/skills --skill '*'
-   ```
-   使用 Claude Code 时附加 `-a claude-code`；第三方扩展替换为对应来源。确认目标目录下已出现 `extension-setup-<extension>/SKILL.md` 且无异源同名冲突。
-3. **装配扩展快照**：构造包含**既有扩展与新增扩展完整列表**的输入，按[统一装配门禁](core-config.md#统一装配门禁preview--apply)运行 `harness-install install preview → apply`，生成 `.agents/extensions/<extension>/` 快照及 `extension.json` 中 `install` 声明的附加受管材料。
-4. **按 `extension-setup-<extension>` 四段正交结构叠加增量**：直接读取项目内的 `extension-setup-<extension>/SKILL.md` 及正文引用的配套资料，按其前三段依次落实增量（第 4 段仅在用户明确要求工作 5 时读取）：
-   - **1. 资源结构与依赖检查**：核对快照、必需领域 Skill、领域类型／关系，并运行 `handbook validate`。
-   - **2. 特定目录路径**：在核心 `docs/` 骨架上按需补齐该扩展约定的领域目录。
-   - **3. 项目级文档补充与新增**：对现有核心文档（如 `PRODUCT.md`、`DESIGN.md`、`AGENTS.md`）合并领域增量，并按需创建扩展专属项目级文档（如 `docs/GAME-VISUALS.md`）；确保 `AGENTS.md` 导航只列入实际存在的路径。
+1. 安装官方扩展时，在项目根运行 `npx skills add LINEBARRELS/trigrams-toolkit/extensions/<extension>/skills --skill '*'`。Claude Code 附加 `-a claude-code`。第三方扩展使用对应来源。同步已有扩展时，先核对项目 Skill 是否已更新到目标版本。
+2. 将新增项并入已有扩展集合。仅同步时沿用现有集合。按[装配预览与应用](core-config.md#装配预览与应用)核对并写入快照及扩展声明的受管文件。
+3. 按扩展接入说明的前三节核对资源与依赖，随实际产出建立专属目录，合并相关文档。涉及 `AGENTS.md` 时按[项目文档与目录](project-docs.md)更新导航和「项目术语」中的查阅位置。仅在用户要求[存量迁移与归档](migration.md)时读取第 4 节。
 
-## 显式同步与移除扩展
+## 移除
 
-- **上游升级同步快照**：通过 Vercel skills 更新项目扩展 Skill 后，使用保留当前集合（或省略 `extensions`）的输入按[统一装配门禁](core-config.md#统一装配门禁preview--apply)运行 `preview → apply`，核对本地修改冲突后刷新 `.agents/extensions/<extension>/`。
-- **移除扩展**：从 `extensions` 列表中移除目标扩展名（传 `[]` 清空全部扩展），运行 `preview → apply` 卸载受管快照与安装声明（保留项目自有文稿、正式成果、Plan 与本地修改）；再参照该扩展 `extension-setup-<extension>` 第 3 段的移除清理项，从 `AGENTS.md` 删除已停用的专属导航与术语路由。
+先查阅该扩展接入说明第 3 节的清理项。从完整集合中去掉目标扩展，按[装配预览与应用](core-config.md#装配预览与应用)卸载受管快照和安装声明。
+
+清理仅属已停用扩展的导航和术语引用，保留「项目术语」章节、项目自有定义、文稿、Plan 和本地修改。若用户同时要求卸载项目 Skill，通过 Vercel skills 单独处理。核对剩余扩展与预期一致。

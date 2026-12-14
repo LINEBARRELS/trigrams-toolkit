@@ -22,7 +22,7 @@
 
 ## Plan 概览
 
-1. 按项目约定查看 Plan 状态和工作目标。Agile 读取 `summary.md` 和必要的交付记录。遇到 Flow 或历史 Flow Plan，使用只读 `plan-toolkit inspect`。快照缺失时，预览状态记为“未核实”。
+1. 直接从项目约定的 Plan 目录查找计划，默认可用 `rg --files -g 'summary.md' docs/plans`。全仓搜索可能跳过整个目录。核对目标和状态时，Agile 读取 `summary.md` 和必要的交付记录。Flow 或历史 Flow Plan 使用只读 `plan-toolkit inspect`，快照缺失时记为“未核实”。
 2. 核实完成状态，再按交付、终验或 Git 中可定位的完成记录判断最近一次完成。多个完成项无法可靠排序时，写“最近完成无法确认”。仅浅读最近完成的 Plan 直接引用、且能解释交付的 Spec 段落。
 3. 统计已创建且可确认尚未开工的 Plan。从 Plan 摘取待执行项的目标和已知前置。有在途工作影响待执行项时，将其记为前置或阻塞。队列较长时，优先列已有优先级或依赖关系的项。
 

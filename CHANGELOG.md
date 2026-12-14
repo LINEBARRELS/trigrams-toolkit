@@ -2,6 +2,27 @@
 
 本页记录工具包版本，版本号以 `toolkit.json` 为准。CLI 版本以 `pyproject.toml` 为准，见 [CLI 更新记录](docs/cli-changelog.md)。
 
+## 0.9.0
+
+- 更新[日常工作示例](README.md)和[能力选用指南](skills/toolkit-steward/references/capabilities.md)。设计和验收条件明确时，可直接按 Spec 开发，按需查阅原则和工作方法。
+- 精简 [Agile 规划](skills/to-plan/references/agile/guide.md)与[执行](skills/execute-plan/references/agile/guide.md)。用复选框提示进度，恢复工作时核对实际成果。过程审核按需安排，整份 Plan 仍须独立终验。
+- [toolkit-steward](skills/toolkit-steward/SKILL.md) 在接手项目时按需引导。未接入项目也可使用已安装的全局原则和工作方法。普通咨询可直接回答。
+- [项目接入](skills/workbook/workbooks/project-setup/WORKBOOK.md) 按实际需要维护配置、文档和目录。新版 `AGENTS.md` 模板常驻「项目术语」章节。采用新版 `.rgignore` 时，全仓搜索跳过 `docs/plans/` 和 `docs/archives/`，查阅时直接指定对应目录。
+- 新增工具包测试版发布通道。正式版仍从 `main` 安装，测试版可[按标签选用](docs/getting-started.md#目标安装与项目接入)。
+
+### 升级提示
+
+- 移除 `how`、`why` 和 `effect`。可直接要求 Agent 调查现状、追溯决策或分析影响。升级时请清理旧安装中残留的同名入口和项目自定义调用。
+- [principle-maintenance](skills/principle-maintenance/SKILL.md) 改为仅由用户显式调用，原则草稿经审定后入库。日常查阅仍使用 `principles`。
+- 已有项目按需合并模板变更。使用扩展的项目更新扩展 Skill 后，可通过 `harness-install` 预览并同步快照。本次发布不改变 Python CLI 版本。
+
+## 0.9.0-beta.1
+
+- `execute-plan` 精简 Agile 模式调度与子代理约束。取消默认每 Stub 强制过程审核，收敛为必需的 Plan 总体终验与按需过程检查点审核；解绑 Stub 与开发子代理的 1:1 映射，将 `Sxx/` 降级为按需目录，并保留独立 `findings/Rxx.md` 问题单。[Agile 调度指引](skills/execute-plan/references/agile/guide.md) · [Agile 开发约束](skills/execute-plan/references/agile/dev-constraints.md) · [Agile 审核约束](skills/execute-plan/references/agile/review-constraints.md)
+- `to-plan` 为 Agile `summary.md` 的 Stub 清单顶部新增标准 Markdown 复选框作进度提示，并明确中途接手或断点恢复时应核验真实工作区现状；常规 Agile Plan 改为规划自核为主、复杂场景按需派发独立质检。[Agile 规划指南](skills/to-plan/references/agile/guide.md)
+- 同步精简编程开发、游戏开发与扩展维护 workbook，将局部规模调整为开发自验加统一终验、架构规模保留框架检查点审核，并移除顶部规模判定表的重复“推进方式”列与冗余强语气词。[编程开发 workbook](skills/workbook/workbooks/programming-development/WORKBOOK.md) · [游戏程序开发 workbook](extensions/game/skills/extension-setup-game/assets/workbooks/game-programming-development/WORKBOOK.md) · [扩展维护 workbook](extensions/toolkit-maintenance/skills/extension-setup-toolkit-maintenance/assets/workbooks/maintenance-extension/WORKBOOK.md)
+- 新增工具包 GitHub Pre-release 测试版发布通道。在 `dev` 分支推送 `vX.Y.Z-<pre>` 标签可自动创建 Pre-release（不修改 `Latest`），`main` 发版 PR 门禁保持 `--stable-only`，默认 `npx skills add` 仍从 `main` 安装正式版，测试用户可通过 `#<tag>` 选用测试版。[维护与发布](docs/maintenance.md) · [工具包发布工作流](.github/workflows/release-toolkit.yml)
+
 ## 0.8.10
 
 - `to-plan` 明确 Agile Plan 的 `summary.md` 应记录交付边界、依赖顺序和验收要求，并通过章节锚点引用正式设计。模板和审核指引将验收要点聚焦于跨 Stub 交付目标与高风险交接。[Agile 规划指南](skills/to-plan/references/agile/guide.md)
@@ -136,8 +157,8 @@
 
 ## 0.3.2
 
-- 精简 [how](skills/how/SKILL.md)、[why](skills/why/SKILL.md) 与 [effect](skills/effect/SKILL.md) 为聚焦取证入口、关键约束、子代理探索与输出要求的紧凑说明，去除通用常识与 Git 检索引导。
-- 将 [effect](skills/effect/SKILL.md) 设为仅用户显式调用（`disable-model-invocation: true` 与 `skills/effect/agents/openai.yaml`），移除 [decision-maintenance](skills/decision-maintenance/SKILL.md) 与 [principle-maintenance](skills/principle-maintenance/SKILL.md) 对 `effect` 的自动引用，并同步更新 [capabilities.md](skills/toolkit-steward/references/capabilities.md) 说明。
+- 精简 `how`、`why` 与 `effect` 为聚焦取证入口、关键约束、子代理探索与输出要求的紧凑说明，去除通用常识与 Git 检索引导。
+- 将 `effect` 设为仅用户显式调用（`disable-model-invocation: true` 与 `skills/effect/agents/openai.yaml`），移除 [decision-maintenance](skills/decision-maintenance/SKILL.md) 与 [principle-maintenance](skills/principle-maintenance/SKILL.md) 对 `effect` 的自动引用，并同步更新 [capabilities.md](skills/toolkit-steward/references/capabilities.md) 说明。
 - 简化 [architect](skills/architect/SKILL.md) 的探索引导表述，移除已不再单独维护的 `exploration-experiments.md` 指引，并同步修正 `0.3.1` 记录中的失效路径链接。
 - 移除 `.rgignore` 与 `skills/workbook/workbooks/project-setup/assets/templates/.rgignore` 中的注释行。
 

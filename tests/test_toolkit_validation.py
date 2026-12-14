@@ -236,11 +236,36 @@ class SourceValidationTests(unittest.TestCase):
                 with self.subTest(tag=tag):
                     checked = tasks.check_release_metadata(root, tag=tag, check_changelog=False)
                     self.assertTrue(checked["ok"], checked)
+                    self.assertFalse(checked["prerelease"])
+
+            with self.assertRaises(ValueError):
+                tasks.bump_version(root, "2.1.0b1")
+            with self.assertRaises(ValueError):
+                tasks.bump_version(root, "1.2.0-beta.1", target=tasks.ReleaseTarget.CLI)
+
+            beta = tasks.bump_version(root, "2.1.0-beta.1")
+            self.assertTrue(beta["prerelease"])
+            (root / "CHANGELOG.md").write_text("# Changelog\n\n## 2.1.0-beta.1\n\n- Beta notes\n", encoding="utf-8")
+            beta_ok = tasks.check_release_metadata(root, tag="v2.1.0-beta.1")
+            self.assertTrue(beta_ok["ok"], beta_ok)
+            self.assertTrue(beta_ok["prerelease"])
+            beta_rejected = tasks.check_release_metadata(root, tag="v2.1.0-beta.1", allow_prerelease=False)
+            self.assertFalse(beta_rejected["ok"])
+            self.assertTrue(any("prerelease" in issue for issue in beta_rejected["issues"]), beta_rejected)
+
+            cli_beta = tasks.bump_version(root, "1.2.0b1", target=tasks.ReleaseTarget.CLI)
+            self.assertTrue(cli_beta["prerelease"])
+            cli_beta_ok = tasks.check_release_metadata(root, tag="vcli-1.2.0b1", check_changelog=False)
+            self.assertTrue(cli_beta_ok["ok"], cli_beta_ok)
+            self.assertTrue(cli_beta_ok["prerelease"])
+            self.assertFalse(
+                tasks.check_release_metadata(root, tag="vcli-1.2.0b1", check_changelog=False, allow_prerelease=False)["ok"]
+            )
 
     def test_github_workflows_pin_actions_and_scope_oidc_permissions(self) -> None:
         pinned_re = re.compile(r"^[^@]+@[0-9a-f]{40}$")
         workflows = {}
-        for name in ("ci.yml", "release.yml"):
+        for name in ("ci.yml", "release.yml", "release-toolkit.yml"):
             data = yaml.safe_load((ROOT / ".github/workflows" / name).read_text(encoding="utf-8"))
             workflows[name] = data
             self.assertEqual(data["permissions"], {"contents": "read"})
@@ -254,6 +279,9 @@ class SourceValidationTests(unittest.TestCase):
         ci_changes = workflows["ci.yml"]["jobs"]["check-changes"]["steps"][1]["run"]
         self.assertIn("GITHUB_BASE_REF -eq 'main'", ci_changes)
         self.assertIn("refs/remotes/origin/dev", ci_changes)
+        ci_release_check = workflows["ci.yml"]["jobs"]["check-changes"]["steps"][3]["run"]
+        self.assertIn("check-release --stable-only", ci_release_check)
+        self.assertIn("check-release --target cli --stable-only", ci_release_check)
         release = workflows["release.yml"]
         release_triggers = release.get("on", release.get(True))
         self.assertEqual(release_triggers["push"]["tags"], ["vcli-*"])
@@ -267,8 +295,23 @@ class SourceValidationTests(unittest.TestCase):
                 self.assertEqual(job["needs"], ["build", "verify"])
             else:
                 self.assertNotIn("permissions", job)
+        toolkit_release = workflows["release-toolkit.yml"]
+        toolkit_triggers = toolkit_release.get("on", toolkit_release.get(True))
+        self.assertEqual(
+            toolkit_triggers["push"]["tags"],
+            ["v[0-9]+.[0-9]+.[0-9]+", "v[0-9]+.[0-9]+.[0-9]+-*"],
+        )
+        publish_job = toolkit_release["jobs"]["publish"]
+        self.assertEqual(publish_job["permissions"], {"contents": "write"})
+        toolkit_steps = "\n".join(step.get("run", "") for step in publish_job["steps"])
+        self.assertIn("refs/remotes/origin/dev", toolkit_steps)
+        self.assertIn("refs/remotes/origin/main", toolkit_steps)
+        self.assertIn("--prerelease", toolkit_steps)
+        self.assertIn("--latest", toolkit_steps)
         self.assertIn('branch" = "main"', (ROOT / ".githooks/pre-commit").read_text(encoding="utf-8"))
-        self.assertIn("git merge-base --is-ancestor", (ROOT / ".githooks/pre-push").read_text(encoding="utf-8"))
+        pre_push = (ROOT / ".githooks/pre-push").read_text(encoding="utf-8")
+        self.assertIn("git merge-base --is-ancestor", pre_push)
+        self.assertIn("refs/tags/v[0-9]*-*", pre_push)
 
     def test_extension_setup_skills_disable_model_invocation(self) -> None:
         required_sections = (

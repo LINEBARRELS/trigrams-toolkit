@@ -39,14 +39,14 @@ python tasks.py check
 
 ## CI 与发布
 
-仓库采用 `dev`（日常集成）+ `main`（正式发版）双分支策略，并拆分日常校验与标签发布两条工作流，隔离只读检查与发布凭据。分支职责与合并策略见[参与维护](../CONTRIBUTING.md#分支与合并模型)。
+仓库采用 `dev`（日常集成）+ `main`（正式发版）双分支策略。日常校验与标签发布使用独立工作流，隔离只读检查与发布权限。分支职责与合并策略见[参与维护](../CONTRIBUTING.md#分支与合并模型)。
 
 ### 版本来源
 
 | 发布对象 | 版本来源 | 更新记录 | Git 标签 |
 | --- | --- | --- | --- |
-| 工具包 Skill 与资源 | `toolkit.json`、core 资源清单和各扩展清单 | [工具包更新记录](../CHANGELOG.md) | `vX.Y.Z` |
-| CLI 包及随包交付的协议与类型 | `pyproject.toml` 的 `[project].version` | [CLI 更新记录](cli-changelog.md) | `vcli-X.Y.Z` |
+| 工具包 Skill 与资源 | `toolkit.json`、core 资源清单和各扩展清单（SemVer） | [工具包更新记录](../CHANGELOG.md) | 正式版 `vX.Y.Z`；测试版 `vX.Y.Z-<pre>`（如 `v0.9.0-beta.1`） |
+| CLI 包及随包交付的协议与类型 | `pyproject.toml` 的 `[project].version`（PEP 440） | [CLI 更新记录](cli-changelog.md) | `vcli-X.Y.Z` |
 
 两个版本号各自递增。四个 CLI 的 `--version` 读取 CLI 包版本。数据协议和运行状态的版本字段由各自契约维护。
 
@@ -57,10 +57,17 @@ python tasks.py check
 `.github/workflows/ci.yml` 使用 `contents: read` 权限，在 Ubuntu 与 Windows 的 Python 3.11／3.13 矩阵上运行以下检查。
 
 - **日常 PR 检查（`base != main`）**：运行 `mypy`、`scripts/verify_toolkit.py`、`scripts/check_protocols.py` 及 `tests/`、`tests/runtime/` 测试。
-- **发版 PR**核对工具包和 CLI 的版本声明及更新记录，并运行源码检查与测试。涉及 CLI 包内容、构建或验收流程时，再构建直接 wheel、sdist 与由 sdist 生成的 wheel，并跨平台隔离验收。
+- **发版 PR（`base == main`）**核对工具包和 CLI 的正式版本声明（`--stable-only`，禁止预发布版本进入 `main`）及更新记录，并运行源码检查与测试。涉及 CLI 包内容、构建或验收流程时，再构建直接 wheel、sdist 与由 sdist 生成的 wheel，并跨平台隔离验收。
 - **手动与定时检查**运行源码检查、测试和隔离包验收。定时检查在 `origin/dev` 过去 24 小时有提交时检出 `dev`。
 
 `PR checks` 汇总 PR 的四组平台检查。四组均成功时，`PR checks` 才通过。
+
+### 工具包自动发布（`.github/workflows/release-toolkit.yml`）
+
+工作流响应两类工具包标签，核对分支归属并用 `python tasks.py check-release` 校验版本、清单与 `CHANGELOG.md` 对应条目，再复用已有标签创建 GitHub Release（同一标签已有 Release 时跳过创建）：
+
+- **正式标签（`vX.Y.Z`）**：标签提交应位于 `origin/main` 历史中，校验 `--stable-only`，创建的 GitHub Release 标记为 `Latest`。
+- **测试标签（`vX.Y.Z-<pre>`，如 `v0.9.0-beta.1`）**：标签提交可位于 `origin/dev` 或 `origin/main` 历史中，创建的 GitHub Release 标记为 `Pre-release`（不修改 `Latest`）。默认 `npx skills add` 仍从 `main` 读取正式版，测试用户可通过 `#<测试标签>` 选择安装测试版。
 
 ### CLI 自动发布（`.github/workflows/release.yml`）
 
@@ -86,11 +93,27 @@ python tasks.py check
 
 3. 在 GitHub 仓库的 `Settings -> Environments` 中创建环境 `pypi`。部署规则应允许 `vcli-*` 标签，现有的 `v*` 规则也覆盖这些标签。
 
-#### 发布新版本步骤
+#### 发布工具包测试版（Pre-release）
 
-1. 在 `dev` 上更新待发布对象的版本。发布工具包时运行 `python tasks.py bump X.Y.Z`。发布 CLI 时运行 `python tasks.py bump X.Y.Z --target cli`。
+测试版在 `dev` 上发布，不合入 `main`，不影响默认正式版安装：
+
+1. 在 `dev` 上更新工具包预发布版本：`python tasks.py bump X.Y.Z-beta.1`。
+2. 在 `CHANGELOG.md` 中新增 `## X.Y.Z-beta.1` 节。
+3. 运行 `python tasks.py check` 和 `python tasks.py check-release --tag vX.Y.Z-beta.1`。
+4. 将提交推送到 `origin/dev`。
+5. 在 `dev` 的该提交上创建并推送附注标签：
+   ```sh
+   git tag -a vX.Y.Z-beta.1 -m "Prerelease vX.Y.Z-beta.1"
+   git push origin vX.Y.Z-beta.1
+   ```
+
+推送后，`Release Toolkit on GitHub` 自动创建标记为 `Pre-release` 的 GitHub Release。测试结束转正式版时，在 `dev` 上执行 `python tasks.py bump X.Y.Z`、整理 `CHANGELOG.md` 的 `## X.Y.Z` 节，再按下方正式版流程经 PR 合入 `main` 并打 `vX.Y.Z` 标签。
+
+#### 发布正式版本步骤
+
+1. 在 `dev` 上更新待发布对象的正式版本。发布工具包时运行 `python tasks.py bump X.Y.Z`。发布 CLI 时运行 `python tasks.py bump X.Y.Z --target cli`。
 2. 在对应的更新记录中新增 `## X.Y.Z` 节。
-3. 运行 `python tasks.py check` 和 `python tasks.py check-release --tag <tag>`，其中 `<tag>` 使用上表中该发布对象的标签格式。
+3. 运行 `python tasks.py check` 和 `python tasks.py check-release --tag <tag> --stable-only`，其中 `<tag>` 使用上表中该发布对象的正式标签格式。
 4. 将提交推送到 `dev`，向 `main` 提交发版 PR。
 5. 等待 `PR checks` 通过，再使用 **Merge Commit** 或 Fast-Forward 合并。
 6. 切换到 `main` 并拉取发版提交。从该提交创建并推送对应的附注标签。
@@ -101,6 +124,6 @@ python tasks.py check
    git push origin <tag>
    ```
 
-工具包标签标记 GitHub 上的 Skill 和资源版本。CLI 标签触发 `Release to PyPI` 工作流，跨平台验收通过后上架 PyPI。
+工具包标签触发 `Release Toolkit on GitHub` 工作流。CLI 标签触发 `Release to PyPI` 工作流，跨平台验收通过后上架 PyPI。
 
 如需本地试发 TestPyPI 或应急手动上传，可使用 `python tasks.py publish --test`（或 `--dry-run` 预演）。
