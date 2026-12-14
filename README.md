@@ -109,7 +109,7 @@ npx skills add LINEBARRELS/trigrams-toolkit/skills --skill '*' -g
 
 | 我想做什么 | 可用的 Skill |
 | --- | --- |
-| 接入项目、检查环境或查找工具 | [`toolkit-steward`](skills/toolkit-steward/SKILL.md) |
+| 咨询工具包用法、诊断环境或接入项目 | [`toolkit-steward`](skills/toolkit-steward/SKILL.md) |
 | 查阅判断标准和工作方法 | [`principles`](skills/principles/SKILL.md) · [`workbook`](skills/workbook/SKILL.md) |
 | 讨论架构、划分模块职责或维护 Spec | [`architect`](skills/architect/SKILL.md) |
 | 将编程原则转成编译器、Linter 或依赖检查规则 | [`program-guard-setup`](skills/program-guard-setup/SKILL.md) |
@@ -121,7 +121,7 @@ npx skills add LINEBARRELS/trigrams-toolkit/skills --skill '*' -g
 
 ## 深入了解
 
-- **安装与使用**　[项目接入与可选扩展](docs/getting-started.md#目标安装与项目接入) · [Skill 与 CLI 索引](skills/toolkit-steward/references/capabilities.md)
+- **安装与使用**　[项目接入与可选扩展](docs/getting-started.md#目标安装与项目接入) · [能力选用指南](skills/toolkit-steward/references/capabilities.md)
 - **设计与决策**　[体系架构](skills/toolkit-steward/references/architecture.md) · [项目决策索引](docs/knowledge/decisions/index.md)
 - **计划与交付**　[Agile 模式（默认）](skills/to-plan/references/agile/guide.md) · [Flow 模式](skills/to-plan/references/flow/guide.md)
 - **参与开发**　[开发环境](docs/getting-started.md) · [贡献指南](CONTRIBUTING.md) · [工具包维护扩展](extensions/toolkit-maintenance/README.md) · [维护与发布](docs/maintenance.md)
