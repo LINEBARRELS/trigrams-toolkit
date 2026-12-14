@@ -5,7 +5,7 @@ Cargo.lock
 
 docs/audits/
 docs/knowledge/retrospectives/
-
+docs/plans/
 docs/assets/
 *.svg
 

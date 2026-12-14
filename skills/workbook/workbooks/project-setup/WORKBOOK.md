@@ -59,7 +59,7 @@ flowchart TD
 
 ## 工序切分与交接
 
-工作 1–4 由当前 Agent 直接顺序完成，不创建接入 Plan。工作 5 清单中识别出的长期研发目标、待审原则草稿或大范围架构迁移，交由项目后续独立 Plan 或 `architect` 等专用 Skill 承接。
+工作 1–4 由当前 Agent 直接顺序完成，不创建接入 Plan。工作 5 清单中的长期研发目标或大范围架构迁移，交由后续独立 Plan 或 `architect` 承接。原则候选留在清单中，待用户显式调用 `principle-maintenance` 后再提炼。
 
 ## 产出与验收
 

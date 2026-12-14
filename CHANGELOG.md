@@ -143,8 +143,8 @@
 
 ## 0.3.2
 
-- 精简 [how](skills/how/SKILL.md)、[why](skills/why/SKILL.md) 与 [effect](skills/effect/SKILL.md) 为聚焦取证入口、关键约束、子代理探索与输出要求的紧凑说明，去除通用常识与 Git 检索引导。
-- 将 [effect](skills/effect/SKILL.md) 设为仅用户显式调用（`disable-model-invocation: true` 与 `skills/effect/agents/openai.yaml`），移除 [decision-maintenance](skills/decision-maintenance/SKILL.md) 与 [principle-maintenance](skills/principle-maintenance/SKILL.md) 对 `effect` 的自动引用，并同步更新 [capabilities.md](skills/toolkit-steward/references/capabilities.md) 说明。
+- 精简 `how`、`why` 与 `effect` 为聚焦取证入口、关键约束、子代理探索与输出要求的紧凑说明，去除通用常识与 Git 检索引导。
+- 将 `effect` 设为仅用户显式调用（`disable-model-invocation: true` 与 `skills/effect/agents/openai.yaml`），移除 [decision-maintenance](skills/decision-maintenance/SKILL.md) 与 [principle-maintenance](skills/principle-maintenance/SKILL.md) 对 `effect` 的自动引用，并同步更新 [capabilities.md](skills/toolkit-steward/references/capabilities.md) 说明。
 - 简化 [architect](skills/architect/SKILL.md) 的探索引导表述，移除已不再单独维护的 `exploration-experiments.md` 指引，并同步修正 `0.3.1` 记录中的失效路径链接。
 - 移除 `.rgignore` 与 `skills/workbook/workbooks/project-setup/assets/templates/.rgignore` 中的注释行。
 

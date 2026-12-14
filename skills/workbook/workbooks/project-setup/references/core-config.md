@@ -21,7 +21,7 @@
 3. **合并根忽略文件（按需）**：将 [.gitignore](../assets/templates/.gitignore)、[.ignore](../assets/templates/.ignore) 与 [.rgignore](../assets/templates/.rgignore) 置入项目根；已有对应文件时增量合并规则，不覆盖项目既有条目。
 4. **核对项目资源配置（`docs/resources.json` 与已装配资源）**：
    - 若项目已有 `docs/resources.json` 或自建 `docs/workbooks/`、`docs/knowledge/principles/`，核对其声明为 `project` 来源且 `resourceRoots` 与实际目录一致；项目尚无自建 workbook 或 principle 时，不必创建空 `docs/resources.json`。
-   - 项目 principle 应经 `principle-maintenance` 提炼并在用户审定后由 `handbook import-principle` 入库，CLI 自动维护原则资源声明。
+   - 项目原则仅在用户显式调用 `principle-maintenance` 时提炼或修订。用户审定后，`handbook import-principle` 在入库时自动维护资源声明。
    - 在项目根运行 `handbook validate`，确认 core、已装配的 `.agents/extensions/` 资源与项目自建资源均通过校验。
 
 ## 统一装配门禁（preview → apply）

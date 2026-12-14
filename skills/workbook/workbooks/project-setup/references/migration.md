@@ -14,7 +14,7 @@
 | Implementation Spec | 模块设计、接口／状态方案及对应代码 | 原件归档至 `docs/archives/coding-specs/`；结合代码核验后按 `architect` 模板整理 |
 | decisions | ADR、方案对比、PR 讨论与关键提交 | 提炼仍影响决策的问题、选择与理由，写入 `docs/knowledge/decisions/`（保留原历史标签） |
 | retrospectives | 故障、返工、发布记录及 Git 区间 | 提炼有证据的变更与结果，写入 `docs/knowledge/retrospectives/`（有 Git 区间时可用 `core:workbook:git-history`） |
-| 项目 workbooks / principles | 旧 Runbook、维护规范、重复评审准则 | 仅提炼相对 core 与扩展的增量；workbook 用 `core:workbook:meta`，principle 用 `principle-maintenance` 产草稿并经审定后 `handbook import-principle` 入库 |
+| 项目 workbooks / principles | 旧 Runbook、维护规范、重复评审准则 | 只列出 core 与扩展尚未覆盖的内容。定制 workbook 用 `core:workbook:meta`。原则候选先列入清单，仅在用户显式调用 `principle-maintenance` 时起草，经用户审定后入库 |
 | 模块 KNOWLEDGE | 代码旁局部经验与旧交接说明 | 核实后提炼非强制建议写入模块内 `KNOWLEDGE.md` |
 | 在途 Plan / TODO / 分支 | 旧 Plan、路线图、未完成分支与已落盘产物 | 筛选有效目标与验收缺口，转为后续独立 Plan 承接 |
 

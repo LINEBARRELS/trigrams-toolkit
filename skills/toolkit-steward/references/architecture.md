@@ -24,7 +24,7 @@
 ## 2. Skill 封装与跨组件协作
 
 - **渐进式加载（Progressive Disclosure）**：principle 和 workbook 通过对应 Skill 按范围或稳定 ID 按需加载，资源内部可使用相对路径；指定资源或能力缺失时，返回缺项与影响范围。
-- **上下文隔离模式**：复杂知识查询与多维建议按对应 Skill 的隔离要求执行。`how`、`why`、`effect` 推荐使用子代理，也可在主线程完成；`toolkit-steward` 的咨询分流与主线程执行边界由其 [Skill 入口](../SKILL.md)规定，主线程只加载当前问题所需资料。
+- **上下文隔离模式**：`toolkit-steward` 按 [Skill 入口](../SKILL.md)的规定分流咨询，主线程只加载当前问题所需资料。
 
 ## 3. principle、judgement 与 workbook
 
@@ -39,12 +39,12 @@ Agent 按实际场景选读原则正文，固定流程的必读资料由 workboo
 
 ## 4. 项目知识分层管理
 
-当前正式设计维护唯一正文；迁移中被新标准成果接替的旧设计按已确认清单归档到 `docs/archives/`。项目入口展示当前文档与规则，历史演进与影响分析由 `why`、`effect` 承担。
+当前正式设计维护唯一正文。迁移中被新标准成果接替的旧设计按已确认清单归档到 `docs/archives/`。项目入口展示当前文档与规则。
 
 | 内容 | 用途与维护责任 |
 | --- | --- |
 | **正式成果** | 作为当前工作的直接依据，按对应流程修订 |
-| **项目 principle** | 按范围生效；由 `principle-maintenance` 维护 |
+| **项目 principle** | 按范围生效。仅在用户显式调用 `principle-maintenance` 时提炼或修订 |
 | **模块经验** | 模块内简短、内聚的非强制指导与建议（`KNOWLEDGE.md`）；按当前问题读取 |
 | **decisions** | 方案选择、约束与取舍理由；迁移时按清单提炼历史决策，用户显式触发 `decision-maintenance` 时提炼与演进 |
 | **retrospectives** | 关键变化、已记录背景与结果；由对应 workbook 整理，Git 历史是其中一种证据来源 |
