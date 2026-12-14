@@ -2,6 +2,20 @@
 
 本页记录工具包版本，版本号以 `toolkit.json` 为准。CLI 版本以 `pyproject.toml` 为准，见 [CLI 更新记录](docs/cli-changelog.md)。
 
+## 0.9.0
+
+- 更新[日常工作示例](README.md)和[能力选用指南](skills/toolkit-steward/references/capabilities.md)。设计和验收条件明确时，可直接按 Spec 开发，按需查阅原则和工作方法。
+- 精简 [Agile 规划](skills/to-plan/references/agile/guide.md)与[执行](skills/execute-plan/references/agile/guide.md)。用复选框提示进度，恢复工作时核对实际成果。过程审核按需安排，整份 Plan 仍须独立终验。
+- [toolkit-steward](skills/toolkit-steward/SKILL.md) 在接手项目时按需引导。未接入项目也可使用已安装的全局原则和工作方法。普通咨询可直接回答。
+- [项目接入](skills/workbook/workbooks/project-setup/WORKBOOK.md) 按实际需要维护配置、文档和目录。新版 `AGENTS.md` 模板常驻「项目术语」章节。采用新版 `.rgignore` 时，全仓搜索跳过 `docs/plans/` 和 `docs/archives/`，查阅时直接指定对应目录。
+- 新增工具包测试版发布通道。正式版仍从 `main` 安装，测试版可[按标签选用](docs/getting-started.md#目标安装与项目接入)。
+
+### 升级提示
+
+- 移除 `how`、`why` 和 `effect`。可直接要求 Agent 调查现状、追溯决策或分析影响。升级时请清理旧安装中残留的同名入口和项目自定义调用。
+- [principle-maintenance](skills/principle-maintenance/SKILL.md) 改为仅由用户显式调用，原则草稿经审定后入库。日常查阅仍使用 `principles`。
+- 已有项目按需合并模板变更。使用扩展的项目更新扩展 Skill 后，可通过 `harness-install` 预览并同步快照。本次发布不改变 Python CLI 版本。
+
 ## 0.9.0-beta.1
 
 - `execute-plan` 精简 Agile 模式调度与子代理约束。取消默认每 Stub 强制过程审核，收敛为必需的 Plan 总体终验与按需过程检查点审核；解绑 Stub 与开发子代理的 1:1 映射，将 `Sxx/` 降级为按需目录，并保留独立 `findings/Rxx.md` 问题单。[Agile 调度指引](skills/execute-plan/references/agile/guide.md) · [Agile 开发约束](skills/execute-plan/references/agile/dev-constraints.md) · [Agile 审核约束](skills/execute-plan/references/agile/review-constraints.md)
