@@ -1,6 +1,8 @@
 """Protect the generated, backwards-compatible Skill copies and nearby local files."""
 from __future__ import annotations
 
+import ctypes
+import os
 from pathlib import Path
 import tempfile
 import unittest
@@ -86,10 +88,27 @@ class CoreSkillTests(unittest.TestCase):
                 self.assertFalse((self.root / "skills/principles/principles/new.md").exists())
                 path.unlink()
 
+    @unittest.skipUnless(os.name == "nt", "Windows 8.3 names")
+    def test_short_directory_name_is_not_a_link(self) -> None:
+        directory = self.root / "Long release directory"
+        directory.mkdir()
+        buffer = ctypes.create_unicode_buffer(32768)
+        if not ctypes.windll.kernel32.GetShortPathNameW(str(directory), buffer, len(buffer)):
+            raise ctypes.WinError()
+        short = Path(buffer.value)
+        if short == directory:
+            self.skipTest("8.3 names are disabled on the temporary volume")
+        manifest = directory / "toolkit.json"
+        manifest.write_bytes(b"{}")
+        self.assertEqual(core_skills.unlinked(short / manifest.name).read_bytes(), b"{}")
+
     def test_linked_directory_never_writes_outside_skill_tree(self) -> None:
         other = self.root / "other"
         other.mkdir()
-        with directory_link(self.target.parent / "linked", other):
+        link = self.target.parent / "linked"
+        with directory_link(link, other):
+            with self.assertRaisesRegex(ValueError, "Linked"):
+                core_skills.unlinked(link / "missing" / "resources.json")
             with self.assertRaisesRegex(ValueError, "Linked"):
                 core_skills.sync_core_skills(self.root)
         self.assertEqual(list(other.iterdir()), [])

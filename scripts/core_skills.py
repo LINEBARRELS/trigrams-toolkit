@@ -5,7 +5,9 @@ from dataclasses import dataclass
 from hashlib import sha256
 import json
 from pathlib import Path
+import stat
 import subprocess
+import sys
 from typing import Final
 
 # @plan-stub handbook-core-distribution-S05
@@ -33,8 +35,19 @@ def skill_manifest(core: dict) -> bytes:
 # @plan-stub handbook-core-distribution-S05
 def unlinked(path: Path) -> Path:
     """Reject linked inputs and outputs, including parents and directory junctions."""
-    if path.is_symlink() or path.resolve() != path.absolute():
-        raise ValueError(f"Linked core or Skill path: {path}")
+    # Windows also expands ordinary 8.3 names during resolve(). Check the entries themselves.
+    absolute = path.absolute()
+    if ".." in absolute.parts:
+        raise ValueError(f"Parent traversal in core or Skill path: {path}")
+    for entry in (*reversed(absolute.parents), absolute):
+        try:
+            info = entry.lstat()
+        except FileNotFoundError:
+            break  # A new output may have missing parent directories.
+        if stat.S_ISLNK(info.st_mode) or (
+            sys.platform == "win32" and info.st_reparse_tag == stat.IO_REPARSE_TAG_MOUNT_POINT
+        ):
+            raise ValueError(f"Linked core or Skill path: {path}")
     return path
 
 
