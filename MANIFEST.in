@@ -1,5 +1,7 @@
 include LICENSE THIRD_PARTY_NOTICES.md
 include docs/pypi-readme.md
+# BuildPy.get_source_files supplies only the declared core trees and their manifest.
+include toolkit.json scripts/build_core.py
 graft src/trigrams_toolkit
 prune tests
 global-exclude __pycache__ *.py[cod]

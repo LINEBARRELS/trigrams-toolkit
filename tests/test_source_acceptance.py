@@ -5,13 +5,17 @@ import json
 import os
 from pathlib import Path
 import shutil
+import tempfile
 import unittest
 
+import trigrams_toolkit
 import yaml
 
 from acceptance_support import SourceAcceptance, ROOT
-from source_fixture import copy_extension, write_skill
+from runtime.upgrade_case import observations, project_files
+from source_fixture import copy_core, copy_extension, profile_environment, write_skill
 from trigrams_toolkit.version import version as package_version
+from upgrade_baseline import UpgradeBaseline, core_files
 
 
 class SourceAcceptanceTests(unittest.TestCase):
@@ -86,7 +90,7 @@ class SourceAcceptanceTests(unittest.TestCase):
             self.assertTrue(all(set(item) == {"resourceId", "content"} for item in result["resources"]))
         return result
 
-    def install(self, extensions: list[str], revision: int) -> None:
+    def install(self, extensions: list[str], revision: int, *, skill_scope: str | None = None) -> None:
         for provider in extensions:
             if provider == "validation":
                 setup = self.project / ".agents/skills/extension-setup-validation"
@@ -101,6 +105,8 @@ class SourceAcceptanceTests(unittest.TestCase):
             elif not (self.project / ".agents/skills" / f"extension-setup-{provider}").exists():
                 copy_extension(self.project, provider)
         parameters = {"extensions": extensions}
+        if skill_scope:
+            parameters["skillScope"] = skill_scope
         result = self.invoke("harness-install", ["install", "preview", "--input", "-"], parameters)
         candidate = result["data"]
         self.assertEqual(Path(candidate["projectRoot"]), self.project)
@@ -110,6 +116,87 @@ class SourceAcceptanceTests(unittest.TestCase):
                      "--expected-revision", str(revision)]
         first = self.invoke("harness-install", arguments, request)
         self.assertEqual(self.invoke("harness-install", arguments, request), first)
+
+    # @plan-stub handbook-core-distribution-S06
+    def _core_root(self) -> Path:
+        identity = "core:workbook:project-setup"
+        located = self.invoke("handbook", ["locate", identity])
+        entry = Path(located["entryPath"])
+        expected = (Path(trigrams_toolkit.__file__).resolve().parent / "resources/handbook/core"
+                    if os.environ.get("TRIGRAMS_INSTALLED_BIN") else ROOT / "docs/knowledge")
+        self.assertEqual(entry, expected / "workbooks/project-setup/WORKBOOK.md")
+        self.assertEqual(located["resourceId"], identity)
+        self.assertFalse(entry.is_relative_to(self.session.core))
+        self.assertTrue((entry.parent / "references/core-config.md").is_file())
+        for name in (".gitignore", ".ignore", ".rgignore"):
+            self.assertTrue((entry.parent / "assets/templates" / name).is_file())
+        return entry.parents[2]
+
+    # @plan-stub handbook-core-distribution-S06
+    def test_standalone_cli_and_project_only_skills(self) -> None:
+        profile = self.base / "empty profile"
+        profile.mkdir()
+        self.session.env.update(profile_environment(profile))
+        standalone = self.invoke("handbook", ["validate"])
+        self.assertEqual(standalone["checkedSources"], [str(self._core_root())])
+        self.assertTrue(self.invoke("handbook", ["load", "project-setup"])["resources"])
+        self.assertEqual(list(self.project.iterdir()), [])
+        local = copy_core(self.project)
+        for name in ("answer-me-with-html", "smell-check"):
+            write_skill(local / name, name)
+        self.install(["toolkit-maintenance"], 0, skill_scope="project")
+        combined = self.invoke("handbook", ["validate"])
+        self.assertEqual(standalone["resourceIds"], [i for i in combined["resourceIds"] if i.startswith("core:")])
+        self.assertEqual(list(profile.iterdir()), [])
+
+    # @plan-stub handbook-core-distribution-S06
+    def test_released_project_upgrade_and_rollback(self) -> None:
+        root = Path(os.environ.get("TRIGRAMS_ACCEPTANCE_ROOT", ROOT / ".tmp"))
+        with tempfile.TemporaryDirectory(prefix="upgrade-", dir=root) as directory:
+            old = UpgradeBaseline(Path(directory))
+            self.session.configure_project(old.project)
+            original = project_files(old.project)
+            # Use separately populated homes so a missing file cannot survive a Skill upgrade.
+            homes = {"released": Path(directory) / "profile", "candidate": self.base / "profile"}
+            published = core_files(self.session.core)
+            changed = sorted(path for path in old.assets.keys() | published.keys()
+                             if old.assets.get(path) != published.get(path))
+            receipt = self.session.report["upgrade"] = {"assetChanges": changed, "steps": []}
+            # The old CLI reads the candidate Skill payload. The new CLI must return that same
+            # catalog even with a stale home. Intentional future knowledge edits can then ship.
+            expected = {"released": old.expected}
+            # Upgrade and roll back both components in each possible order.
+            steps = [("released", "candidate"), ("candidate", "candidate"),
+                     ("candidate", "released"), ("released", "released"),
+                     ("candidate", "released"), ("candidate", "candidate"),
+                     ("released", "candidate"), ("released", "released")]
+            for cli, skills in steps:
+                step = {"cli": cli, "skills": skills}
+                receipt["steps"].append(step)
+                profile = profile_environment(homes[skills])
+                old.env.update(profile)
+                self.session.env.update(profile)
+                invoke = old.invoke if cli == "released" else self.invoke
+                actual = observations(old.project, invoke)
+                if "candidate" not in expected:
+                    self.assertLessEqual(set(old.expected["catalog"]["resourceIds"]),
+                                         set(actual["catalog"]["resourceIds"]))
+                    expected["candidate"] = actual if changed else old.expected
+                if cli == "candidate":
+                    core = self._core_root()
+                    for path, content in published.items():
+                        self.assertEqual((core / path).read_bytes(), content, path)
+                self.assertEqual(actual, expected[skills if cli == "released" else "candidate"], step)
+                self.assertEqual(project_files(old.project), original, step)
+                step["projectUnchanged"] = True
+            plan = old.project / "docs/plans/stock"
+            self.invoke("plan-toolkit", ["mark", str(plan), "T01", "done"])
+            task = old.invoke("plan-toolkit", ["inspect", str(plan)])["data"]["tasks"]["T01"]
+            self.assertEqual(task["status"], "done")
+            current = project_files(old.project)
+            self.assertNotEqual(current.pop("docs/plans/stock/plan.json"), original.pop("docs/plans/stock/plan.json"))
+            self.assertEqual(current, original)
+            receipt["continuedTask"] = task["status"]
 
     def test_source_commands_share_project_and_minimal_task_state(self) -> None:
         guides = self.invoke("handbook", ["list", "--kind", "workbook"])
@@ -198,7 +285,7 @@ class SourceAcceptanceTests(unittest.TestCase):
                                  "content": entry.read_text(encoding="utf-8")})
         sources = self.invoke("handbook", ["validate"])["checkedSources"]
         self.assertEqual({Path(path).resolve() for path in sources},
-                         {self.session.core, self.project / ".agents/extensions/game",
+                         {self._core_root(), self.project / ".agents/extensions/game",
                           self.project / ".agents/extensions/toolkit-maintenance", documents})
         for name in ("gameplay-design", "game-programming-development"):
             identity = f"game:workbook:{name}"

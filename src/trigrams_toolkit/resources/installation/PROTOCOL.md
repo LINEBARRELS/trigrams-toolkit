@@ -6,9 +6,11 @@
 
 在目标项目根目录运行装配和归档命令。帮助（`-h`／`--help`）与版本（`-v`／`--version`）可在任意目录查看。预览在项目根按 `agent` 查找 `extension-setup-<extension>`，读取其 `assets/extension.json`。受支持的名称为 `codex`、`claude-code`、`pi`。省略 `agent` 时沿用已装配记录的选择，首次默认 `codex`。Codex 与 Pi 共享 `.agents/skills/`，Claude Code 使用 `.claude/skills/`，支持链接或同内容复制。发现同名异源时先统一来源再预览。
 
-Vercel skills 安装全局 core Skill 和项目扩展 Skill。全局 `principles` 携带原则和 judgement 定义，`workbook` 携带工作方法。`agent` 决定从哪个宿主查找 Skill。扩展原则在预览和快照读取时引用同一份 core judgement。
+Vercel skills 可将 core Skill 安装到项目或全局。扩展 Skill 安装在项目内。`agent` 选择宿主目录。预览和快照读取共用 [handbook 的 core 来源](../handbook/PROTOCOL.md#资源清单与安装)，不要求全局安装 core Skill。
 
-`extensions` 是希望保留的完整扩展集合。省略时沿用原选择，显式 `[]` 清空全部扩展。增补时列出已选扩展和新增项。本地开发可显式提供绝对路径 `packages`，使用 `extension.json` 或 `resources.json`。其扩展名称须与所选集合一致。显式来源中的扩展引用 core 资料时，一并提供 core 源以校验 `includes` 和 judgement 分支。
+`extensions` 是希望保留的完整扩展集合。省略时沿用原选择，显式 `[]` 清空全部扩展。增补时列出已选扩展和新增项。本地开发可显式提供绝对路径 `packages`，使用 `extension.json` 或 `resources.json`。其扩展名称须与所选集合一致。显式提供的 core 仅用于本次装配，替代默认 core。省略时使用默认 core 校验 `includes` 和 judgement 分支。
+
+预览输入可选 `skillScope`。传入 `project` 时仅在项目目标宿主目录检查并补齐依赖，不写全局 Skill 目录。传入 `global` 或省略时使用全局目录。显式选择写入 `preview.parameters`，省略时保持原预览结构。应用沿用确认的预览。每次装配独立选择范围，安装记录保持版本 2。
 
 ## 快照与归属
 
@@ -22,7 +24,7 @@ Vercel skills 安装全局 core Skill 和项目扩展 Skill。全局 `principles
 
 `install apply` 使用[应用输入](examples/install-apply-input.json)中的完整预览与 `confirmedBy`，并要求 `--request-id req_ID` 和 `--expected-revision N`。命令先核对当前项目根与预览的 `projectRoot`，再持有项目安装锁核对修订号、重建预览并复查来源和目标。来源或目标有变化时刷新预览。最近一次成功的原样请求直接返回已提交回执，同 ID 异参数报 `request_conflict`。
 
-首次装配、增补和同步在项目写入前检查目标 agent 的全局 Skill 目录。缺少 `answer-me-with-html` 或 `smell-check` 时，使用 `npx` 执行官方安装命令，可能访问网络并写入该目录。补齐失败时保留受管文件和项目记录，修复后可重试。纯卸载和已提交请求的回执重放可离线运行。
+首次装配、增补和同步在发布受管文件前检查所选范围内的 Skill 目录。缺少 `answer-me-with-html` 或 `smell-check` 时，使用 `npx` 执行官方安装命令，可能访问网络并写入该目录。补齐失败时保留受管文件和项目记录，修复后可重试。纯卸载和已提交请求的回执重放可离线运行。
 
 最近一次操作保存在 `.harness/previous/`。复制文件原件在 `backup/`，处置与目标登记在 `receipt.json`。写入失败时回退已尝试的文件并记录 `rolled_back`，随后可以重试。安装记录最后写入。遇到强制终止或断电留下的 `applying` 回执时，依据回执和原件恢复后再生成预览。升级装配协议前完成或恢复旧操作，升级后沿用版本 2 项目记录，重新生成预览并使用新的请求 ID。
 

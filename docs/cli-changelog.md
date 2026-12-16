@@ -2,6 +2,11 @@
 
 四个 CLI 共用 `trigrams-toolkit` Python 包。版本号以 `pyproject.toml` 为准。
 
+## 未发布
+
+- CLI 包自带 core 资料和附件，`handbook` 无需安装 Skill 即可读取。可用 `handbook locate <ID>` 定位原文，原有 `load` 用法不变。[资料来源与安装](../src/trigrams_toolkit/resources/handbook/PROTOCOL.md#资源清单与安装)
+- `harness-install install preview` 新增可选的 `skillScope`。传入 `project` 时仅在项目内补齐依赖，省略时沿用全局范围。升级无需重装配或刷新扩展快照。[装配协议](../src/trigrams_toolkit/resources/installation/PROTOCOL.md#项目根与资源来源)
+
 ## 0.7.0
 
 - `handbook` 新增 `judgement` 资源类型。`list --kind principle` 在 `resources` 中返回常规候选，并在 `judgements` 中按场景列出条件候选。原则作者可通过 `judgementBranches` 引用分支。旧原则头中的 `decision`、`question` 和 `suitable` 应迁移到 judgement 定义和分支引用。[Handbook 协议](../src/trigrams_toolkit/resources/handbook/PROTOCOL.md)

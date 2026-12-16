@@ -160,9 +160,14 @@ class GameProjectTests(unittest.TestCase):
             self.assertFalse((self.project / ".agents/extensions/game" / retired).exists())
         self.assertFalse((self.project / ".agents/scripts").exists())
         checked = self.invoke("handbook", "validate")
-        self.assertEqual({Path(path).resolve() for path in checked["checkedSources"]}, {self.project / ".agents/extensions/game"})
-        self.assertEqual(set(checked["resourceIds"]), set(INCLUDES))
-        self.assertEqual(self.invoke("handbook", "scopes")["scopes"], ["game", "gameplay", "gameplay-composition", "gameplay-experience", "gameplay-rules", "runtime-evidence"])
+        schemas = SchemaCatalog(schema_paths())
+        core = GuideCatalog.discover([ROOT / "docs/knowledge"], ROOT, schemas)
+        entry = self.invoke("handbook", "locate", "core:workbook:project-setup")["entryPath"]
+        self.assertEqual({Path(path).resolve() for path in checked["checkedSources"]},
+                         {Path(entry).parents[2], self.project / ".agents/extensions/game"})
+        self.assertEqual(set(checked["resourceIds"]), set(INCLUDES) | set(core.validate()["resourceIds"]))
+        game_scopes = {"game", "gameplay", "gameplay-composition", "gameplay-experience", "gameplay-rules", "runtime-evidence"}
+        self.assertEqual(self.invoke("handbook", "scopes")["scopes"], sorted(game_scopes | set(core.scopes()["scopes"])))
         for scope, count in (("game", 1), ("gameplay", 1), ("gameplay-composition", 5),
                              ("gameplay-experience", 10), ("gameplay-rules", 8), ("runtime-evidence", 6)):
             self.assertEqual(len(self.invoke("handbook", "list", "--scope", scope)["resources"]), count)

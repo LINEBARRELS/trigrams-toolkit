@@ -14,6 +14,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 import tasks
 import verify_toolkit
+from scripts.core_skills import skill_manifest
 from trigrams_toolkit.handbook.guides import GuideCatalog
 
 
@@ -47,12 +48,13 @@ class SourceValidationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / "toolkit.json").write_text(json.dumps({
-                "core": {"manifest": str(ROOT / "skills/resources.json")}, "extensions": {}}), encoding="utf-8")
+                "core": {"manifest": "docs/knowledge/resources.json"}, "extensions": {}}), encoding="utf-8")
             plan = root / "docs/plans/example"
             plan.mkdir(parents=True)
             (plan / "summary.md").write_text("[Prior source](missing.md)\n", encoding="utf-8")
             prepared = {"ok": True, "resources": 0, "sources": []}
-            with patch.object(verify_toolkit, "ROOT", root), patch.object(verify_toolkit, "validate_source_catalog", return_value=prepared):
+            with patch.object(verify_toolkit, "ROOT", root), patch.object(verify_toolkit, "skill_changes", return_value=[]), \
+                    patch.object(verify_toolkit, "validate_source_catalog", return_value=prepared):
                 for status in ("done", "cancelled", "doing", "pending", "blocked"):
                     with self.subTest(status=status):
                         (plan / "plan.json").write_text(json.dumps({"status": status}), encoding="utf-8")
@@ -68,13 +70,14 @@ class SourceValidationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / "toolkit.json").write_text(json.dumps({
-                "core": {"manifest": str(ROOT / "skills/resources.json")}, "extensions": {}}), encoding="utf-8")
+                "core": {"manifest": "docs/knowledge/resources.json"}, "extensions": {}}), encoding="utf-8")
             plan = root / "docs/plans/agile-example"
             (plan / "S01/findings").mkdir(parents=True)
             (plan / "S01/result.md").write_text("[Prior artifact](missing.md)\n", encoding="utf-8")
             (plan / "S01/findings/R01.md").write_text("[Prior log](missing.log)\n", encoding="utf-8")
             prepared = {"ok": True, "resources": 0, "sources": []}
-            with patch.object(verify_toolkit, "ROOT", root), patch.object(verify_toolkit, "validate_source_catalog", return_value=prepared):
+            with patch.object(verify_toolkit, "ROOT", root), patch.object(verify_toolkit, "skill_changes", return_value=[]), \
+                    patch.object(verify_toolkit, "validate_source_catalog", return_value=prepared):
                 for status, expected in (("done", True), ("cancelled", True), ("doing", False),
                                          ("pending", False), ("blocked", False), (None, False)):
                     with self.subTest(status=status):
@@ -130,7 +133,8 @@ class SourceValidationTests(unittest.TestCase):
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(text, encoding="utf-8")
             prepared = {"ok": True, "resources": 17, "sources": ["fixture"]}
-            with patch.object(verify_toolkit, "ROOT", root), patch.object(verify_toolkit, "validate_source_catalog", return_value=prepared):
+            with patch.object(verify_toolkit, "ROOT", root), patch.object(verify_toolkit, "skill_changes", return_value=[]), \
+                    patch.object(verify_toolkit, "validate_source_catalog", return_value=prepared):
                 result = verify_toolkit.validate()
             self.assertFalse((root / ".git").exists())
             self.assertFalse(result["ok"])
@@ -139,6 +143,16 @@ class SourceValidationTests(unittest.TestCase):
             self.assertTrue(any("new.py" in issue for issue in result["issues"]), result)
             self.assertEqual(result["resources"], 17)
             self.assertEqual(result["sources"], ["fixture"])
+
+    @staticmethod
+    def _core_manifests(root: Path, version: str) -> None:
+        source = root / "docs/knowledge/resources.json"
+        source.parent.mkdir(parents=True)
+        core = json.loads((ROOT / "docs/knowledge/resources.json").read_bytes())
+        core["version"] = version
+        source.write_text(json.dumps(core), encoding="utf-8")
+        (root / "skills").mkdir()
+        (root / "skills/resources.json").write_bytes(skill_manifest(core))
 
     def test_release_metadata_check_validates_versions_tag_and_changelog(self) -> None:
         current = tasks.check_release_metadata(ROOT)
@@ -154,15 +168,13 @@ class SourceValidationTests(unittest.TestCase):
             (root / "pyproject.toml").write_text('[project]\nname = "demo"\nversion = "1.2.3"\n', encoding="utf-8")
             (root / "toolkit.json").write_text(json.dumps({
                 "version": "1.2.0",
-                "core": {"manifest": "skills/resources.json"},
+                "core": {"manifest": "docs/knowledge/resources.json"},
                 "extensions": {"ext": {"manifest": "extensions/ext/extension.json"}},
             }), encoding="utf-8")
-            (root / "skills").mkdir()
-            (root / "skills/resources.json").write_text('{"version": "1.2.3"}', encoding="utf-8")
+            self._core_manifests(root, "1.2.3")
             (root / "extensions/ext").mkdir(parents=True)
             (root / "extensions/ext/extension.json").write_text('{"version": "1.0.0"}', encoding="utf-8")
             (root / "CHANGELOG.md").write_text("# Changelog\n\n## 1.2.3\n", encoding="utf-8")
-            (root / "docs").mkdir()
             cli_changelog = root / "docs/cli-changelog.md"
             cli_changelog.write_text("# CLI changelog\n\n## 1.2.3\n", encoding="utf-8")
 
@@ -181,6 +193,23 @@ class SourceValidationTests(unittest.TestCase):
             cli_changelog.unlink()
             self.assertFalse(tasks.check_release_metadata(root, tag="vcli-1.2.3")["ok"])
 
+    def test_release_and_bump_reject_a_locally_changed_compatibility_manifest(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "toolkit.json").write_text(json.dumps({
+                "version": "1.0.0", "core": {"manifest": "docs/knowledge/resources.json"},
+            }), encoding="utf-8")
+            self._core_manifests(root, "1.0.0")
+            legacy = root / "skills/resources.json"
+            legacy.write_bytes(b"local")
+            checked = tasks.check_release_metadata(root, check_changelog=False)
+            self.assertFalse(checked["ok"])
+            self.assertIn("skills/resources.json", checked["issues"][0])
+            with self.assertRaisesRegex(ValueError, "sync-core-skills"):
+                tasks.bump_version(root, "1.1.0")
+            self.assertEqual(legacy.read_bytes(), b"local")
+            self.assertEqual(json.loads((root / "toolkit.json").read_bytes())["version"], "1.0.0")
+
     def test_bump_version_updates_only_selected_release(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -190,11 +219,10 @@ class SourceValidationTests(unittest.TestCase):
             )
             (root / "toolkit.json").write_text(json.dumps({
                 "version": "1.0.0",
-                "core": {"manifest": "skills/resources.json"},
+                "core": {"manifest": "docs/knowledge/resources.json"},
                 "extensions": {"ext": {"manifest": "extensions/ext/extension.json"}},
             }), encoding="utf-8")
-            (root / "skills").mkdir()
-            (root / "skills/resources.json").write_text('{"version": "1.0.0"}\n', encoding="utf-8")
+            self._core_manifests(root, "1.0.0")
             (root / "extensions/ext").mkdir(parents=True)
             (root / "extensions/ext/extension.json").write_text('{"version": "0.9.0"}\n', encoding="utf-8")
 
@@ -204,7 +232,8 @@ class SourceValidationTests(unittest.TestCase):
             preview = tasks.bump_version(root, "2.0.0", dry_run=True)
             self.assertTrue(preview["dryRun"])
             manifests = [root / relative for relative in preview["updated"]]
-            self.assertEqual(len(manifests), 3)
+            self.assertCountEqual(preview["updated"], ["toolkit.json", "docs/knowledge/resources.json",
+                                                        "skills/resources.json", "extensions/ext/extension.json"])
             self.assertNotIn("pyproject.toml", preview["updated"])
             original = [path.read_bytes() for path in manifests]
             pyproject = root / "pyproject.toml"
@@ -226,6 +255,8 @@ class SourceValidationTests(unittest.TestCase):
             self.assertFalse(applied["dryRun"])
             self.assertFalse(applied["changelogReady"])
             self.assertEqual(pyproject.read_bytes(), cli_before)
+            self.assertEqual(json.loads((root / "skills/resources.json").read_bytes())["version"], "2.0.0")
+            self.assertEqual(json.loads((root / "docs/knowledge/resources.json").read_bytes())["version"], "2.0.0")
             toolkit_before = [path.read_bytes() for path in manifests]
 
             applied = tasks.bump_version(root, "1.1.0", target=tasks.ReleaseTarget.CLI)
@@ -279,6 +310,14 @@ class SourceValidationTests(unittest.TestCase):
         ci_changes = workflows["ci.yml"]["jobs"]["check-changes"]["steps"][1]["run"]
         self.assertIn("GITHUB_BASE_REF -eq 'main'", ci_changes)
         self.assertIn("refs/remotes/origin/dev", ci_changes)
+        package_paths = ci_changes.split("$packagePaths = @(", 1)[1].split(")", 1)[0]
+        for name in ("toolkit.json", "docs/knowledge/resources.json", "docs/knowledge/principles",
+                     "docs/knowledge/judgements", "docs/knowledge/workbooks", "scripts/build_core.py"):
+            self.assertIn(f"'{name}'", package_paths)
+        for workflow, job in (("ci.yml", "platform-checks"), ("release.yml", "verify")):
+            steps = workflows[workflow]["jobs"][job]["steps"]
+            checkout = next(step for step in steps if step.get("uses", "").startswith("actions/checkout@"))
+            self.assertEqual(checkout["with"]["fetch-depth"], 0)
         ci_release_check = workflows["ci.yml"]["jobs"]["check-changes"]["steps"][3]["run"]
         self.assertIn("check-release --stable-only", ci_release_check)
         self.assertIn("check-release --target cli --stable-only", ci_release_check)
@@ -333,7 +372,7 @@ class SourceValidationTests(unittest.TestCase):
     def test_program_guard_setup_principle_references_are_validated(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            valid = root / "skills/principles/principles/programming-design-module/keep-module-dependencies-acyclic/PRINCIPLE.md"
+            valid = root / "docs/knowledge/principles/programming-design-module/keep-module-dependencies-acyclic/PRINCIPLE.md"
             valid.parent.mkdir(parents=True)
             valid.write_text("---\ndescription: Fixture\n---\n", encoding="utf-8")
             ref_file = root / "skills/program-guard-setup/references/typescript/static.md"

@@ -16,6 +16,11 @@ from trigrams_toolkit.installation.package_metadata import frontmatter
 from trigrams_toolkit.shared.errors import ProtocolError
 from trigrams_toolkit.handbook.source_catalog import validate_source_catalog
 
+if __package__:
+    from .core_skills import skill_changes
+else:
+    from core_skills import skill_changes
+
 IGNORED = {"node_modules", "__pycache__", ".venv", "dist", "bin", ".git", ".cache",
            ".pytest_cache", ".smell-check", ".harness", ".harness-archive", ".agents", ".codex", ".claude", ".pi"}
 ROOT_FILES = ("AGENTS.md", "CONTRIBUTING.md", "CHANGELOG.md", "LICENSE", "README.md",
@@ -103,11 +108,12 @@ def _validate_sources(root: Path) -> tuple[list[str], int]:
     return issues, links
 
 
+# @plan-stub handbook-core-distribution-S05
 def _validate_guard_references(root: Path) -> list[str]:
     references = root / "skills/program-guard-setup/references"
     if not references.is_dir():
         return []
-    principles_root = root / "skills/principles/principles"
+    principles_root = root / "docs/knowledge/principles"
     issues = []
     for path in sorted(references.rglob("*.md")):
         text = path.read_text(encoding="utf-8-sig")
@@ -118,6 +124,7 @@ def _validate_guard_references(root: Path) -> list[str]:
     return issues
 
 
+# @plan-stub handbook-core-distribution-S05
 def validate() -> dict:
     catalog = validate_source_catalog(ROOT)
     manifest = json.loads((ROOT / "toolkit.json").read_text(encoding="utf-8"))
@@ -126,6 +133,9 @@ def validate() -> dict:
     source_issues, links = _validate_sources(ROOT)
     issues.extend(source_issues)
     issues.extend(_validate_guard_references(ROOT))
+    for change in skill_changes(ROOT):
+        issues.append(f"Core Skill differs from source: {change.target.relative_to(ROOT)} "
+                      "(review the source, then run python tasks.py sync-core-skills)")
     return {"ok": not issues, "skills": sorted(skills), "resources": catalog["resources"],
             "sources": catalog["sources"], "local_links": links,
             "issues": issues}

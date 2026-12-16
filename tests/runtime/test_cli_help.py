@@ -104,7 +104,7 @@ class PublicCliHelpTests(unittest.TestCase):
 
     def test_handbook_and_installation_help_at_every_level(self) -> None:
         for tool, entry, commands in (
-                ("handbook", global_main, ("", "scopes", "list", "load", "validate", "import-principle")),
+                ("handbook", global_main, ("", "scopes", "list", "load", "locate", "validate", "import-principle")),
                 ("harness-install", installation_main, ("", "install", "install preview", "install apply", "archive"))):
             for command in commands:
                 with self.subTest(tool=tool, command=command):
@@ -123,7 +123,7 @@ class PublicCliHelpTests(unittest.TestCase):
         self.assertIn("Arguments:\n", archive)
         self.assertIn("archive PATH [PATH ...]", archive)
         self.assertIn("archive directory and original relative paths", archive)
-        for command in ("scopes", "list", "load", "validate", "import-principle"):
+        for command in ("scopes", "list", "load", "locate", "validate", "import-principle"):
             text = self.invoke(global_main, [command, "-h"])[1]
             self.assertNotIn("--config", text)
             self.assertNotIn("--project", text)

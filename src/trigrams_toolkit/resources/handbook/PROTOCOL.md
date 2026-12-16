@@ -9,10 +9,11 @@
 | `scopes` | 可选 `--kind workbook\|principle\|judgement`。`scopes[]` 去重并排序。judgement 的 scope 取自引用它的可见原则。 |
 | `list` | 可按 `--kind workbook\|principle\|judgement` 和 `--scope SCOPE [SCOPE ...]` 筛选。`--scope` 可重复，精确匹配给定名称的并集。各类型的返回字段见下文。 |
 | `load ID [ID ...]` | 接受一个或多个完整 ID 或唯一短名。返回所选资料及 workbook 显式依赖的完整 ID 和全文。 |
+| `locate ID` | 按 `load` 的规则解析单个完整 ID 或唯一短名。只读返回完整 `resourceId` 与入口文件的绝对 `entryPath`，不展开依赖。命令退出后仍可按入口目录读取附件。 |
 | `validate` | 校验入口布局、头部、身份、judgement 分支引用和 workbook 的 `includes`，返回 `checkedSources` 与 `resourceIds`。 |
 | `import-principle FILE --scope SCOPE --name NAME [--replace]` | 将已审定草稿入库。返回 `resourceId`、绝对 `entryPath` 和 `operation`（`created` 或 `updated`）。 |
 
-scopes、list、load 和 validate 从目标项目根运行，读取该根的项目资料和全局 core Skill 的资料目录。principle 的 scope 取 principles 下一级目录的完整名称，`programming-workflow` 与 `programming-design-architecture` 平级且精确匹配。workbook 的 scope 取入口父目录名中第一个连字符前的部分，无连字符时取完整目录名。workbook 的 includes 可跨分类加载。
+读命令合并 core、项目扩展快照和自建资料。无需先安装 Skill 或接入项目即可读取 core。principle 的 scope 取 principles 下一级目录的完整名称，`programming-workflow` 与 `programming-design-architecture` 平级且精确匹配。workbook 的 scope 取入口父目录名中第一个连字符前的部分，无连字符时取完整目录名。workbook 的 includes 可跨分类加载。
 
 可在任意目录用 `-h` 或 `--help` 查询参数，用 `-v` 或 `--version` 查看版本。帮助为纯文本，业务结果为精简 JSON。
 
@@ -29,7 +30,9 @@ scopes、list、load 和 validate 从目标项目根运行，读取该根的项�
 
 `import-principle` 从目标项目根运行。`FILE` 从当前根解析，也接受已审定草稿的绝对路径。输出始终位于当前根。scope 和 name 使用现有英文小写连字符 token 规则。
 
-正式入口为 `docs/knowledge/principles/<scope>/<name>/PRINCIPLE.md`，身份为 `project:principle:<scope>/<name>`。默认只创建新目标，已有目标返回冲突。`--replace` 只更新已有文件，目标缺失时报错。源文件与目标指向同一文件时拒绝入库。
+正式入口为 `docs/knowledge/principles/<scope>/<name>/PRINCIPLE.md`。默认只创建新目标，已有目标返回冲突。`--replace` 只更新已有文件，目标缺失时报错。源文件与目标指向同一文件时拒绝入库。
+
+普通项目使用 `project:principle:<scope>/<name>`，按下节维护项目声明。工具包源码仓库自身向已声明的核心原则根入库时，使用 `core:principle:<scope>/<name>`。以既有 core 清单预检，不创建或改写项目声明。入库不写安装包、Skill 或其他项目。
 
 草稿可采用任意文件名，YAML 头按 principle schema 校验，正文为非空 UTF-8 文本。CLI 保留已审定文件的字节和源草稿。正文及目标身份的审定、正式引用和附件位置由调用工作流确认。
 
@@ -76,7 +79,7 @@ handbook 内部模块统一创建、合并和校验 `docs/resources.json`。调�
 
 principle 位于 `principles/<scope>/<name>/PRINCIPLE.md`，完整 ID 为 `<source>:principle:<scope>/<name>`。头部必填非空 `description`。需要按场景筛选时，使用非空 `judgementBranches` 数组，每项是唯一的 `{judgement, branchId}`。前者取 core 判断文档的目录名。引用的定义或分支缺失时返回 `invalid_reference`。
 
-judgement 由全局 `principles` Skill 的 `judgements/<name>/JUDGEMENT.md` 定义，完整 ID 为 `core:judgement:<name>`。头部包含非空 `question` 和非空 `branches[]`。每个分支只含本定义内唯一的 `branchId` 及非空 `when[]`，其中各项为互不重复的非空场景文字。scope、原则目录名、judgement 目录名和分支 ID 使用小写连字符 token。校验前清理字段值和数组元素的首尾空白。
+judgement 由核心资料库 的 `judgements/<name>/JUDGEMENT.md` 定义，完整 ID 为 `core:judgement:<name>`。头部包含非空 `question` 和非空 `branches[]`。每个分支只含本定义内唯一的 `branchId` 及非空 `when[]`，其中各项为互不重复的非空场景文字。scope、原则目录名、judgement 目录名和分支 ID 使用小写连字符 token。校验前清理字段值和数组元素的首尾空白。
 
 旧原则头使用的顶层 `decision`、`question`、`suitable` 返回 `invalid_schema`，错误指出入口路径。迁移时先建立判断定义，再将适用原则映射到稳定的分支引用。同一目录含多份旧头时，在配套资料副本中一并迁移，以目标 CLI 校验后再切换项目资料及扩展快照。仅含 `description` 的原则可直接使用。
 
@@ -88,7 +91,9 @@ workbook 的入口目录仍为 `<scope>` 或 `<scope>-<topic>`。`WORKBOOK.md` �
 
 ## 资源清单与安装
 
-core 从所选 agent 的全局 `principles` 和 `workbook` 各自读取资料。所有命令支持 `--agent`，省略时沿用项目安装记录或默认 `codex`。core 源码的 `skills/resources.json` 用于仓库校验。
+发行包内置 core，源码与可编辑安装直接读取对应源码树的正式知识库。工具包自身作为目标项目时，使用该工作树的 `toolkit.json` 所声明的 `docs/knowledge/resources.json`。已声明的 core 清单无效时返回错误，不回退或写入。普通项目中的同名目录不能替换 core。
+
+一次查询只读取一个 core 来源。所有命令支持 `--agent`，省略时沿用项目安装记录或默认 `codex`。宿主和 Skill 安装范围不改变 core 来源。升级或回退 CLI 不要求刷新项目快照。
 
 扩展声明在 `.agents/extensions/<extension>/extension.json`，保存扩展名、版本、资源根、安装映射及可选的成果和关系类型。handbook 按项目安装记录发现受管资料，保留 workbook 与 principle 的稳定身份和相对引用。上游 Skill 更新后，通过 [harness-install](../installation/PROTOCOL.md) 显式更新项目快照。
 

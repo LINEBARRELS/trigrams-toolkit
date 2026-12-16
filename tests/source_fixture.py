@@ -1,6 +1,8 @@
 """Installed Skill layouts and command shims for hermetic business tests."""
 from __future__ import annotations
 
+from collections.abc import Iterator
+from contextlib import contextmanager
 import os
 from pathlib import Path
 import shlex
@@ -18,6 +20,24 @@ def profile_environment(profile: Path) -> dict[str, str]:
 def write_skill(directory: Path, name: str) -> None:
     directory.mkdir(parents=True, exist_ok=True)
     (directory / "SKILL.md").write_text(f"---\nname: {name}\ndescription: Fixture Skill\n---\n", encoding="utf-8")
+
+
+# @plan-stub handbook-core-distribution-S04
+@contextmanager
+def directory_link(link: Path, target: Path) -> Iterator[None]:
+    """Exercise real directory links without requiring Windows symlink privileges."""
+    if os.name == "nt":
+        from _winapi import CreateJunction
+        CreateJunction(str(target), str(link))
+    else:
+        link.symlink_to(target, target_is_directory=True)
+    try:
+        yield
+    finally:
+        if os.name == "nt":
+            link.rmdir()
+        else:
+            link.unlink()
 
 
 def copy_core(profile: Path) -> Path:

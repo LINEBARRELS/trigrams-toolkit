@@ -3,7 +3,7 @@
   "name": "trigrams-toolkit",
   "version": "0.9.0",
   "core": {
-    "manifest": "skills/resources.json",
+    "manifest": "docs/knowledge/resources.json",
     "skills": "skills",
     "tools": "src/trigrams_toolkit"
   },

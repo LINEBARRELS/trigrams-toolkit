@@ -14,7 +14,7 @@ from trigrams_toolkit.shared.schema import SchemaCatalog
 from trigrams_toolkit.shared.serialization import canonical, parse_json, read_json
 from trigrams_toolkit.shared.locking import atomic_write, locked
 from trigrams_toolkit.shared.skill_installations import SkillAgent
-from .global_skills import ensure_global_skills
+from .global_skills import ensure_dependency_skills
 from .operation_files import target_path, matches, apply_change, ordered_changes, remove_target, prune_extension_container
 from .installation_sources import INSTALLATION, SNAPSHOT_SCHEMA, installation_record
 
@@ -37,6 +37,7 @@ class OperationEngine:
         if self.checkpoint is not None:
             self.checkpoint(phase)
 
+    # @plan-stub handbook-core-distribution-S04
     def apply(self, data: dict, request_id: str, expected_revision: int,
               rebuild: Callable[[dict], OperationCandidate]) -> dict:
         self.schemas.validate("urn:harness:installation-cli#/$defs/applyInput", data)
@@ -71,7 +72,8 @@ class OperationEngine:
                     *preview["conflicts"])
             self._validate(candidate)
             if candidate.dependency_agent is not None:
-                ensure_global_skills(candidate.dependency_agent, self.project)
+                ensure_dependency_skills(candidate.dependency_agent, self.project,
+                                         scope=preview["parameters"].get("skillScope", "global"))
             self._remove_storage("previous")
             folder.mkdir(parents=True)
             changes = [*ordered_changes(preview["changes"], candidate.commit_path),

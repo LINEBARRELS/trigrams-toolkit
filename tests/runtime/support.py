@@ -8,6 +8,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import yaml
 
@@ -66,15 +67,33 @@ class RuntimeCase(unittest.TestCase):
 
         write_json(self.package / "resources.json", self.manifest)
 
+    # @plan-stub handbook-core-distribution-S03
+    def core_library(self, root: Path) -> Path:
+        roots = ["principles", "judgements", "workbooks"]
+        for directory in roots:
+            source = "guides" if directory == "workbooks" else directory
+            shutil.copytree(self.package / source, root / directory)
+        write_json(root / "resources.json", {**self.manifest, "resourceRoots": roots})
+        return root
+
+    # @plan-stub handbook-core-distribution-S03
+    def toolkit_checkout(self, project: Path) -> Path:
+        cli = Path("src/trigrams_toolkit/handbook/cli.py")
+        (project / cli.parent).mkdir(parents=True)
+        shutil.copy2(ROOT / cli, project / cli)
+        write_json(project / "toolkit.json", {"schema_version": 1, "name": "trigrams-toolkit",
+                   "core": {"tools": "src/trigrams_toolkit", "manifest": "docs/knowledge/resources.json"}})
+        return self.core_library(project / "docs/knowledge")
+
+    # @plan-stub handbook-core-distribution-S03
     def install_core(self) -> tuple[Path, dict[str, str]]:
-        profile = self.root / "profile"
-        root = profile / ".agents/skills"
-        for name, directory, source in (("principles", "principles", "principles"),
-                                         ("workbook", "workbooks", "guides")):
-            shutil.copytree(self.package / source, root / name / directory)
-            (root / name / "SKILL.md").write_text(f"---\nname: {name}\ndescription: Core fixture\n---\n", encoding="utf-8")
-        shutil.copytree(self.package / "judgements", root / "principles/judgements")
-        return root, {"USERPROFILE" if os.name == "nt" else "HOME": str(profile)}
+        """Use the same isolated wheel layout for in-process calls and CLI subprocesses."""
+        package = self.root / "installed/trigrams_toolkit"
+        shutil.copytree(ROOT / "src/trigrams_toolkit", package, ignore=shutil.ignore_patterns("__pycache__"))
+        root = self.core_library(package / "resources/handbook/core")
+        self.enterContext(patch("trigrams_toolkit.handbook.core.__file__", str(package / "handbook/core.py")))
+        return root, {"PYTHONPATH": str(package.parent),
+                      "USERPROFILE" if os.name == "nt" else "HOME": str(self.root / "profile")}
 
     def refresh(self) -> None:
         self.catalog = GuideCatalog.discover([self.package], self.project, self.schemas)

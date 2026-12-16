@@ -31,15 +31,15 @@ artifact-id: artifact_9O4lkgby9h
 
 提供 workbook、principle 与 judgement 的资料目录和正文，维护项目的正式原则入口。
 
-- **resource-discovery（feature_rQAo5JcTnZ）** 从全局 core Skill、扩展快照和项目声明发现资料，按类型或 scope 枚举。
+- **resource-discovery（feature_rQAo5JcTnZ）** 从包内或源码 core、扩展快照和项目声明发现资料，按类型或 scope 枚举，定位原文。
 - **resource-loading（feature_wbruouB6JZ）** 按 ID 或唯一短名批量加载正文，解析 workbook 的递归 `includes`。
 - **resource-validation（feature_rhl5IHnVD4）** 校验资料目录结构、文件头、身份、judgement 分支引用及 workbook 的 `includes`。
-- **principle-import（feature_AdWOtucY6H）** 将已审定的原则草稿写入项目正式库，维护项目资源声明。
+- **principle-import（feature_AdWOtucY6H）** 按当前项目的资料归属将已审定的原则草稿写入正式库，维护项目资源声明。
 
 ### harness-install（module_0PrfHPUumY）
 
 装配项目的扩展资料及受管文件，按明确路径归档旧状态和材料。
 
 - **extension-installation（feature_esdxDit3vQ）** 预览并应用扩展装配变更，维护项目安装记录、扩展快照与受管文件。
-- **global-skill-installation（feature_ulLF4q6pXl）** 应用装配时补齐目标 agent 缺少的全局依赖 Skill。
+- **global-skill-installation（feature_ulLF4q6pXl）** 应用装配时在选定的项目或全局范围补齐目标 agent 缺少的依赖 Skill。
 - **project-archive（feature_27G4Cs2L2k）** 归档指定的项目内文件和目录，保留原相对路径。

@@ -1,0 +1,16 @@
+# Coverage reports
+coverage/
+.nyc_output/
+htmlcov/
+
+# Generated bundles and source maps
+*.min.js
+*.min.css
+*.bundle.js
+*.chunk.js
+*.js.map
+*.css.map
+*.tsbuildinfo
+
+# Local caches
+.cache/

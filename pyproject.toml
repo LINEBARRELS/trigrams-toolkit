@@ -36,6 +36,12 @@ harness-install = "trigrams_toolkit.installation.harness_install:main"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-dir]
+scripts = "scripts"
+
+[tool.setuptools.cmdclass]
+build_py = "scripts.build_core.BuildPy"
+
 [tool.setuptools.package-data]
 trigrams_toolkit = ["py.typed", "resources/**/*.json", "resources/**/*.md"]
 

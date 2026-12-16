@@ -39,6 +39,7 @@ class Guide:
         return {"resourceId": self.resource_id, "description": description}
 
 
+# @plan-stub handbook-core-distribution-S03
 def _guide(path: Path, package: ProviderPackage, schemas: SchemaCatalog, source: ProviderSource, header: dict) -> Guide:
     kind = ENTRY_KINDS[path.name]
     provider = manifest_owner(package.manifest)
@@ -51,10 +52,10 @@ def _guide(path: Path, package: ProviderPackage, schemas: SchemaCatalog, source:
     elif kind == "judgement":
         require(provider == "core", "identity_conflict", "Judgement definitions belong to core.", str(path))
         roots = [source.root / "judgements"]
-        if source.kind == "package":
+        if source.kind == "package" and "principles/judgements" in package.manifest["resourceRoots"]:
             roots.append(source.root / "principles/judgements")
         require(any(path_key(path.parent.parent) == path_key(root) for root in roots),
-                "invalid_schema", "Judgements require judgements/<name>/JUDGEMENT.md in the principles Skill.", str(path))
+                "invalid_schema", "Judgements require judgements/<name>/JUDGEMENT.md in core.", str(path))
         identity = f"core:judgement:{path.parent.name}"
     else:
         identity = header.get("resourceId", f"{provider}:{kind}:{path.parent.name}")
@@ -107,6 +108,12 @@ class GuideCatalog:
                 f"Guide name is ambiguous: {identity}. Use a full ID.",
                 *(guide.resource_id for guide in candidates))
         return candidates[0]
+
+    # @plan-stub handbook-core-distribution-S03
+    def locate(self, identity: str) -> dict[str, str]:
+        """Return resourceId and absolute entryPath, preserving resolve's lookup errors."""
+        guide = self.resolve(identity)
+        return {"resourceId": guide.resource_id, "entryPath": str(guide.path.absolute())}
 
     def scopes(self, kind: str | None = None) -> dict:
         scopes: set[str] = set()

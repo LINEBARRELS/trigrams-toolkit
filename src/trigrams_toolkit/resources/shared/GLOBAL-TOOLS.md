@@ -6,11 +6,11 @@
 
 `uv tool install` 安装 CLI，Vercel skills 安装 Skill。包内 `resources/` 是 schema、命令声明与核心类型的维护源，使用 `importlib.resources` 读取；程序版本取自安装包元数据。
 
-core 资料随全局 Skill 发布，扩展资料随项目 setup Skill 发布。Project State、Plan 与安装事务各自维护业务文件锁。`harness-install` 在应用装配时按需补齐目标 agent 的全局 Skill。
+core 资料随 CLI 包发布，核心 Skill 可装在项目内或全局。扩展资料随项目 setup Skill 发布。Project State、Plan 与安装事务各自维护业务文件锁。`harness-install` 按预览选定的范围补齐依赖 Skill。
 
 ## 开发依赖
 
-Python 最低版本为 3.11，运行与开发依赖在 `pyproject.toml` 单点维护。wheel 和 sdist 携带运行材料与许可；原则、workbook 和 Skill 正文继续使用 Skill 分发渠道。
+Python 最低版本为 3.11，运行与开发依赖在 `pyproject.toml` 单点维护。wheel 和 sdist 携带运行材料、许可、core 资料及附件。Skill 仍通过 Vercel skills 分发。
 
 ## 公共解析与文件发布
 
@@ -26,7 +26,11 @@ Python 最低版本为 3.11，运行与开发依赖在 `pyproject.toml` 单点�
 
 ## 资料与安装
 
-handbook 发现 WORKBOOK.md、PRINCIPLE.md 和 JUDGEMENT.md。全局 principles Skill 的 judgements/<name>/JUDGEMENT.md 维护 question 与分支。各来源的原则可通过 judgementBranches 引用稳定的 judgement 与 branchId。list 在 resources[] 列出常规候选，在 judgements[] 按场景补齐跨 scope 的条件候选。list --kind judgement 可查定义。load 在 resources[] 中返回完整 ID 和全文，仅 workbook 的 includes 会递归加载显式依赖。Package 声明来源、资料根、成果类型、关系和安装材料。Skill 由宿主发现。
+`handbook` 发现 `WORKBOOK.md`、`PRINCIPLE.md` 和 `JUDGEMENT.md`。每次查询只读取一个 [core 来源](../handbook/PROTOCOL.md#资源清单与安装)，并合并项目扩展快照与自建资料。可编辑安装直接读取正式知识库。核心 Skill 中保留的兼容材料供旧 CLI 使用。宿主负责发现 Skill。
+
+核心资料库的 `judgements/<name>/JUDGEMENT.md` 维护 `question` 与分支。各来源的原则可通过 `judgementBranches` 引用稳定的 `judgement` 与 `branchId`。`list` 在 `resources[]` 列出常规候选，在 `judgements[]` 按场景补齐跨 scope 的条件候选。`list --kind judgement` 可查定义。`load` 在 `resources[]` 中返回完整 ID 和全文，仅 workbook 的 `includes` 会递归加载显式依赖。需要访问原文或相对附件时，可用 `handbook locate <ID>` 获取入口绝对路径。Package 声明来源、资料根、成果类型、关系和安装材料。
+
+项目范围内补齐依赖时，每次在 [`install preview` 输入](../installation/PROTOCOL.md#项目根与资源来源)中设置 `"skillScope":"project"`。省略或传入 `"global"` 时，依赖安装到目标宿主的全局目录。应用直接使用已确认的预览。
 
 `harness-install install preview` 预览项目快照变更，`harness-install install apply` 核对来源声明、路径归属及安装基线后应用。最近一次备份与回执保存在 `.harness/previous`，捕获写入错误后回退。`harness-install archive PATH...` 把明确选择的项目内相对路径原样移入当前项目的 `.harness-archive`，再使用当前工具重建。
 

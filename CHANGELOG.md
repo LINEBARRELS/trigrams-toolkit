@@ -2,6 +2,11 @@
 
 本页记录工具包版本，版本号以 `toolkit.json` 为准。CLI 版本以 `pyproject.toml` 为准，见 [CLI 更新记录](docs/cli-changelog.md)。
 
+## 未发布
+
+- 核心 Skill 可[安装到项目内或全局](docs/getting-started.md#目标安装与项目接入)。项目级装配在每次预览中选择项目范围。已有全局接入可继续使用。
+- 核心资料与附件迁入[正式知识库](docs/maintenance.md#维护-core-资料)。`principles` 和 `workbook` 仍分发旧 CLI 需要的[兼容材料](docs/maintenance.md#旧-cli-兼容材料)。保留原有 Skill 名称、资料 ID 和加载方式。
+
 ## 0.9.0
 
 - 更新[日常工作示例](README.md)和[能力选用指南](skills/toolkit-steward/references/capabilities.md)。设计和验收条件明确时，可直接按 Spec 开发，按需查阅原则和工作方法。

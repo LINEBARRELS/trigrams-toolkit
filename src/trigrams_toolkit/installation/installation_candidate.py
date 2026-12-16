@@ -5,9 +5,10 @@ import os
 from pathlib import Path
 from uuid import uuid4
 
+from trigrams_toolkit.handbook.core import core_package
 from trigrams_toolkit.handbook.guides import GuideCatalog
 from trigrams_toolkit.handbook.package import ProviderPackage, manifest_owner, package_manifest, resource_paths
-from trigrams_toolkit.handbook.skill_sources import global_core, setup_package, snapshot_resource_paths
+from trigrams_toolkit.handbook.skill_sources import setup_package, snapshot_resource_paths
 from trigrams_toolkit.handbook.sources import ProviderSource
 from trigrams_toolkit.shared.errors import require
 from trigrams_toolkit.shared.paths import is_link
@@ -20,8 +21,9 @@ from .operation_files import blocked_parent, file_record, matches, target_path, 
 from .operation_runtime import OperationCandidate
 
 
-def _explicit_packages(project: Path, supplied: list[str], schemas: SchemaCatalog) -> list[ProviderPackage]:
-    roots: list[Path | ProviderPackage] = []
+# @plan-stub handbook-core-distribution-S04
+def _explicit_packages(supplied: list[str], schemas: SchemaCatalog) -> list[ProviderPackage]:
+    packages: list[ProviderPackage] = []
     for value in supplied:
         path = Path(value)
         require(path.is_absolute(), "path_outside_root", f"Package source must be absolute: {value}")
@@ -31,20 +33,23 @@ def _explicit_packages(project: Path, supplied: list[str], schemas: SchemaCatalo
         owner = manifest_owner(manifest)
         resources = (resource_paths(root, manifest["resourceRoots"]) if owner == "core"
                      else snapshot_resource_paths(root, manifest))
-        roots.append(ProviderPackage(root, manifest, (ProviderSource(root, "package", resources),)))
-    return list(GuideCatalog.discover(roots, project, schemas).packages.values())
+        packages.append(ProviderPackage(root, manifest, (ProviderSource(root, "package", resources),)))
+    return packages
 
 
+# @plan-stub handbook-core-distribution-S04
 def _sources(project: Path, parameters: dict, agent: SkillAgent, schemas: SchemaCatalog) -> list[ProviderPackage]:
+    """Validate the exact extension set against one core, propagating ProtocolError on invalid sources."""
     selected = set(parameters["extensions"])
     if "packages" in parameters:
-        packages = _explicit_packages(project, parameters["packages"], schemas)
+        packages = _explicit_packages(parameters["packages"], schemas)
     else:
-        core = global_core(agent)
-        packages = [core] if core is not None else []
-        packages.extend(setup_package(project, provider, agent, schemas) for provider in sorted(selected))
-    require({manifest_owner(p.manifest) for p in packages} - {"core"} == selected, "missing_capability",
+        packages = [setup_package(project, provider, agent, schemas) for provider in sorted(selected)]
+    owners = {manifest_owner(p.manifest) for p in packages}
+    require(owners - {"core"} == selected, "missing_capability",
             "Supply exactly the selected extensions. A core source is optional in packages.")
+    if "core" not in owners:
+        packages.insert(0, core_package(project, schemas))
     GuideCatalog.discover(packages, project, schemas).validate()
     return packages
 
@@ -78,7 +83,9 @@ def _is_uninstall(previous: dict, desired: dict, changes: list[dict]) -> bool:
             and all(change["action"] == "remove" for change in changes))
 
 
+# @plan-stub handbook-core-distribution-S04
 def build_candidate(project: Path, data: dict, schemas: SchemaCatalog, operation_id: str | None = None) -> OperationCandidate:
+    """Keep explicit skillScope in preview parameters only, preserving the legacy shape when omitted."""
     schemas.validate("urn:harness:installation-cli#/$defs/installPreviewInput", data)
     state_file = target_path(project, INSTALLATION)
     require(not any((project / name).exists() for name in (".agents/harness.yaml", ".agents/harness-lock.json")),

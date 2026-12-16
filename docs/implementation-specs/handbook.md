@@ -17,15 +17,22 @@ featureIds:
 
 ### 资料来源与身份
 
-资料目录读取目标 agent 的全局 core Skill、已登记的扩展快照及项目 `docs/resources.json` 声明的资源根。宿主发现 Skill，`harness-install` 管理扩展快照。项目的正式原则入口与资源声明由 `handbook` 在入库时维护。[扩展快照契约](harness-install.md)
+目录由一个 core 来源、已登记的[扩展快照](harness-install.md#核心契约与代码声明)和项目 `docs/resources.json` 声明的资源根组成。宿主发现 Skill。Skill 的安装位置和版本不参与 core 解析。
 
 | 资料 | 入口与完整 ID | 归属 |
 | --- | --- | --- |
 | workbook | 资源根下的 `<目录名>/WORKBOOK.md`。沿用头部声明的 `resourceId`，省略时派生为 `<source>:workbook:<目录名>` | core、扩展或项目维护工作方法，可通过 `includes` 声明显式依赖 |
 | principle | `principles/<scope>/<name>/PRINCIPLE.md`，ID 为 `<source>:principle:<scope>/<name>` | core、扩展或项目维护原则正文及其分支引用 |
-| judgement | `skills/principles/judgements/<name>/JUDGEMENT.md`，ID 为 `core:judgement:<name>` | 全局 `principles` Skill 集中维护问题和分支。每个问题一份文档，可供不同来源、不同 scope 的原则引用 |
+| judgement | `judgements/<name>/JUDGEMENT.md`，ID 为 `core:judgement:<name>` | core 集中维护问题和分支。每个问题一份文档，供不同来源、不同 scope 的原则引用 |
 
-源码目录通过 [core 资料清单](../../skills/resources.json)发现 `principles/judgements`。安装后，目录从所选 agent 的 `principles` Skill 根读取 `judgements/` 和 `principles/`。扩展快照与项目原则使用同一份 core 判断文档。
+工具包通过 [toolkit.json](../../toolkit.json) 的 `core.manifest` 声明 `docs/knowledge/resources.json`。清单以 `core` 为来源，资源根为 `principles`、`judgements`、`workbooks`。构建将清单与三棵目录按原字节和相对路径收进 `trigrams_toolkit/resources/handbook/core/`。收集范围包括参考资料和隐藏模板。sdist 应包含重建所需的输入。构建不收集研究草稿、项目自建资料或扩展快照。
+
+读取按下列顺序选择一个 core 来源。
+
+1. 目标是工具包源码仓库时，读取该仓库的正式知识库。以 `toolkit.json` 的工具包身份、`core.tools` 对应的源码树和 `core.manifest` 声明确认这一边界。仅有同名文件、目录或项目资源声明的普通项目不能替换 core。
+2. 在其他项目运行源码或可编辑安装的 CLI 时，从 CLI 自身的源码树读取正式知识库。安装发行包时读取包内 core。全局或项目 Skill 内的兼容材料不参与发现。
+
+已声明的 core 清单缺失、损坏、归属错误或路径越界时，报告错误并拒绝入库。不得改用其他副本或改写为 `project`。普通项目继续使用 `docs/resources.json`。独立的 core 资料清单不改变 `project-state` 对 `docs/resources.json` 与根目录 `resources.json` 的读取，也不声明第二份 core 类型。
 
 ### judgement 与 principle 的作者格式
 
@@ -80,12 +87,19 @@ class GuideCatalog:
     def scopes(self, kind: str | None = None) -> dict: ...
     def list(self, kind: str | None = None, scopes: Sequence[str] = ()) -> dict: ...
     def load(self, identities: str | Sequence[str]) -> dict: ...
+    def locate(self, identity: str) -> dict[str, str]: ...
     def validate(self) -> dict: ...
+
+# trigrams_toolkit.handbook.core
+def core_package(project: Path, schemas: SchemaCatalog) -> ProviderPackage: ...
+def toolkit_core_declaration(project: Path, schemas: SchemaCatalog) -> ProjectResourceDeclaration | None: ...
 
 # trigrams_toolkit.handbook.location
 def installed_extensions(project: Path, record: dict | None, schemas: SchemaCatalog,
                          *, guides: bool = True) -> list[ProviderPackage]: ...
 ```
+
+`core_package` 为目录查询和装配预览选取一个只读来源。`toolkit_core_declaration` 只核对目标工作树的归属，普通项目返回 `None`。已声明的来源无效时，两者均抛出 `ProtocolError`。
 
 `installed_extensions` 按记录核对扩展声明的身份与版本。调用方可用 `guides=False` 请求只含扩展声明的包。
 
@@ -93,15 +107,18 @@ def installed_extensions(project: Path, record: dict | None, schemas: SchemaCata
 handbook scopes [--kind KIND]
 handbook list [--kind KIND] [--scope SCOPE [SCOPE ...]]
 handbook load ID [ID ...]
+handbook locate ID
 handbook validate
 handbook import-principle FILE --scope SCOPE --name NAME [--replace]
 ```
 
-`KIND` 取 `workbook`、`principle` 或 `judgement`。各命令可用 `--agent` 选择全局资料来源，默认沿用项目安装记录或 `codex`。CLI 帮助、[命令声明](../../src/trigrams_toolkit/resources/handbook/commands.json)与[资料 Schema](../../src/trigrams_toolkit/resources/handbook/guides.schema.json)应与本契约一致。
+`KIND` 取 `workbook`、`principle` 或 `judgement`。各命令保留 `--agent` 及其校验，默认沿用项目安装记录或 `codex`。宿主选择不改变 core 来源。CLI 帮助、[命令声明](../../src/trigrams_toolkit/resources/handbook/commands.json)与[资料 Schema](../../src/trigrams_toolkit/resources/handbook/guides.schema.json)应与本契约一致。
 
 ## 运行机制与关键设计
 
 ### 目录装配与查询（resource-discovery）
+
+`locate` 按 `load` 的完整 ID 和唯一短名规则定位单个入口。返回完整 `resourceId` 和绝对 `entryPath`。命令只读，不展开依赖。进程退出后调用方仍可从入口目录读取相对附件。歧义和未命中沿用 `load` 的错误语义。
 
 每次读命令按项目和目标 agent 装配一次目录。`scopes` 与 `list` 仅读取入口位置和 YAML 头。principle 的 scope 取一级目录全名。workbook 的 scope 取入口目录名中首个连字符之前的部分，没有连字符时取完整目录名。judgement 的可查询 scope 来自引用它的可见原则，单个 judgement 可对应多个 scope。`scopes` 按所选类型返回去重、排序后的 scope。每次 `--scope` 接受一个或多个精确名称，重复传入时取并集。
 
@@ -167,7 +184,9 @@ handbook import-principle FILE --scope SCOPE --name NAME [--replace]
 
 ### 项目原则入库（principle-import）
 
-`import-principle` 接受已审定且正文非空的 UTF-8 草稿。正式入口为 `docs/knowledge/principles/<scope>/<name>/PRINCIPLE.md`，ID 为 `project:principle:<scope>/<name>`。默认创建，`--replace` 只更新已存在的目标。
+`import-principle` 接受已审定且正文非空的 UTF-8 草稿。正式入口为当前项目的 `docs/knowledge/principles/<scope>/<name>/PRINCIPLE.md`。默认创建，`--replace` 只更新已存在的目标。
+
+普通项目的 ID 为 `project:principle:<scope>/<name>`。仅当目标项目自身声明并拥有上述 core 资源根时，使用 `core:principle:<scope>/<name>`，按既有 core 清单预检并发布正文，不另建项目声明。CLI 自身的来源不授予跨项目写入权限。入库不写入安装包、兼容材料或其他工作树。
 
 1. 预检草稿、目标路径、创建或替换条件及项目资源声明。用草稿作为目标路径的候选入口，校验身份和全部分支引用。替换时以该路径的新头部校验。预检失败时保留原声明和原正文。
 2. 预检通过后，按需发布项目资源声明，再按草稿原始字节原子写入正式入口。
@@ -179,4 +198,10 @@ handbook import-principle FILE --scope SCOPE --name NAME [--replace]
 
 仅含 `description` 的既有原则可直接使用。读取仍含顶层 `decision`、`question` 或 `suitable` 的原则头时，目标 CLI 返回 `invalid_schema` 并标出入口路径。维护者将问句与场景整理到 core 的 judgement 文档，按实际适用性为原则填写稳定引用。
 
-先发布支持目标格式的 CLI，再交付配套 Skill 与扩展资源。使用旧内联格式的项目应一并迁移项目原则，并通过装配更新旧扩展快照。在切换前用目标 CLI 校验配套的 core、扩展与项目资料。[维护与发布](../maintenance.md)
+资料分发切换不改变作者格式、资源 ID、引用与调用顺序。升级和回退均不触发项目重装配。[维护与发布](../maintenance.md)
+
+| CLI 与 Skill 组合 | 读取契约 |
+| --- | --- |
+| 新 CLI 配旧版、新版或未安装的 Skill | 依照来源选择规则读取 core，旧目录不覆盖或重复注册资料。 |
+| 旧 CLI 配新版 Skill | 从唯一维护源生成兼容材料，在实际分发的 `skills/principles/principles`、`skills/principles/judgements` 与 `skills/workbook/workbooks` 保留原文及附件。Skill 可沿用旧命令，无需 `locate`。 |
+| 任一组件回退 | 按回退后的组合选源。旧 CLI 与旧 Skill 继续沿用全局安装目录。 |

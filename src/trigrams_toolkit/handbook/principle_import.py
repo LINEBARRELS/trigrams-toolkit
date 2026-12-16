@@ -10,10 +10,11 @@ from trigrams_toolkit.shared.errors import ProtocolError, require
 from trigrams_toolkit.shared.files import atomic_create, atomic_write
 from trigrams_toolkit.shared.paths import confined, path_key
 from trigrams_toolkit.shared.schema import SchemaCatalog
+from .core import cli_package_root, toolkit_core_declaration
 from .guide_headers import read_guide_header
 from .guides import GuideCatalog
 from .location import sources_for_project
-from .project_resources import prepare_project_resources
+from .project_resources import ProjectResourceDeclaration, prepare_project_resources
 
 
 @dataclass(frozen=True)
@@ -26,6 +27,16 @@ class PrincipleImportResult:
         return {"resourceId": self.resource_id, "entryPath": str(self.entry_path), "operation": self.operation}
 
 
+# @plan-stub handbook-core-distribution-S03
+def _principle_declaration(project: Path, schemas: SchemaCatalog) -> ProjectResourceDeclaration:
+    """Prepare the target's declaration without writes. Invalid toolkit ownership fails preflight."""
+    declaration = toolkit_core_declaration(project, schemas)
+    if declaration is not None:
+        return declaration
+    return prepare_project_resources(project, ["knowledge/principles"], schemas)
+
+
+# @plan-stub handbook-core-distribution-S03
 def import_principle(project: Path, source: Path, scope: str, name: str,
                      schemas: SchemaCatalog, *, replace: bool = False, agent: str | None = None) -> PrincipleImportResult:
     """Preflight, publish declaration/body, then confirm the real discovery chain.
@@ -38,7 +49,6 @@ def import_principle(project: Path, source: Path, scope: str, name: str,
             schemas.validate("urn:harness:common#/$defs/token", token)
         except ProtocolError as error:
             raise ProtocolError("invalid_arguments", f"Invalid principle {label}: {token}") from error
-    identity = f"project:principle:{scope}/{name}"
     try:
         project, source = project.resolve(), source.resolve()
         entry = confined(project, f"docs/knowledge/principles/{scope}/{name}/PRINCIPLE.md")
@@ -51,8 +61,20 @@ def import_principle(project: Path, source: Path, scope: str, name: str,
             require(entry.is_file(), "invalid_reference", f"Replacement target is unavailable: {entry}", str(entry))
         else:
             require(not exists, "resource_conflict", f"Principle already exists; use --replace: {entry}", str(entry))
-        declaration = prepare_project_resources(project, ["knowledge/principles"], schemas)
-        packages = sources_for_project(project, schemas, agent, project_package=declaration.package_with_entry(entry))
+        declaration = _principle_declaration(project, schemas)
+        cli = cli_package_root()
+        require(not entry.is_relative_to(cli) and not declaration.path.is_relative_to(cli),
+                "path_outside_root", f"Cannot import into the CLI package: {cli}")
+        owner = declaration.manifest["source"]
+        if owner == "core":
+            require(entry == declaration.root / "principles" / scope / name / "PRINCIPLE.md",
+                    "path_outside_root", f"Linked core principle entry: {entry}")
+        identity = f"{owner}:principle:{scope}/{name}"
+        packages = sources_for_project(project, schemas, agent, pending_package=declaration.package(entry))
+        if owner == "project":
+            core = packages["core"].root
+            require(not entry.is_relative_to(core) and not declaration.path.is_relative_to(core),
+                    "path_outside_root", f"Project import cannot write to core: {core}")
         candidate_catalog = GuideCatalog(packages, schemas, pending_headers={entry: header})
         _check_entry(candidate_catalog, identity, entry)
     except OSError as error:

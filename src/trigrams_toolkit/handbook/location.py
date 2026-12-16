@@ -10,7 +10,7 @@ from trigrams_toolkit.shared.skill_installations import skill_agent
 from trigrams_toolkit.shared.schema import SchemaCatalog
 from trigrams_toolkit.shared.serialization import read_json
 from .package import ProviderPackage, load_packages, manifest_owner, package_manifest
-from .skill_sources import global_core
+from .core import core_package
 from .model import ENTRY_KINDS
 from .sources import ProviderSource
 
@@ -63,19 +63,20 @@ def installed_extensions(project: Path, record: dict | None, schemas: SchemaCata
             for item in record["extensions"]]
 
 
+# @plan-stub handbook-core-distribution-S03
 def sources_for_project(project: Path, schemas: SchemaCatalog, agent: str | None = None, *,
-                        project_package: ProviderPackage | None = None) -> dict[str, ProviderPackage]:
-    """Resolve current provider declarations without Plan or Registry reads."""
+                        pending_package: ProviderPackage | None = None) -> dict[str, ProviderPackage]:
+    """Resolve one core, installed snapshots and project guides without Plan or Registry reads."""
     project = project.resolve()
     record = read_installation(project, schemas)
-    core = global_core(skill_agent(agent or (record or {}).get("agent")))
+    skill_agent(agent or (record or {}).get("agent"))
     packages: dict[str, ProviderPackage] = {}
-    if core is not None:
-        packages["core"] = core
+    if pending_package is not None:
+        packages[manifest_owner(pending_package.manifest)] = pending_package
+    if "core" not in packages:
+        packages["core"] = core_package(project, schemas)
     for package in installed_extensions(project, record, schemas):
         packages[manifest_owner(package.manifest)] = package
-    if project_package is not None:
-        packages["project"] = project_package
-    elif (local := project_provider_root(project)) is not None:
+    if "project" not in packages and (local := project_provider_root(project)) is not None:
         packages.update(load_packages([local], project, schemas))
     return dict(sorted(packages.items()))

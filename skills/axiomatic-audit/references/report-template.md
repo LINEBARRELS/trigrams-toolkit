@@ -1,6 +1,6 @@
 # 可视化报告模板与输出约定
 
-本约定指导使用全局 `answer-me-with-html` Skill 生成公理设计审计报告。
+本约定指导使用 `answer-me-with-html` Skill 生成公理设计审计报告。
 
 ## 1. 输出路径与命令约定
 
