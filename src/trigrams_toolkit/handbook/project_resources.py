@@ -23,8 +23,9 @@ class ProjectResourceDeclaration:
     manifest: dict[str, Any]
     root: Path
 
-    def package_with_entry(self, entry: Path) -> ProviderPackage:
-        """Project the prepared roots and formal entry into discovery before publishing either file."""
+    # @plan-stub handbook-core-distribution-S03
+    def package(self, entry: Path | None = None) -> ProviderPackage:
+        """Discover the declared roots, optionally projecting an entry before publication."""
         paths = resource_paths(self.root, self.manifest["resourceRoots"], pending_file=entry)
         source = ProviderSource(self.root, "package", paths)
         return ProviderPackage(self.root, self.manifest, (source,))

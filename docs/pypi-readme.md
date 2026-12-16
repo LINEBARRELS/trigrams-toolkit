@@ -1,6 +1,6 @@
 # trigrams-toolkit
 
-Command-line tools, schemas and core types for **Trigrams toolkit**.
+Command-line tools, schemas, core types and reference materials for **Trigrams toolkit**.
 
 ## Requirements
 
@@ -26,8 +26,8 @@ python -m pip install trigrams-toolkit
 | --- | --- |
 | `project-state` | Register and query project Modules, Features, Artifacts and relations in `.project-state/state.json`. |
 | `plan-toolkit` | Compile plan snapshots, inspect task dependencies, list runnable tasks and track Plan / Task status. |
-| `handbook` | Discover, load and validate workbooks, principles and core judgements. Import approved principles into a project. |
-| `harness-install` | Preview and apply project extension snapshots (`.agents/extensions/`), ensure required global Skills, and archive explicit project paths. |
+| `handbook` | Discover, load, locate and validate workbooks, principles and core judgements. Import approved principles into a project. |
+| `harness-install` | Preview and apply project extension snapshots (`.agents/extensions/`), install missing Skills in the project or globally, and archive explicit project paths. |
 
 ## Quick Usage
 
@@ -41,7 +41,16 @@ handbook --help
 harness-install --help
 ```
 
-All other subcommands operate on the current working directory and should be run from the target project root.
+The CLI package includes the core materials and their attachments. You can read them without installing Skills or setting up a project.
+
+```sh
+handbook list --kind workbook
+handbook load core:workbook:project-setup
+```
+
+To open an attachment, use `handbook locate core:workbook:project-setup` and resolve links relative to the directory containing `entryPath`.
+
+Run project commands from the target project root. For project-only Skill installation, include `"skillScope": "project"` in each `harness-install install preview` input. Omitting the field keeps the global default. Apply the reviewed preview unchanged.
 
 ## Links
 

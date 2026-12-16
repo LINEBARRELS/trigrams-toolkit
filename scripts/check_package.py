@@ -33,32 +33,71 @@ def external_cwd(report):
             report["temporaryCleanup"] = {"path": temporary.name, "error": str(error)}
 
 
-def _verify_contents(wheel: Path, sdist: Path | None, direct_wheel: Path | None) -> dict[str, int]:
+# @plan-stub handbook-core-distribution-S02
+def _core_contents(root: Path) -> dict[str, bytes]:
+    """Read expected bytes keyed by paths relative to the core manifest directory."""
+    knowledge = root / "docs/knowledge"
+    toolkit = json.loads((root / "toolkit.json").read_text(encoding="utf-8"))
+    assert toolkit["core"]["manifest"] == "docs/knowledge/resources.json", "Unexpected core manifest"
+    contents = {"resources.json": (knowledge / "resources.json").read_bytes()}
+    manifest = json.loads(contents["resources.json"])
+    roots = ("principles", "judgements", "workbooks")
+    assert manifest["source"] == "core" and sorted(manifest["resourceRoots"]) == sorted(roots), manifest
+    for name in roots:
+        directory = knowledge / name
+        assert directory.is_dir(), directory
+        for path in directory.rglob("*"):
+            if path.is_file():
+                contents[path.relative_to(knowledge).as_posix()] = path.read_bytes()
+    return contents
+
+
+# @plan-stub handbook-core-distribution-S02
+def verify_contents(wheel: Path, sdist: Path | None, direct_wheel: Path | None) -> dict[str, int]:
+    """Return package file counts or raise AssertionError for unexpected paths or content."""
     source = ROOT / "src/trigrams_toolkit"
+    core = _core_contents(ROOT)
+    package_core = "trigrams_toolkit/resources/handbook/core/"
+    assert not (source.parent / package_core).exists(), "Core data must only be staged in the build directory"
     runtime = {
         path.relative_to(source.parent).as_posix()
         for path in source.rglob("*")
         if path.is_file() and path.suffix in (".py", ".typed", ".json", ".md")
     }
+    expected = runtime | {package_core + name for name in core}
     files = {}
     for candidate in (wheel, direct_wheel):
         if candidate is None:
             continue
         with zipfile.ZipFile(candidate) as archive:
-            names = {entry.filename for entry in archive.infolist() if not entry.is_dir()}
-        metadata = {name for name in names if name.partition("/")[0].endswith(".dist-info")}
-        assert names - metadata == runtime, (candidate, runtime - names, names - metadata - runtime)
+            entries = [entry.filename for entry in archive.infolist() if not entry.is_dir()]
+            names = set(entries)
+            assert len(names) == len(entries), (candidate, "Duplicate wheel entries")
+            metadata = {name for name in names if name.partition("/")[0].endswith(".dist-info")}
+            assert names - metadata == expected, (candidate, expected - names, names - metadata - expected)
+            for name, original in core.items():
+                assert archive.read(package_core + name) == original, (candidate, name)
         for license_name in LICENSES:
             assert any(name.endswith(f".dist-info/licenses/{license_name}") for name in metadata), (candidate, license_name)
         files["wheel" if candidate == wheel else "directWheel"] = len(names)
     if sdist is not None:
+        inputs = {"docs/knowledge/" + name: data for name, data in core.items()}
+        for name in ("toolkit.json", "scripts/build_core.py"):
+            inputs[name] = (ROOT / name).read_bytes()
         with tarfile.open(sdist, "r:gz") as archive:
-            entries = [entry.name.split("/", 1) for entry in archive.getmembers() if entry.isfile()]
-        assert entries and all(len(entry) == 2 and entry[0] == entries[0][0] for entry in entries), sdist
-        names = {entry[1] for entry in entries}
+            members = [entry for entry in archive.getmembers() if not entry.isdir()]
+            assert members and all(entry.isfile() for entry in members), sdist
+            prefix = members[0].name.partition("/")[0] + "/"
+            assert all(entry.name.startswith(prefix) for entry in members), sdist
+            names = {entry.name.removeprefix(prefix) for entry in members}
+            assert len(names) == len(members), (sdist, "Duplicate sdist entries")
+            for name, original in inputs.items():
+                assert name in names, (sdist, name)
+                with archive.extractfile(prefix + name) as stream:
+                    assert stream.read() == original, (sdist, name)
         metadata = {name for name in names if name.startswith("src/trigrams_toolkit.egg-info/")}
         required = {*LICENSES, "pyproject.toml", "MANIFEST.in", "setup.cfg", "PKG-INFO", "docs/pypi-readme.md",
-                    *("src/" + name for name in runtime)}
+                    *inputs, *("src/" + name for name in runtime)}
         assert required <= names and names - metadata - required <= {"README.md"}, (
             sdist, required - names, names - metadata - required)
         files["sdist"] = len(names)
@@ -88,7 +127,7 @@ def check(wheel: Path, output: Path, python: str, *, business: bool = True,
             raise AssertionError(result.stdout + result.stderr)
 
     try:
-        report["packageFiles"] = _verify_contents(wheel, sdist, direct_wheel)
+        report["packageFiles"] = verify_contents(wheel, sdist, direct_wheel)
         uv = shutil.which("uv")
         assert uv is not None, "uv is required for isolated tool installation"
         success(run([uv, "tool", "install", "--force", "--python", python, str(wheel)], cwd=output))

@@ -52,6 +52,7 @@ def _declaration(value: dict[str, Any]) -> dict[str, Any]:
 
 
 def provider_declarations(project_root: Path) -> list[dict[str, Any]]:
+    """Read installed types and the two project declaration locations. Handbook core has no type authority."""
     schemas = SchemaCatalog(schema_paths())
     record = read_installation(project_root, schemas)
     declarations = {manifest_owner(package.manifest): _declaration(package.manifest)

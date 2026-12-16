@@ -2,3 +2,9 @@
 *.exe binary
 *.png binary
 *.jpg binary
+
+# Generated from docs/knowledge by python tasks.py sync-core-skills.
+skills/principles/principles/** linguist-generated=true
+skills/principles/judgements/** linguist-generated=true
+skills/workbook/workbooks/** linguist-generated=true
+skills/resources.json linguist-generated=true

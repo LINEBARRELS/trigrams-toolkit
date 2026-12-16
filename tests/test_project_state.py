@@ -200,6 +200,25 @@ class ProjectStateCases(StateFixture):
         manifest.write_text(json.dumps(value))
         self.call("register", "artifact", manifest, code="identity_conflict")
 
+    def test_knowledge_manifest_does_not_register_types_or_shadow_project_declarations(self):
+        from trigrams_toolkit.state.providers import provider_types
+
+        knowledge = self.docs / "knowledge"
+        knowledge.mkdir()
+        (knowledge / "resources.json").write_text(json.dumps({
+            "schemaVersion": 1, "source": "core", "artifactTypes": ["core:shadow"]}))
+        for root in (self.docs, self.root):
+            with self.subTest(root=root):
+                path = root / "resources.json"
+                path.write_text(json.dumps({"schemaVersion": 1, "source": "project",
+                                            "artifactTypes": ["project:spec"]}))
+                types = provider_types(self.root)
+                self.assertIn("core:architecture-spec", types.artifacts)
+                self.assertIn("project:spec", types.artifacts)
+                self.assertNotIn("core:shadow", types.artifacts)
+                path.unlink()
+        self.assertFalse(self.state.exists())
+
     def test_relations_provider_types_cardinality_and_cycles(self):
         (self.docs / "resources.json").write_text(json.dumps({"schemaVersion": 1, "source": "project", "artifactTypes": ["project:spec"],
             "relationTypes": [{"kind": "project:depends", "fromKinds": ["project:spec"], "toKinds": ["project:spec"], "acyclic": True, "maxOutgoing": 1}]}))

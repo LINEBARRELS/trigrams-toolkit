@@ -8,13 +8,52 @@
 
 | 组件 | 维护位置 | 说明 |
 | --- | --- | --- |
-| 通用 Skill 与资料 | `skills/` | 保留 Skill 名称；workbook、principle 随各自 Skill 维护 |
+| 通用 Skill | `skills/<name>/` | 维护 `SKILL.md`、私有脚本和参考说明。保留 Skill 名称与调用方式 |
+| core 资料 | `docs/knowledge/` | [资源清单](knowledge/resources.json)声明 `principles/`、`judgements/` 与 `workbooks/`。三个资源根下的正文、参考资料和模板随 CLI 包发布 |
 | 扩展 Skill | `extensions/<extension>/skills/` | setup 的 `assets/extension.json`、`principles/`、`workbooks/` 携带资源 |
 | CLI 包 | `src/trigrams_toolkit/` | 项目上下文、Registry、Plan、资料与安装服务 |
 | 核心类型 | `src/trigrams_toolkit/resources/state/core-types.json` | 唯一类型声明；通过包资源读取 |
-| 源码索引 | `toolkit.json`、`skills/resources.json` | 供仓库校验（`scripts/verify_toolkit.py`）定位源码资料；安装后由已安装 Skill 与项目快照独立发现 |
+| 源码索引 | [toolkit.json](../toolkit.json) | `core.manifest` 指向 `docs/knowledge/resources.json`。各扩展仍使用自己的清单 |
 
 修改维护源时，同步更新实际调用方、契约与说明。workbook、principle、judgement 的身份、头信息和加载语义见[架构说明](../skills/toolkit-steward/references/architecture.md)。历史 Plan、Task 与交付证据保留原样。
+
+### 维护 core 资料
+
+在仓库根使用本仓的可编辑安装。`handbook` 直接读取正式知识库。调研与候选稿留在 `docs/research/`，临时演练文件放在 `.tmp/`。
+
+**原则与场景判断**
+
+1. 用户显式调用 [principle-maintenance](../skills/principle-maintenance/SKILL.md) 后，调研项目实践，核对现有原则与实际使用方。
+2. 在 `docs/research/principle-drafts/<scope>/<name>.md` 起草。若涉及场景判断，核对 `docs/knowledge/judgements/<name>/JUDGEMENT.md` 中的问句和分支。调整分支时一并核对 `judgementBranches` 引用与候选清单。
+3. 用户审定正文和身份后，运行 `handbook import-principle FILE --scope SCOPE --name NAME`。修订已有原则时加 `--replace`。
+4. 核对返回的 `core:principle:<scope>/<name>` 和 `docs/knowledge/principles/<scope>/<name>/PRINCIPLE.md`。普通项目仍使用 `project:` 身份和 `docs/resources.json`。
+
+**工作方法**
+
+1. 按 [core:workbook:meta](knowledge/workbooks/meta/WORKBOOK.md) 调查已有方法的缺口，选定代表性工作。可在 `docs/research/workbook-drafts/<name>/` 保存调研资料与候选稿。
+2. 用代表性工作演练候选方法的正常流程，再模拟输入缺失或工具故障，检查交接与验收。
+3. 定稿后将正文写入 `docs/knowledge/workbooks/<name>/WORKBOOK.md`，按相对路径放置附件。修订时沿用原 ID。
+
+运行 `handbook validate` 核对来源和引用，再用 `handbook load <ID>` 复核正文。需要打开原文时，可运行 `handbook locate <ID>`，以 `entryPath` 所在目录为起点读取相对附件。
+
+### 旧 CLI 兼容材料
+
+Vercel skills 默认读取 `main` 的 `skills/`。旧 CLI 从全局 Skill 目录读取 core，生成文件与正式知识库共用同一资源版本。
+
+| 正式知识库 | 生成位置 |
+| --- | --- |
+| `docs/knowledge/principles/` | `skills/principles/principles/` |
+| `docs/knowledge/judgements/` | `skills/principles/judgements/` |
+| `docs/knowledge/workbooks/` | `skills/workbook/workbooks/` |
+| `docs/knowledge/resources.json` | `skills/resources.json`，资源根按旧目录布局换算 |
+
+同步时，工具用 Git `HEAD` 中的正式原文和旧副本核对文件归属。连续同步尚未提交的改动时，也可用 `.tmp/core-skill-copies.json` 中的上次写入摘要核对。摘要无需提交。
+
+若同步报告本地修改、额外文件或目录链接，先保留改动并核对归属。将应保留的正文修订合入正式知识库，移开冲突文件后再同步，不要直接覆盖。
+
+1. 修改正式知识库后，在仓库根运行 `python tasks.py sync-core-skills`，重新生成兼容材料。
+2. 运行 `python tasks.py check`，核对派生清单、目录、文件字节与相对路径，包括隐藏模板。检查只读。发现差异时，先核对正式原文，再重新生成。
+3. 将原文和生成结果一同提交。构建 CLI 包时只从正式知识库收集清单和三个资源根，不打包兼容副本、研究草稿、扩展快照或项目私有资料。
 
 ## 验证
 
@@ -24,18 +63,21 @@ Python 源码需 3.11+，通过 `python -m pip install -e '.[dev]'` 安装可编
 python tasks.py check
 ```
 
-底层分别调用 `scripts/verify_toolkit.py`、`scripts/check_protocols.py` 与 `python -m mypy`。前两个脚本只读校验源码资料、Skill 元数据、schema 引用闭包与命令声明。资料正文变动无需生成或同步包声明。
+底层分别调用 `scripts/verify_toolkit.py`、`scripts/check_protocols.py` 与 `python -m mypy`。前两个脚本只读校验源码资料、兼容材料、Skill 元数据、Schema 引用闭包与命令声明。
 
 | 改动范围 | 验证方式 |
 | --- | --- |
 | Skill、资料和说明 | `python tasks.py check` 及实际加载；纯文字改动无需新增代码测试 |
+| core 资料、附件和清单 | [生成并校验兼容材料](#旧-cli-兼容材料)，运行 `tests/test_core_distribution.py` 和受影响的资料测试，按下方打包与发布要求验证归档内容 |
 | Plan 与 handbook | `tests/runtime/` 中相关行为测试 |
 | 安装、归档与源码校验 | `tests/` 中相关定向测试 |
 | 多工具协作 | `tests/test_source_acceptance.py`。从临时项目根调用当前源码，覆盖资料、Registry、Plan 与安装归属 |
 | Project State | `tests/test_project_state.py` 与 `tests/test_project_paths.py`；覆盖身份、文稿保真、锁与平台路径 |
 | 打包与发布 | `python tasks.py check-release --tag <tag>` 核对对应的版本和更新记录。CLI 包使用 `python tasks.py build` 构建，再用 `python tasks.py verify-package` 隔离验收。 |
 
-过程回执放在 `.tmp/`。记录平台、Python 版本、已运行的命令与未验证范围。源包与安装包验收使用隔离的 Skill 目录和临时项目，覆盖快照装配、全局依赖补齐与旧记录迁移。包验收隔离 uv 工具目录、bin、缓存及宿主 `PYTHONPATH`。从项目外检查帮助与版本，在隔离项目根验证标准入口和 Bash／pwsh 参数传递。
+多工具协作测试和 `verify-package` 的业务验收会演练存量项目升级与回退。本地 Git 仓库应包含标签 `vcli-0.7.0`、`v0.9.0` 和迁移前的提交 `f9d5f65570ea`。[旧版本样本](../tests/upgrade_baseline.py)从这些对象导出临时副本，不切换工作分支。仅安装和使用 CLI 无需检出仓库。
+
+过程回执放在 `.tmp/`。记录平台、Python 版本、已运行的命令与未验证范围。源码与安装包验收使用隔离的 Skill 目录和临时项目，覆盖无 Skill 时的 core 加载、快照装配、项目与全局依赖补齐及旧记录兼容。包验收隔离 uv 工具目录、bin、缓存及宿主 `PYTHONPATH`。从项目外检查帮助与版本，在隔离项目根验证标准入口和 Bash／pwsh 参数传递。
 
 ## CI 与发布
 
@@ -45,19 +87,21 @@ python tasks.py check
 
 | 发布对象 | 版本来源 | 更新记录 | Git 标签 |
 | --- | --- | --- | --- |
-| 工具包 Skill 与资源 | `toolkit.json`、core 资源清单和各扩展清单（SemVer） | [工具包更新记录](../CHANGELOG.md) | 正式版 `vX.Y.Z`；测试版 `vX.Y.Z-<pre>`（如 `v0.9.0-beta.1`） |
-| CLI 包及随包交付的协议与类型 | `pyproject.toml` 的 `[project].version`（PEP 440） | [CLI 更新记录](cli-changelog.md) | `vcli-X.Y.Z` |
+| 工具包 Skill 与资源 | `toolkit.json`、`docs/knowledge/resources.json` 和各扩展清单（SemVer） | [工具包更新记录](../CHANGELOG.md) | 正式版 `vX.Y.Z`；测试版 `vX.Y.Z-<pre>`（如 `v0.9.0-beta.1`） |
+| CLI 包及随包交付的 core 资料、协议与类型 | `pyproject.toml` 的 `[project].version`（PEP 440） | [CLI 更新记录](cli-changelog.md) | `vcli-X.Y.Z` |
 
 两个版本号各自递增。四个 CLI 的 `--version` 读取 CLI 包版本。数据协议和运行状态的版本字段由各自契约维护。
 
-修订 Skill、workbook 或 principle 时，可单独发布工具包。依赖新 CLI 能力的 Skill 应在该 CLI 发布后再合入 `main`，因为默认 Skill 安装入口读取 `main`。历史标签沿用发布时的版本含义。
+`python tasks.py bump X.Y.Z` 同步工具包、core 和扩展清单的版本，并更新派生清单 `skills/resources.json`。`--target cli` 只更新 Python 包版本。历史标签沿用发布时的版本含义。
+
+仅修订 Skill 或扩展时，可单独发布工具包。修订 core 原文或附件时，随工具包交付旧 CLI 的兼容材料，并发布 CLI 包让新版 CLI 用户取得新内容。单独升级 Skill 不会更新已安装 CLI 包内的 core。依赖新 CLI 能力的 Skill 应在该 CLI 发布后再合入 `main`。兼容用法和回退条件见[安装与升级](getting-started.md#存量项目升级与回退)。
 
 ### 日常与候选校验（`.github/workflows/ci.yml`）
 
 `.github/workflows/ci.yml` 使用 `contents: read` 权限，在 Ubuntu 与 Windows 的 Python 3.11／3.13 矩阵上运行以下检查。
 
 - **日常 PR 检查（`base != main`）**：运行 `mypy`、`scripts/verify_toolkit.py`、`scripts/check_protocols.py` 及 `tests/`、`tests/runtime/` 测试。
-- **发版 PR（`base == main`）**核对工具包和 CLI 的正式版本声明（`--stable-only`，禁止预发布版本进入 `main`）及更新记录，并运行源码检查与测试。涉及 CLI 包内容、构建或验收流程时，再构建直接 wheel、sdist 与由 sdist 生成的 wheel，并跨平台隔离验收。
+- **发版 PR（`base == main`）**核对工具包和 CLI 的正式版本声明（`--stable-only`，禁止预发布版本进入 `main`）及更新记录，并运行源码检查与测试。涉及 CLI 包内容、构建或验收流程时，再构建直接 wheel、sdist 与由 sdist 生成的 wheel，并跨平台隔离验收。打包输入包括 `toolkit.json`、`scripts/build_core.py` 和正式知识库。仅改资源清单或一份隐藏模板也会触发打包验收。
 - **手动与定时检查**运行源码检查、测试和隔离包验收。定时检查在 `origin/dev` 过去 24 小时有提交时检出 `dev`。
 
 `PR checks` 汇总 PR 的四组平台检查。四组均成功时，`PR checks` 才通过。

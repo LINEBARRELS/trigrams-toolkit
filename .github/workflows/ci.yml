@@ -52,7 +52,10 @@ jobs:
             $packagePaths = @(
               'src', 'pyproject.toml', 'MANIFEST.in', 'setup.cfg',
               'README.md', 'docs/pypi-readme.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md',
-              'tasks.py', 'scripts/check_package.py', '.github/workflows'
+              'toolkit.json', 'docs/knowledge/resources.json', 'docs/knowledge/principles',
+              'docs/knowledge/judgements', 'docs/knowledge/workbooks',
+              'tasks.py', 'scripts/build_core.py', 'scripts/check_package.py',
+              'scripts/core_skills.py', '.github/workflows'
             )
             $changed = git diff --name-only 'HEAD^1' HEAD -- $packagePaths
             if ($LASTEXITCODE -ne 0) { throw 'Cannot inspect CLI package inputs' }
@@ -90,6 +93,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.check-changes.outputs.target_ref }}
+          fetch-depth: 0
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python }}

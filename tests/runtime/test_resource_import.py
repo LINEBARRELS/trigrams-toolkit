@@ -67,6 +67,74 @@ class PrincipleImportCliTests(RuntimeCase):
         self.assertIn(result["resourceId"], self.cli("validate")["resourceIds"])
         self.assertEqual(set(self.cli("validate")["checkedSources"]), {str(self.core), str(self.project / "docs")})
 
+    def test_checkout_import_replaces_only_the_owned_entry_and_keeps_the_manifest(self) -> None:
+        library = self.toolkit_checkout(self.project)
+        index = library / "resources.json"
+        before = index.read_bytes(), index.stat().st_mtime_ns
+        expected = "core:principle:design/use-evidence"
+        source = self.draft()
+        result = self.import_draft(source)
+        self.assertEqual(result, {"resourceId": expected, "entryPath": str(self.entry), "operation": "created"})
+        self.assertEqual(self.cli("locate", "design/use-evidence"),
+                         {"resourceId": expected, "entryPath": str(self.entry)})
+        self.assertEqual(self.cli("load", expected)["resources"][0]["content"], DRAFT.decode())
+        self.assertEqual(self.import_draft(source, ok=False)["error"]["code"], "resource_conflict")
+        source.write_bytes(b"---\ndescription: Bad.\njudgementBranches: [{judgement: missing, branchId: a}]\n---\nBody.")
+        self.assertEqual(self.import_draft(source, "--replace", ok=False)["error"]["code"], "invalid_reference")
+        self.assertEqual(self.entry.read_bytes(), DRAFT)
+        source.write_bytes(DRAFT + b"Updated.\n")
+        self.assertEqual(self.import_draft(source, "--replace")["operation"], "updated")
+        self.assertEqual(self.cli("load", expected)["resources"][0]["content"], source.read_text())
+        self.assertEqual(self.cli("validate")["checkedSources"], [str(library)])
+        self.assertEqual((index.read_bytes(), index.stat().st_mtime_ns), before)
+        self.assertFalse(self.declaration.exists())
+        self.assertFalse((self.core / "principles/design").exists())
+
+    def test_invalid_checkout_declarations_never_fall_back_or_publish(self) -> None:
+        source = self.draft()
+        index = self.toolkit_checkout(self.project) / "resources.json"
+        manifest = json.loads(index.read_bytes())
+        cases = ((b"{", "invalid_json"),
+                 (json.dumps({**manifest, "source": "project"}).encode(), "identity_conflict"),
+                 (json.dumps({**manifest, "resourceRoots": ["principles"]}).encode(), "invalid_schema"))
+        for raw, code in cases:
+            with self.subTest(code=code):
+                index.write_bytes(raw)
+                self.assertEqual(self.import_draft(source, ok=False)["error"]["code"], code)
+                self.assertEqual(index.read_bytes(), raw)
+                self.assertFalse(self.declaration.exists())
+                self.assertFalse(self.entry.exists())
+
+    def test_ordinary_project_with_a_core_named_file_keeps_project_identity(self) -> None:
+        shadow = self.project / "docs/knowledge/resources.json"
+        write_json(shadow, json.loads((self.core / "resources.json").read_bytes()))
+        before = shadow.read_bytes()
+        result = self.import_draft(self.draft())
+        self.assertEqual(result["resourceId"], "project:principle:design/use-evidence")
+        self.assertEqual(self.cli("locate", result["resourceId"])["entryPath"], str(self.entry))
+        self.assertEqual(shadow.read_bytes(), before)
+        self.assertEqual(self.cli("locate", "research")["entryPath"], str(self.core / "workbooks/research/WORKBOOK.md"))
+
+    def test_packaged_core_cannot_become_an_import_destination(self) -> None:
+        for cwd in (self.core, self.core.parents[2]):
+            failure = self.cli("import-principle", str(self.draft()), "--scope", "design", "--name", "use-evidence",
+                               cwd=cwd, ok=False)
+            self.assertEqual(failure["error"]["code"], "path_outside_root")
+            self.assertFalse((cwd / "docs").exists())
+
+    def test_located_attachments_outlive_cli_and_broken_includes(self) -> None:
+        workbook = self.core / "workbooks/research/WORKBOOK.md"
+        workbook.write_bytes(b"---\nname: Research\ndescription: Study.\nincludes: [core:workbook:missing]\n---\n")
+        reference = workbook.parent / "references/.ignore"
+        reference.parent.mkdir()
+        reference.write_bytes(b"sample")
+        result = self.cli("locate", "research", "--agent", "claude-code")
+        path = Path(result["entryPath"])
+        self.assertEqual(path, workbook)
+        self.assertTrue(path.is_file())
+        self.assertEqual((path.parent / "references/.ignore").read_bytes(), b"sample")
+        self.assertEqual(self.cli("load", "research", ok=False)["error"]["code"], "invalid_reference")
+
     def test_existing_custom_resources_and_declaration_fields_survive_another_import(self) -> None:
         self.import_draft(self.draft())
         workbook = self.project / "docs/manuals/research/WORKBOOK.md"
@@ -193,7 +261,7 @@ class PrincipleImportCliTests(RuntimeCase):
         self.assertEqual(self.declaration.read_bytes(), before)
 
     def test_judgement_import_checks_the_new_header_before_create_and_replace(self) -> None:
-        definition = self.core / "principles/judgements/boundary/JUDGEMENT.md"
+        definition = self.core / "judgements/boundary/JUDGEMENT.md"
         definition.parent.mkdir(parents=True)
         definition.write_bytes(b"---\nquestion: Which boundary?\nbranches:\n"
                                b"- branchId: isolated\n  when: [External contract]\n---\n")
@@ -234,7 +302,7 @@ class PrincipleImportCliTests(RuntimeCase):
         self.assertFalse(self.declaration.exists())
 
     def test_unrelated_broken_workbook_include_does_not_block_import(self) -> None:
-        workbook = self.core / "workbook/workbooks/research/WORKBOOK.md"
+        workbook = self.core / "workbooks/research/WORKBOOK.md"
         workbook.write_bytes(b"---\nname: Research\ndescription: Study.\nincludes: [core:workbook:missing]\n---\n")
         self.assertEqual(self.import_draft(self.draft())["operation"], "created")
         self.assertEqual(self.cli("validate", ok=False)["error"]["code"], "invalid_reference")
@@ -303,7 +371,7 @@ class PrincipleImportFailureTests(RuntimeCase):
         self.assertEqual(self.entry.read_bytes(), competing)
 
     def test_branch_removed_during_publication_reports_the_actual_discovery_failure(self) -> None:
-        definition = self.core / "principles/judgements/style/JUDGEMENT.md"
+        definition = self.core / "judgements/style/JUDGEMENT.md"
         definition.parent.mkdir(parents=True)
         original = b"---\nquestion: Which?\nbranches: [{branchId: pure, when: [Replay]}]\n---\n"
         definition.write_bytes(original)

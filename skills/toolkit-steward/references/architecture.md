@@ -4,7 +4,7 @@
 
 Agent 根据用户目标和项目约定开展工作。已有 Spec 写清预期行为和验收条件时，可直接实施并验证，无需先创建 Plan。
 
-全局 Skill 可独立于项目接入使用。例如，安装 `handbook` 和对应的核心 Skill 后，即使项目没有装配记录，也能用 `principles` 查阅全局原则，或用 `workbook` 加载工作方法。
+只安装 CLI 即可用 `handbook` 查阅核心资料。核心 Skill 可装在项目内或全局。即使项目没有装配记录，也能用已安装的 `principles` 查阅原则，或用 `workbook` 加载工作方法。
 
 项目接入后，`.agents/harness.json` 记录目标宿主、已启用的扩展和受管文件基线。项目文档与目录按需维护。接手工作时先看项目入口，具体环境是否就绪按实际配置和资源核实。
 
@@ -26,7 +26,7 @@ Plan 将目标分为可独立验收的交付单元（Stub）。创建 Plan 时�
 ## 3. 原则与工作方法
 
 - **原则**按 `principles/<scope>/<name>/PRINCIPLE.md` 组织，完整 ID 为 `<source>:principle:<scope>/<name>`。头部 `description` 说明适用场景。
-- **场景判断**由全局 `principles` Skill 在 `judgements/<name>/JUDGEMENT.md` 定义。各来源的条件原则通过 `judgementBranches` 引用 `{judgement, branchId}`。查询时，`handbook list --kind principle` 在 `judgements[]` 中列出问题及跨分类候选。
+- **场景判断**在核心资料库的 `judgements/<name>/JUDGEMENT.md` 定义。各来源的条件原则通过 `judgementBranches` 引用 `{judgement, branchId}`。查询时，`handbook list --kind principle` 在 `judgements[]` 中列出问题及跨分类候选。
 - **工作方法**通过 `includes` 声明必读的 workbook、principle 或 judgement。只有 workbook 递归加载显式依赖。
 
 按场景查阅适用的原则正文。不同来源的要求冲突时，对照适用条件说明分歧与影响，不能按目录顺序决定优先级。
@@ -46,10 +46,12 @@ Plan 将目标分为可独立验收的交付单元（Stub）。创建 Plan 时�
 
 | 来源 | 安装与读取方式 |
 | --- | --- |
-| 核心 Skill | Vercel skills 全局安装。核心原则与场景判断随 `principles` 分发，工作方法随 `workbook` 分发 |
-| CLI 包 | Python 包 `trigrams-toolkit` 提供四个命令、协议与核心类型 |
-| 外部依赖 | 首次装配、增补或同步时，`harness-install install apply` 为目标宿主补齐全局 `answer-me-with-html` 与 `smell-check` |
+| 核心 Skill | Vercel skills 安装到项目或全局。`principles` 和 `workbook` 保留旧 CLI 使用的兼容材料 |
+| CLI 包 | Python 包 `trigrams-toolkit` 提供四个命令、协议、核心类型和 core 资料 |
+| 外部依赖 | 首次装配、增补或同步时，`harness-install install apply` 按[预览选定的范围](deployment.md#装配时的依赖范围)补齐 `answer-me-with-html` 与 `smell-check` |
 | 项目扩展 | Vercel skills 将扩展 Skill 安装到项目。`harness-install` 将接入 Skill 的 `assets/` 装配到 `.agents/extensions/<extension>/` |
 | 项目自建资料 | 项目通过 `docs/resources.json` 声明自建资料目录 |
 
-`handbook` 从目标宿主的全局核心 Skill、已启用的项目快照和自建资料目录发现资源。更新扩展 Skill 后，项目继续使用原快照，直到显式预览并应用同步。
+`handbook` 每次只读取一个 core 来源。目标是工具包自身时，使用该工作树的 `toolkit.json` 声明的正式知识库。其他项目使用 CLI 包内的 core，源码或可编辑安装读取 CLI 所在源码树的正式知识库。Skill 的安装位置不影响选源。
+
+`handbook` 同时读取已启用的扩展快照和项目自建资料。更新扩展 Skill 后，项目继续使用原快照，直到显式预览并应用同步。

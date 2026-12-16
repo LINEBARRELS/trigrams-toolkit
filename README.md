@@ -19,24 +19,31 @@
 
 ## 快速开始
 
-准备好 `uv`、Python 3.11+ 和用于运行 `npx` 的 Node.js。
+### 安装 CLI
 
-### 安装全局工具
+准备好 `uv` 和 Python 3.11+。CLI 包自带核心资料，安装后即可查阅。
 
 ```sh
-# 安装或升级 CLI
 uv tool install -U trigrams-toolkit
-
-# 全局安装核心 Skill
-npx skills add LINEBARRELS/trigrams-toolkit/skills --skill '*' -g
+handbook list --kind workbook
 ```
+
+### 为 Agent 安装核心 Skill
+
+准备好能运行 `npx` 的 Node.js。在目标项目根运行以下命令，仅为该项目安装 Skill。
+
+```sh
+npx skills add LINEBARRELS/trigrams-toolkit/skills --skill '*'
+```
+
+如需跨项目使用，在命令末尾加 `-g` 全局安装。已有项目可直接升级 CLI，继续使用原有 Skill、资料 ID 和扩展快照。详见[安装与升级](docs/getting-started.md#目标安装与项目接入)。
 
 ### 接入目标项目
 
 在项目目录中打开 Agent，告诉它你希望保留什么、补齐什么。
 
 ```text
-请用 toolkit-steward 帮我接入 Trigrams toolkit。
+请用 toolkit-steward 帮我接入 Trigrams toolkit，依赖 Skill 只装在项目内。
 先看看现有的目录、项目文档和开发约定，告诉我还缺什么。
 保留已有内容，按需补齐配置和文档入口，让后续工作能找到相关设计与规则。
 ```
@@ -91,9 +98,9 @@ npx skills add LINEBARRELS/trigrams-toolkit/skills --skill '*' -g
 
 | 资料 | 用途 | 仓库中的例子 |
 | --- | --- | --- |
-| **principle** | 提供判断标准和适用条件 | [什么时候值得引入一层抽象？](skills/principles/principles/programming-design-abstraction/require-a-concrete-reason-for-abstraction/PRINCIPLE.md) |
-| **judgement** | 根据当前场景筛选可能适用的原则 | [这次修改沿用已有模块边界，还是要重新划分职责？](skills/principles/judgements/codebase-change-strategy/JUDGEMENT.md) |
-| **workbook** | 记录一类工作的做法、交接要求和验收标准 | [如何从 Git 历史整理关键变更？](skills/workbook/workbooks/git-history/WORKBOOK.md) |
+| **principle** | 提供判断标准和适用条件 | [什么时候值得引入一层抽象？](docs/knowledge/principles/programming-design-abstraction/require-a-concrete-reason-for-abstraction/PRINCIPLE.md) |
+| **judgement** | 根据当前场景筛选可能适用的原则 | [这次修改沿用已有模块边界，还是要重新划分职责？](docs/knowledge/judgements/codebase-change-strategy/JUDGEMENT.md) |
+| **workbook** | 记录一类工作的做法、交接要求和验收标准 | [如何从 Git 历史整理关键变更？](docs/knowledge/workbooks/git-history/WORKBOOK.md) |
 
 例如，审查偏好设置的实现时，可以让 Agent 针对一个具体选择给出判断。
 
@@ -103,7 +110,7 @@ npx skills add LINEBARRELS/trigrams-toolkit/skills --skill '*' -g
 对照实际调用方和项目现有的配置模块，说明保留或移除它各有什么代价。
 ```
 
-编程以外的工作也能这样积累经验。比如，博物馆试行新导览路线后，可以把现场验证过的做法整理成[项目 workbook](skills/workbook/workbooks/meta/WORKBOOK.md)。下次换一位负责人带队，也知道该怎样核对志愿者排班、记录拥堵点，以及根据哪些反馈决定是否扩大试行范围。
+编程以外的工作也能这样积累经验。比如，博物馆试行新导览路线后，可以把现场验证过的做法整理成[项目 workbook](docs/knowledge/workbooks/meta/WORKBOOK.md)。下次换一位负责人带队，也知道该怎样核对志愿者排班、记录拥堵点，以及根据哪些反馈决定是否扩大试行范围。
 
 ## Core Skill
 

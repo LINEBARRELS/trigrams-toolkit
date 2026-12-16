@@ -14,6 +14,8 @@ import sys
 import tomllib
 from typing import Final
 
+from scripts.core_skills import CORE_MANIFEST, SKILL_MANIFEST, skill_manifest, sync_core_skills, unlinked
+
 ROOT = Path(__file__).resolve().parent
 DIST_DIR = ROOT / "dist"
 DIRECT_WHEEL_DIR = ROOT / ".tmp/direct-wheel"
@@ -74,6 +76,20 @@ def _cmd_check(_args: argparse.Namespace) -> None:
     _run([sys.executable, "-m", "mypy"])
 
 
+# @plan-stub handbook-core-distribution-S05
+def _cmd_sync_core_skills(_args: argparse.Namespace) -> None:
+    from trigrams_toolkit.handbook.source_catalog import validate_source_catalog
+    from trigrams_toolkit.shared.errors import ProtocolError
+
+    try:
+        validate_source_catalog(ROOT)
+        updated = sync_core_skills(ROOT)
+    except (ProtocolError, OSError, ValueError, KeyError) as error:
+        print(json.dumps({"ok": False, "error": str(error)}, ensure_ascii=False))
+        raise SystemExit(1) from error
+    print(json.dumps({"ok": True, "updated": updated}, ensure_ascii=False))
+
+
 def _declared_manifests(toolkit: dict) -> list[str]:
     manifests: list[str] = []
     core_manifest = toolkit.get("core", {}).get("manifest")
@@ -109,6 +125,7 @@ def _update_pyproject_version(text: str, version: str) -> str:
     return updated
 
 
+# @plan-stub handbook-core-distribution-S05
 def bump_version(
     root: Path,
     version: str,
@@ -133,9 +150,18 @@ def bump_version(
             staged[relative] = updated
     else:
         toolkit = json.loads((root / "toolkit.json").read_text(encoding="utf-8"))
+        if toolkit.get("core", {}).get("manifest") != CORE_MANIFEST:
+            raise ValueError(f"Expected toolkit core manifest: {CORE_MANIFEST}")
         for relative in ("toolkit.json", *_declared_manifests(toolkit)):
-            path = root / relative
+            path = unlinked(root / relative)
             data = toolkit if relative == "toolkit.json" else json.loads(path.read_text(encoding="utf-8"))
+            if relative == CORE_MANIFEST:
+                if unlinked(root / SKILL_MANIFEST).read_bytes() != skill_manifest(data):
+                    raise ValueError(f"Review {SKILL_MANIFEST} and run sync-core-skills before bumping the version")
+                if data.get("version") == version:
+                    unchanged.append(SKILL_MANIFEST)
+                else:
+                    staged[SKILL_MANIFEST] = skill_manifest({**data, "version": version}).decode("utf-8")
             if data.get("version") == version:
                 unchanged.append(relative)
             else:
@@ -166,6 +192,7 @@ def bump_version(
     }
 
 
+# @plan-stub handbook-core-distribution-S05
 def check_release_metadata(
     root: Path = ROOT,
     *,
@@ -187,6 +214,8 @@ def check_release_metadata(
         toolkit = json.loads((root / version_file).read_text(encoding="utf-8"))
         package, version = toolkit.get("name"), str(toolkit.get("version"))
         checked = [version_file]
+        if toolkit.get("core", {}).get("manifest") != CORE_MANIFEST:
+            issues.append(f"Expected toolkit core manifest: {CORE_MANIFEST}")
         for relative in _declared_manifests(toolkit):
             path = root / relative
             checked.append(relative)
@@ -196,6 +225,13 @@ def check_release_metadata(
             data = json.loads(path.read_text(encoding="utf-8"))
             if data.get("version") != version:
                 issues.append(f"{relative} version {data.get('version')!r} != {version!r}.")
+            if relative == CORE_MANIFEST:
+                checked.append(SKILL_MANIFEST)
+                try:
+                    if unlinked(root / SKILL_MANIFEST).read_bytes() != skill_manifest(data):
+                        issues.append(f"{SKILL_MANIFEST} differs from {CORE_MANIFEST}.")
+                except (OSError, ValueError) as error:
+                    issues.append(str(error))
 
     expected_tag = RELEASE_TAG_PREFIXES[target] + version
     valid_version = is_valid_version(version, target)
@@ -260,7 +296,10 @@ def _cmd_test(_args: argparse.Namespace) -> None:
     _run([sys.executable, "-m", "unittest", "discover", "-s", "tests/runtime", "-v"])
 
 
+# @plan-stub handbook-core-distribution-S02
 def _cmd_build(args: argparse.Namespace) -> None:
+    from scripts.check_package import verify_contents
+
     for path in (DIST_DIR, DIRECT_WHEEL_DIR, ROOT / ".tmp/build", ROOT / "src/trigrams_toolkit.egg-info"):
         if path.exists():
             shutil.rmtree(path)
@@ -268,7 +307,8 @@ def _cmd_build(args: argparse.Namespace) -> None:
     if not args.no_direct_wheel:
         _run([sys.executable, "-m", "build", "--wheel", *installer, "--outdir", str(DIRECT_WHEEL_DIR)])
     _run([sys.executable, "-m", "build", *installer, "--outdir", str(DIST_DIR)])
-    _, sdist, wheel, _ = _expected_artifacts()
+    _, sdist, wheel, direct_wheel = _require_dist_artifacts()
+    verify_contents(wheel, sdist, None if args.no_direct_wheel else direct_wheel)
     print(f"Built release artifacts in {DIST_DIR}:")
     print(f"  - {sdist.name}")
     print(f"  - {wheel.name}")
@@ -345,6 +385,7 @@ def _parser() -> argparse.ArgumentParser:
     )
     sub = parser.add_subparsers(dest="task", required=True)
     sub.add_parser("check", help="Run verify_toolkit, check_protocols and mypy.")
+    sub.add_parser("sync-core-skills", help="Regenerate core Skill files for older CLI releases.")
     bump = sub.add_parser(
         "bump",
         help="Update the toolkit manifests or CLI package version.",
@@ -384,6 +425,7 @@ def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     handlers = {
         "check": _cmd_check,
+        "sync-core-skills": _cmd_sync_core_skills,
         "bump": _cmd_bump,
         "setup-hooks": _cmd_setup_hooks,
         "check-release": _cmd_check_release,

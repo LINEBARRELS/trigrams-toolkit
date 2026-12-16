@@ -18,6 +18,12 @@
       "usage": "load ID [ID ...]"
     },
     {
+      "name": "locate",
+      "mutation": false,
+      "usage": "locate ID",
+      "output": "urn:harness:guides#/$defs/guideLocation"
+    },
+    {
       "name": "validate",
       "mutation": false,
       "usage": "validate"

@@ -22,10 +22,13 @@ class SourceCatalogTests(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory(prefix="source-catalog-", dir=ROOT / ".tmp")
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name).resolve()
-        for name in ("skills", "extensions", "src/trigrams_toolkit/resources/state"):
+        for name in ("docs/knowledge", "extensions", "src/trigrams_toolkit/resources/state"):
             shutil.copytree(ROOT / name, self.root / name, ignore=shutil.ignore_patterns("__pycache__"))
+        entry = Path("src/trigrams_toolkit/handbook/cli.py")
+        (self.root / entry.parent).mkdir()
+        shutil.copy2(ROOT / entry, self.root / entry)
         shutil.copy2(ROOT / "toolkit.json", self.root / "toolkit.json")
-        self.manifest = self.root / "skills/resources.json"
+        self.manifest = self.root / "docs/knowledge/resources.json"
 
     def packages(self):
         return source_packages(self.root, SchemaCatalog(schema_paths()))
@@ -33,7 +36,7 @@ class SourceCatalogTests(unittest.TestCase):
     def test_document_changes_need_no_generated_declarations(self):
         declaration = self.manifest.read_bytes()
         before = validate_source_catalog(self.root)
-        path = self.root / "skills/workbook/SKILL.md"
+        path = self.root / "docs/knowledge/workbooks/project-setup/WORKBOOK.md"
         path.write_bytes(path.read_bytes() + b"\nFixture source update.\n")
         result = validate_source_catalog(self.root)
         self.assertEqual(result, before)
@@ -97,15 +100,10 @@ class SourceCatalogTests(unittest.TestCase):
         self.assertEqual(target.read_bytes(), before)
 
     def test_source_validation_accepts_one_populated_branch_and_rejects_dangling_refs(self):
-        judgement_root = "principles/judgements"
-        declaration = json.loads(self.manifest.read_text(encoding="utf-8"))
-        if judgement_root not in declaration["resourceRoots"]:
-            declaration["resourceRoots"].append(judgement_root)
-            self.manifest.write_text(json.dumps(declaration), encoding="utf-8")
-        path = self.root / "skills" / judgement_root / "fixture" / "JUDGEMENT.md"
+        path = self.root / "docs/knowledge/judgements/fixture/JUDGEMENT.md"
         path.parent.mkdir(parents=True)
         path.write_text("---\nquestion: Where?\nbranches:\n- branchId: one\n  when: [Here]\n---\n", encoding="utf-8")
-        rule = self.root / "skills/principles/principles/fixture/rule/PRINCIPLE.md"
+        rule = self.root / "docs/knowledge/principles/fixture/rule/PRINCIPLE.md"
         rule.parent.mkdir(parents=True)
         header = "---\ndescription: Rule.\njudgementBranches:\n- judgement: fixture\n  branchId: one\n---\n"
         rule.write_text(header, encoding="utf-8")

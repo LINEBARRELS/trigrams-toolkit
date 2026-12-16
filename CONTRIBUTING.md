@@ -28,7 +28,8 @@
 1. 阅读根目录 [AGENTS.md](AGENTS.md) 与改动范围内的 Skill、脚本手册。
 2. 运行 `python tasks.py setup-hooks`，启用本地 `.githooks/` 保护钩子。
 3. 从 `dev` 创建围绕单一目的的分支；Agent 创建的分支使用 `codex/` 前缀。
-4. 在维护源修改内容，同步更新用户能看到的说明。
+4. 在[唯一维护源](docs/maintenance.md#唯一维护源)修改内容，同步更新用户能看到的说明。
+   修改 `docs/knowledge/` 中的核心资料或附件后，运行 `python tasks.py sync-core-skills`。将生成的旧 CLI 兼容材料与原文一同提交。
 5. 运行与行为变化对应的检查，并在 PR 中记录命令、结果和未验证范围。
 6. 提交目标为 `dev` 的 PR，说明问题、结果、影响范围与升级影响。
 
@@ -36,6 +37,7 @@
 | --- | --- |
 | README、说明与配图 | 校对本地链接和图片；检查浅色、深色与窄屏可读性 |
 | Skill、模板或安装资源 | 资源校验、资料加载及受影响的项目材料验证 |
+| 核心资料与附件 | 核对兼容材料，验证源码加载、两种 wheel 与 sdist 中的文件及相对引用 |
 | CLI 包 | 核对 Python 类型、业务行为和协议。涉及运行材料时执行隔离包验收 |
 | 校验与发布脚本 | 对应行为测试，以及源码和隔离包校验 |
 | Project State | Python 类型、身份／锁／路径行为测试、Skill 示例与标准入口验收 |
@@ -50,7 +52,7 @@
 - **纳入版本管理**：`.project-state/state.json` 仅保存逻辑实体身份、相对路径提示与关系，与文稿 YAML 头中的 `artifact-id` 配对生效，启用后应随文稿正常提交。
 - **始终忽略运行锁与回滚状态**：`.project-state/*.lock.sqlite*`、`**/.plan.lock`、`.harness/`（含带本机绝对路径的 `receipt.json` 与备份）及 `.harness-archive/` 属于运行期与本机恢复产物，严禁提交。
 - **本仓忽略本地 dogfooding 装配产物**：通过 Vercel skills 与 `harness-install` 在本仓本地装回的 `.agents/skills/`、`.agents/extensions/`、`.agents/harness.json`、`.claude/`、`.codex/`、`.pi/` 与 `skills-lock.json` 仅用于本地开发环境，不纳入本仓版本控制——既避免污染 Vercel skills 的仓库发现路径，也避免与 `extensions/` 形成双份副本或把单一宿主偏好锁死在公共仓库中。
-- **普通使用方项目**：接入 Trigrams toolkit 的业务仓库按 [project-setup `.gitignore` 模板](skills/workbook/workbooks/project-setup/assets/templates/.gitignore) 配置；业务项目通常应提交 `.agents/harness.json` 与 `.agents/extensions/` 快照以锁定团队扩展版本，仅忽略运行锁、回滚目录与本地 Skill 安装目录。
+- **普通使用方项目**按 [project-setup `.gitignore` 模板](docs/knowledge/workbooks/project-setup/assets/templates/.gitignore) 配置。业务项目通常应提交 `.agents/harness.json` 与 `.agents/extensions/` 快照以锁定团队扩展版本，仅忽略运行锁、回滚目录与本地 Skill 安装目录。
 
 ## 审核与合并
 

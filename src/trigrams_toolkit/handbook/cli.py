@@ -26,11 +26,13 @@ class Parser(argparse.ArgumentParser):
         raise ProtocolError("invalid_arguments", message)
 
 
+# @plan-stub handbook-core-distribution-S03
 def _agent_option(parser: Parser) -> None:
     parser.add_argument("--agent", choices=AGENTS, default=argparse.SUPPRESS,
-                        help="Vercel skills agent for global core resources; defaults to the project installation or codex.")
+                        help="Host agent for compatibility. The core library is independent of the agent.")
 
 
+# @plan-stub handbook-core-distribution-S03
 def _parser() -> Parser:
     parser = Parser(prog="handbook", description=__doc__,
                     formatter_class=HelpFormatter)
@@ -40,6 +42,7 @@ def _parser() -> Parser:
     descriptions = {"scopes": "List visible scopes. Judgement scopes come from their referring principles.",
                     "list": "List candidate resources and group conditional principles by judgement.",
                     "load": "Return resource IDs and full content, following workbook includes.",
+                    "locate": "Return one resourceId and absolute entryPath without following includes.",
                     "validate": "Check guide layout, headers, identities, includes and judgement branch references.",
                     "import-principle": "Import an approved draft into the project principle library."}
     for command, description in descriptions.items():
@@ -55,6 +58,8 @@ def _parser() -> Parser:
         if command == "load":
             child.add_argument("id", nargs="+", metavar="ID",
                                help="Full guide IDs or unique short names (scope/principle for principles).")
+        if command == "locate":
+            child.add_argument("id", metavar="ID", help="Full guide ID or unique short name.")
         if command == "import-principle":
             child.add_argument("file", type=Path, metavar="FILE", help="Approved UTF-8 draft; relative to the project root.")
             child.add_argument("--scope", required=True, help="Principle scope, using lowercase hyphenated tokens.")
@@ -66,15 +71,14 @@ def _parser() -> Parser:
     return parser
 
 
-
+# @plan-stub handbook-core-distribution-S03
 def _catalog(root: Path, args: argparse.Namespace) -> GuideCatalog:
     schemas = SchemaCatalog(schema_paths())
     packages = sources_for_project(root, schemas, getattr(args, "agent", None))
-    require(bool(packages), "missing_capability",
-            "No guide sources are available. Install global principles and workbook Skills for the selected agent.")
     return GuideCatalog.discover(list(packages.values()), root, schemas)
 
 
+# @plan-stub handbook-core-distribution-S03
 def _dispatch(args: argparse.Namespace, root: Path) -> dict:
     if args.command == "import-principle":
         schemas = SchemaCatalog(schema_paths())
@@ -88,6 +92,8 @@ def _dispatch(args: argparse.Namespace, root: Path) -> dict:
         return catalog.list(args.kind, args.scope)
     if args.command == "load":
         return catalog.load(args.id)
+    if args.command == "locate":
+        return catalog.locate(args.id)
     return catalog.validate()
 
 

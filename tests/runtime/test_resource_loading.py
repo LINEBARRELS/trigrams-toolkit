@@ -38,6 +38,17 @@ class GuideCliTests(RuntimeCase):
         self.assertEqual(code, 0, output)
         self.assertEqual(len(output["resourceIds"]), 3)
 
+    def test_locate_uses_one_identity_and_never_expands_includes(self) -> None:
+        self.guide("research", "workbook", {"includes": ["core:workbook:missing"]})
+        identity = "core:workbook:research"
+        expected = {"resourceId": identity, "entryPath": str(self.package / "guides/research/WORKBOOK.md")}
+        self.schemas.validate("urn:harness:guides#/$defs/guideLocation", expected)
+        self.assertEqual(self.cli("locate", "research"), (0, expected))
+        self.assertEqual(self.cli("locate", identity), (0, expected))
+        self.assertEqual(self.cli("locate", "absent"), self.cli("load", "absent"))
+        for args in ((), ("research", identity)):
+            self.assertEqual(self.cli("locate", *args)[1]["error"]["code"], "invalid_arguments")
+
     def test_list_accepts_multiple_values_per_scope_option(self) -> None:
         self.guide("review", "workbook")
         self.refresh()
@@ -88,6 +99,7 @@ class GuideCliTests(RuntimeCase):
         self.assertNotIn("resources", output)
         candidates = output["error"]["conflicts"]
         self.assertEqual(candidates, ["aaa:workbook:research", "core:workbook:research"])
+        self.assertEqual(self.cli("locate", "research"), (code, output))
         code, output = self.cli("load", *candidates)
         self.assertEqual(code, 0, output)
         self.assertEqual([item["resourceId"] for item in output["resources"]],

@@ -43,5 +43,5 @@ metadata:
      --md-out ".tmp/axiomatic-audit/<scope>-matrix.md"
    ```
    结果：脚本输出总体评级（`uncoupled` / `decoupled` / `coupled`）、仅显式 `D` 视图与完整 `D + C` 视图的对比、重排后的行列顺序、强连通耦合环（SCC）、越界上三角边与欠定/冗余诊断。
-5. 阅读[报告模板与输出约定](references/report-template.md)，结合求解结果与源码证据编写草稿，调用全局 `answer-me-with-html` Skill 渲染单页 HTML 报告。渲染时应附加 `--no-open`，并通过 `-o` 将报告写入项目根 `.tmp/axiomatic-audit/<YYYYMMDD-HHMM>-<scope>.html`。
+5. 阅读[报告模板与输出约定](references/report-template.md)，结合求解结果与源码证据编写草稿，调用项目内或全局安装的 `answer-me-with-html` Skill 渲染单页 HTML 报告。渲染时应附加 `--no-open`，并通过 `-o` 将报告写入项目根 `.tmp/axiomatic-audit/<YYYYMMDD-HHMM>-<scope>.html`。
 6. 在终端回复精简总结：耦合评级、显式与完整视图差异、关键耦合环及核心漂移项，并在末尾附上生成报告的可点击路径链接。不应把完整草稿粘贴到终端。

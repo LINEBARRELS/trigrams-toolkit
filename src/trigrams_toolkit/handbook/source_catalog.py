@@ -3,47 +3,48 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from trigrams_toolkit.shared.errors import require
-from .guides import GuideCatalog
-from .package import ProviderPackage, resource_paths
-from trigrams_toolkit.shared.paths import confined
 from trigrams_toolkit.resources import resource_path, schema_paths
+from trigrams_toolkit.shared.errors import ProtocolError, require
+from trigrams_toolkit.shared.paths import confined
 from trigrams_toolkit.shared.schema import SchemaCatalog
 from trigrams_toolkit.shared.serialization import read_json
+from .core import toolkit_core_declaration
+from .guides import GuideCatalog
+from .package import ProviderPackage, manifest_owner, resource_paths
 from .sources import ProviderSource
 
 
+# @plan-stub handbook-core-distribution-S03
 def source_packages(toolkit: Path, schemas: SchemaCatalog) -> list[ProviderPackage]:
     """Compose source-only declarations; core types have one contract authority."""
     toolkit = toolkit.resolve()
+    core = toolkit_core_declaration(toolkit, schemas)
+    if core is None:
+        raise ProtocolError("invalid_schema", f"Expected a toolkit checkout: {toolkit}")
+    types = read_json(resource_path("state/core-types.json"))
+    typed = {**core.manifest, "artifactTypes": types["artifactTypes"], "relationTypes": types["relationTypes"]}
+    schemas.validate("urn:harness:guides#/$defs/resourceManifest", typed)
+    packages = [ProviderPackage(core.root, typed, core.package().sources)]
     manifest = read_json(toolkit / "toolkit.json")
-    components = [("core", manifest["core"]), *manifest.get("extensions", {}).items()]
-    packages = []
-    for provider, component in components:
+    for provider, component in manifest.get("extensions", {}).items():
         relative = component.get("manifest") or component["package"]
         path = confined(toolkit, relative)
         require(not (toolkit / relative).is_symlink(), "path_outside_root",
                 f"Linked resource declaration: {path}")
         declaration = read_json(path)
         require(isinstance(declaration, dict), "invalid_schema", f"Resource declaration must be an object: {path}")
-        owner = declaration.get("source") if provider == "core" else declaration.get("extension")
-        require(owner == provider, "identity_conflict",
+        require(declaration.get("extension") == provider, "identity_conflict",
                 f"Resource declaration differs from toolkit index: {path}")
-        if provider == "core":
-            require(not {"artifactTypes", "relationTypes"} & declaration.keys(), "invalid_schema",
-                    "Core types belong only in resources/state/core-types.json.")
-            types = read_json(resource_path("state/core-types.json"))
-            declaration = {**declaration, "artifactTypes": types["artifactTypes"],
-                           "relationTypes": types["relationTypes"]}
-        schema_id = ("urn:harness:guides#/$defs/resourceManifest" if provider == "core"
-                     else "urn:harness:guides#/$defs/extensionManifest")
-        schemas.validate(schema_id, declaration)
-        for kind in declaration.get("artifactTypes", []) + [item["kind"] for item in declaration.get("relationTypes", [])]:
-            require(kind.split(":")[0] == provider, "invalid_reference", f"Foreign provider type: {kind}")
+        schemas.validate("urn:harness:guides#/$defs/extensionManifest", declaration)
         root = path.parent
         source = ProviderSource(root, "package", resource_paths(root, declaration["resourceRoots"]),
                                 tuple(declaration.get("install", [])))
         packages.append(ProviderPackage(root, declaration, (source,)))
+    for package in packages:
+        declaration = package.manifest
+        owner = manifest_owner(declaration)
+        for kind in declaration.get("artifactTypes", []) + [item["kind"] for item in declaration.get("relationTypes", [])]:
+            require(kind.split(":")[0] == owner, "invalid_reference", f"Foreign provider type: {kind}")
     return packages
 
 

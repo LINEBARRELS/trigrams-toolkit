@@ -7,7 +7,7 @@ artifact-id: artifact_xwOWvbSuDw
 
 四个命令行工具共用 Python 3.11+ 包 `trigrams-toolkit`，通过 Setuptools 打包。PyYAML 读取 YAML，ruamel.yaml 维护正式文稿的 YAML 头。jsonschema 校验 JSON 数据，referencing 解析 JSON Schema 引用。包入口和依赖版本见 [`pyproject.toml`](pyproject.toml)。
 
-CLI 包通过 PyPI 发布，Skill 通过 Vercel skills 分发。`harness-install` 补齐全局 Skill 时按需调用 `npx`。安装方式见[开发与接入](docs/getting-started.md)。
+CLI 包通过 PyPI 发布，携带核心资料。Vercel skills 将 Skill 安装到项目或全局。`harness-install` 按选定范围调用 `npx` 补齐依赖。安装方式见[开发与接入](docs/getting-started.md)。
 
 ## 应用架构
 
@@ -30,7 +30,8 @@ CLI 工具层以 `src/trigrams_toolkit/` 为工程载体。每个命令对应一
 
 - `plan-toolkit` 查看单个 Task 的交接信息时调用 `project-state` 的 `locate_identity`，按 ID 定位 Task 引用的 Spec。
 - `handbook` 和 `project-state` 读取 `harness-install` 维护的 `.agents/harness.json` 和扩展快照，分别发现资料及类型。`project-state` 复用 `handbook` 的扩展声明读取逻辑。
-- `harness-install` 复用 `handbook` 的 `GuideCatalog` 校验待装配资料及其引用。
+- `handbook` 从[核心资料清单](docs/implementation-specs/handbook.md#资料来源与身份)发现 core。构建从正式知识库收集资料。运行时只使用一个 core 来源。
+- `harness-install` 与 `handbook` 共享 core 来源选择规则，复用 `GuideCatalog` 校验待装配资料及其引用。
 
 ## 关键功能设计
 

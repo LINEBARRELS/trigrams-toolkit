@@ -35,6 +35,13 @@
         },
         "agent": {
           "$ref": "urn:harness:installation#/$defs/agent"
+        },
+        "skillScope": {
+          "type": "string",
+          "enum": [
+            "project",
+            "global"
+          ]
         }
       }
     },

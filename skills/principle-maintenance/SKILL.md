@@ -30,10 +30,12 @@ metadata:
 
 在目标项目根逐条导入已审定的草稿。`FILE` 为草稿路径，`SCOPE` 和 `NAME` 取自已审定的目标身份。
 
+普通项目沿用 `project:principle:<scope>/<name>`。在 Trigrams toolkit 自身的源码仓库维护正式知识库时，用该仓库的可编辑安装，核对目标身份为 `core:principle:<scope>/<name>`。
+
 ```sh
 handbook import-principle FILE --scope SCOPE --name NAME [--replace]
 ```
 
 `--replace` 仅用于修订已有原则。变更身份前先明确迁移方式与旧入口的处理办法。写入失败时，根据 `error.current` 核对实际写入状态，再决定如何重试。
 
-运行 `handbook validate`，确认 `checkedSources` 包含项目原则来源。交付入库结果、校验结论与待审草稿。
+核对返回的 `resourceId` 与 `entryPath`。运行 `handbook validate`，确认 `checkedSources` 包含目标来源目录。交付入库结果、校验结论与待审草稿。
