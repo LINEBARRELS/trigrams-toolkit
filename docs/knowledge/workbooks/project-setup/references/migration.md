@@ -22,7 +22,7 @@
 
 ## 建议清单与确认
 
-结合核心与已启用扩展的调查结果，在项目根编写 `migration/checklist.md`（按主题拆分时放在 `migration/` 下，编辑前使用 `doc-polish`），用可勾选条目列出：
+结合核心与已启用扩展的调查结果，在项目根编写 `migration/checklist.md`（按主题拆分时放在 `migration/` 下），用可勾选条目列出：
 
 | 清单内容 | 说明 |
 | --- | --- |

@@ -26,7 +26,7 @@ includes:
 | 身份或版本迁移 | 以显式 `resourceId` 或同步索引维持现行引用可达，更新 `toolkit.json` 与版本声明，并核验快照刷新结果 |
 | 结构合规核验 | 执行完整六维扩展结构预期检查与工具链实测，输出可复现的逐项证据（只读核验不修改源码） |
 
-跨能力协同：涉及 `src/trigrams_toolkit/` 或 `tests/` 的 Python 源码重构时，衔接 `core:workbook:programming-development`，按其中的工作节点选读编程原则；验证扩展与目标项目的接入时，对照 `core:workbook:project-setup`；中文文稿遵循 `doc-polish`。
+跨能力协同：涉及 `src/trigrams_toolkit/` 或 `tests/` 的 Python 源码重构时，衔接 `core:workbook:programming-development`，按其中的工作节点选读编程原则；验证扩展与目标项目的接入时，对照 `core:workbook:project-setup`。
 </schedule-rule>
 
 <exec-rule>

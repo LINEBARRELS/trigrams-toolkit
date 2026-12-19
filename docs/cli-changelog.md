@@ -2,6 +2,10 @@
 
 四个 CLI 共用 `trigrams-toolkit` Python 包。版本号以 `pyproject.toml` 为准。
 
+## 0.9.2
+
+- 更新随包交付的[项目接入资料](knowledge/workbooks/project-setup/WORKBOOK.md)与 [Git 关键变更整理流程](knowledge/workbooks/git-history/WORKBOOK.md)。编写项目文档、迁移清单和变更记录时，无需预先加载 `doc-polish`。
+
 ## 0.9.1
 
 从 CLI 0.7.0 升级时，可保留原有全局 Skill。已有项目继续使用原来的资料 ID、扩展快照和在途 Plan。[升级与回退](getting-started.md#存量项目升级与回退)
