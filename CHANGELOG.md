@@ -2,6 +2,12 @@
 
 本页记录工具包版本，版本号以 `toolkit.json` 为准。CLI 版本以 `pyproject.toml` 为准，见 [CLI 更新记录](docs/cli-changelog.md)。
 
+## 0.9.3
+
+- [原则查询](skills/principles/SKILL.md)按任务涉及的分类筛选候选。已知原则 ID 时可直接加载，分类未知时先查看分类清单。
+- [principles](skills/principles/SKILL.md) 按完整 `resourceId` 复用当前上下文中仍适用的正文，包括工作方法随 `includes` 返回的原则，只补读缺少的正文。
+- [玩法设计](extensions/game/skills/extension-setup-game/assets/workbooks/gameplay-design/WORKBOOK.md)按体验或规则分类查询。已有项目更新游戏扩展后，同步扩展快照即可采用新指引。本次无需升级 CLI。
+
 ## 0.9.2
 
 - [doc-polish](skills/doc-polish/SKILL.md) 按用户要求润色、审校或精炼中文技术与产品文档。编写架构、决策、Plan、项目资料、Git 变更记录和游戏设计文档，或维护工具包时，均无需预先加载语言规范。

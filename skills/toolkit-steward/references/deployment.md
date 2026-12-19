@@ -2,7 +2,7 @@
 
 ## 安装 CLI 与 Skill
 
-运行 `uv tool install -U trigrams-toolkit` 从 PyPI 安装或升级 `project-state`、`plan-toolkit`、`handbook` 和 `harness-install`。CLI 包自带 core 资料、Schema 与核心类型。只查阅资料时，直接用 `handbook list` 和 `handbook load <ID>` 即可。
+运行 `uv tool install -U trigrams-toolkit` 从 PyPI 安装或升级 `project-state`、`plan-toolkit`、`handbook` 和 `harness-install`。CLI 包自带 core 资料、Schema 与核心类型。查阅资料时按[资料类型查找候选](contracts.md)，已知 ID 可直接用 `handbook load <ID>`。
 
 按用户选择的范围安装核心 Skill。项目安装命令在目标项目根运行。
 

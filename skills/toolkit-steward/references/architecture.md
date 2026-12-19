@@ -26,8 +26,8 @@ Plan 将目标分为可独立验收的交付单元（Stub）。创建 Plan 时�
 ## 3. 原则与工作方法
 
 - **原则**按 `principles/<scope>/<name>/PRINCIPLE.md` 组织，完整 ID 为 `<source>:principle:<scope>/<name>`。头部 `description` 说明适用场景。
-- **场景判断**在核心资料库的 `judgements/<name>/JUDGEMENT.md` 定义。各来源的条件原则通过 `judgementBranches` 引用 `{judgement, branchId}`。查询时，`handbook list --kind principle` 在 `judgements[]` 中列出问题及跨分类候选。
-- **工作方法**通过 `includes` 声明必读的 workbook、principle 或 judgement。只有 workbook 递归加载显式依赖。
+- **场景判断**在核心资料库的 `judgements/<name>/JUDGEMENT.md` 定义。各来源的条件原则通过 `judgementBranches` 引用 `{judgement, branchId}`。`handbook list --kind principle --scope <分类>` 在 `judgements[]` 中列出命中的问题及跨分类候选。
+- **工作方法**通过 `includes` 声明必读的 workbook、principle 或 judgement。`handbook load` 递归返回这些依赖的正文，按完整 ID 直接复用。
 
 按场景查阅适用的原则正文。不同来源的要求冲突时，对照适用条件说明分歧与影响，不能按目录顺序决定优先级。
 
