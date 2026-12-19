@@ -2,7 +2,7 @@
 name: doc-polish
 metadata:
   harness-toolkit-type: content-loading
-description: 落笔编辑技术类或产品类文档前加载标准语言规范，收敛文稿内的行文表达。
+description: 按用户要求润色中文技术文档或产品文档，精炼行文、统一术语、改善可读性，保留原文事实与意图。适用于文稿润色、语言审校与表达优化任务。
 ---
 
 # doc-polish

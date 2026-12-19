@@ -11,7 +11,7 @@ metadata:
 
 各种文档的保存路径默认使用 `DEVTECH.md`、`docs/ARD.md`、`docs/implementation-specs/` 和 `docs/research/`。
 
-正式文档记录已确定的架构设计；未定方案与设计研讨归入研究目录。动笔编辑文档前使用 `doc-polish`。
+正式文档记录已确定的架构设计；未定方案与设计研讨归入研究目录。
 
 先阅读与本次工作相关的设计文档，结合用户目标和项目现状，明确本次的设计工作内容。再使用 `principles` skill 获取 `programming-design-architecture` scope 下适用于本次设计的原则。
 涉及下列设计问题时，按需补查额外的原则。

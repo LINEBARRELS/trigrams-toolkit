@@ -2,6 +2,11 @@
 
 本页记录工具包版本，版本号以 `toolkit.json` 为准。CLI 版本以 `pyproject.toml` 为准，见 [CLI 更新记录](docs/cli-changelog.md)。
 
+## 0.9.2
+
+- [doc-polish](skills/doc-polish/SKILL.md) 按用户要求润色、审校或精炼中文技术与产品文档。编写架构、决策、Plan、项目资料、Git 变更记录和游戏设计文档，或维护工具包时，均无需预先加载语言规范。
+- 使用新版 CLI 的项目请同步升级至 [CLI 0.9.2](docs/cli-changelog.md#092)。已装配的工具包维护扩展需同步快照才能采用新规则。
+
 ## 0.9.1
 
 建议先升级 [CLI 至 0.9.1](docs/cli-changelog.md#091)，再更新 Skill。已接入项目无需重新装配或同步扩展。若先更新 Skill，请保留全局 `principles` 和 `workbook`，旧 CLI 仍从这两个目录读取资料。[升级与回退](docs/getting-started.md#存量项目升级与回退)
