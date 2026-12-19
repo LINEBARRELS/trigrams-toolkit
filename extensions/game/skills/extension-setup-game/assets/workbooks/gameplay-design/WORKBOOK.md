@@ -26,7 +26,7 @@ includes:
    - 文稿组合依赖整理加载 `record-only-direct-acyclic-spec-dependencies`；
    - 修改共享机制时，在项目根运行 `project-state related <ID> --direction incoming`，加载 `trace-mechanic-changes-through-actual-consumers` 从直接消费者逐层追踪受影响组合。
 2. 按共用[格式与填充规范](references/gameplay-spec.md)及[模板](assets/templates/gameplay-spec.temp.md)，声明本玩法新增的专有术语、实体、状态合法值域、操作标识与共享范围，写明跨步骤成立的状态约束与派生关系。维护状态不变式或派生值时，运行 `handbook load game:principle:gameplay-rules/keep-state-invariants-and-derived-values-consistent`。
-3. 构建 3–5 步的核心内循环（感知机会／触发 → 玩家选择／投入 → 规则裁决 → 状态结算 → 结果反馈并塑造后续决策），绘制 Mermaid 流程图，并按循环步骤就地展开触发输入、状态转移规则（`R-xx`）、失败与边界分支、互动反馈（`F-xx`）。按具体设计问题运行 `handbook list --kind principle` 并从对应 scope 加载条件原则：
+3. 构建 3–5 步的核心内循环（感知机会／触发 → 玩家选择／投入 → 规则裁决 → 状态结算 → 结果反馈并塑造后续决策），绘制 Mermaid 流程图，并按循环步骤就地展开触发输入、状态转移规则（`R-xx`）、失败与边界分支、互动反馈（`F-xx`）。按下列问题选读尚缺的原则。需要查候选时，运行 `handbook list --kind principle --scope <分类>`，涉及两类问题时可同时传入 `gameplay-experience gameplay-rules`：
    - 比较选择代价与信息揭露时机、评估挑战匹配度、重复操作意图、成果识别、高压应对空间、奖惩节奏，或从试玩行为诊断设计偏差时，从 `gameplay-experience` 选取对应原则（`give-choices-understandable-costs-and-consequences`、`reveal-decision-information-at-the-needed-time`、`match-challenge-to-player-readiness`、`give-repeated-actions-an-experience-purpose`、`make-action-outcomes-recognizable`、`preserve-response-options-under-pressure`、`tune-rewards-and-penalties-to-experience-rhythm`、`diagnose-playtest-deviations-from-observed-behavior`）；
    - 归集单次结算与多阶段效果、裁决临界阈值／执行顺序／初始化／重复触发，或对齐操作输入语义与反馈映射时，从 `gameplay-rules` 选取对应原则（`group-complete-effects-by-settlement`、`define-boundaries-that-change-gameplay-rulings`、`align-player-input-and-feedback-with-rules`）。
 4. 按成熟度完成探索或正式设计：

@@ -8,7 +8,7 @@
 | 产品范围与技术约定 | 项目入口指向的 PRODUCT、DEVTECH、ARD 与对应的正式 Spec |
 | 设计取舍与关键变更 | 决策记录、复盘、Git 历史和当时的交付证据 |
 | 架构身份与关系 | 用 `project-state` 查询登记关系，对照文稿头与实际路径 |
-| 可用原则和工作方法 | 用 `handbook list` 查候选，`handbook load` 读正文，`handbook validate` 核对来源 |
+| 可用原则和工作方法 | 原则用 `handbook list --kind principle --scope <分类>`，工作方法用 `handbook list --kind workbook`。已知 ID 可直接用 `handbook load` 读正文，用 `handbook validate` 核对来源 |
 | 安装与资源归属 | `.agents/harness.json` 记录宿主、扩展与文件基线。核对项目快照及 `docs/resources.json` 中的自建资料声明。Vercel skills 管理 Skill 目录与 `skills-lock.json` |
 | 迁移与归档 | 迁移建议查 `migration/checklist.md`，退役文档查项目归档目录，旧运行状态查 `.harness-archive/<批次>/` |
 

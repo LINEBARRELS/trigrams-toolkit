@@ -12,7 +12,7 @@ metadata:
 
 结合项目事实与用户意图，判断哪些经验能跨任务复用。单次实现约定留在设计文档，历史取舍留在决策记录。
 
-用 `handbook scopes --kind principle` 和 `handbook list --kind principle --scope <scope>` 查找相关原则，按需用 `handbook load <ID>` 核对正文。已有原则足以覆盖时，指出适用条目，无需起草。
+用 `handbook list --kind principle --scope <分类> [<分类> ...]` 查找相关原则，分类未知时先查 `handbook scopes --kind principle`。核对正文时复用已读内容，按需用 `handbook load <ID>` 补读。已有原则足以覆盖时，指出适用条目，无需起草。
 
 - 每条原则只回答一个可独立判断的问题，写清适用条件、判断标准、必要理由、例外与来源。
 - 新增时优先复用已有分类，避免重名。修订时沿用原身份，核对实际使用方、在途工作与重验需求。
