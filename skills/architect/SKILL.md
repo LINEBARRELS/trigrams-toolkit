@@ -27,7 +27,7 @@ metadata:
 - **非正式的设计探索**：仅做前期调研、需求展开或方案比选、不维护下方三种正式文档时，读取[非正式设计探索规范](references/design-exploration.md)。
 - **DEVTECH**：项目的正式技术入口总览，维护前读取[DEVTECH 编写规范](references/devtech.md)。
 - **ARD**：依据 DEVTECH 的 `Architecture Layer` 规划 `Module → Feature` 结构，维护前读取[ARD 编写规范](references/ard.md)。
-- **Implementation Spec**：单 Module 及其 Feature 的详细实现设计与渐进式摘要维护，维护前读取[Implementation Spec 编写规范](references/implementation-spec.md)。
+- **Implementation Spec**：单 Module 及其 Feature 的实现契约与源码摘要索引，维护前读取[Implementation Spec 编写规范](references/implementation-spec.md)。
 
 技术术语按适用范围单点维护：模块内术语写入对应 Implementation Spec，跨模块共享时上浮至 DEVTECH 并移除局部重复定义，跨顶层概念同步至 AGENTS.md。直接引用上游规则与术语，不维护多处副本。
 
