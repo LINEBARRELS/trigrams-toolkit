@@ -2,6 +2,12 @@
 
 本页记录工具包版本，版本号以 `toolkit.json` 为准。CLI 版本以 `pyproject.toml` 为准，见 [CLI 更新记录](docs/cli-changelog.md)。
 
+## 0.9.4
+
+- [architect](skills/architect/SKILL.md) 支持在用户明确确认后，直接按已收敛的设计研究结论实施。Implementation Spec 可在编码前定稿，也可在完工后补写实现摘要和源码索引。
+- [to-plan](skills/to-plan/SKILL.md) 可引用用户已确认的研究结论作为当次实施依据。未收敛的草稿仍留在研究目录。
+- [toolkit-steward](skills/toolkit-steward/references/architecture.md) 同步说明何时可直接实施。已有设计依据写清预期行为和验收条件时，可省去单独创建 Plan 的步骤。本次无需升级 CLI。
+
 ## 0.9.3
 
 - [原则查询](skills/principles/SKILL.md)按任务涉及的分类筛选候选。已知原则 ID 时可直接加载，分类未知时先查看分类清单。

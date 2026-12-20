@@ -6,8 +6,8 @@
 
 | 工作目标 | 推荐入口 |
 | --- | --- |
-| 按已有 Spec 实现或修复功能 | 直接实施并验证。需要开发方法时查阅 `core:workbook:programming-development` |
-| 讨论架构、划分模块职责或修订 Spec | `architect` |
+| 按已有设计依据实现或修复功能 | 直接实施并验证。需要开发方法时查阅 `core:workbook:programming-development` |
+| 讨论架构、设计探索、划分模块职责或维护 Spec | `architect` |
 | 为当前判断查找适用原则 | `principles` |
 | 查阅已有工作方法 | 明确指定 `workbook`，加载资料后按用户要求决定是否执行 |
 | 定制项目工作方法 | `core:workbook:meta` |
