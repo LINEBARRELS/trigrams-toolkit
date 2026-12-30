@@ -5,25 +5,26 @@ from pathlib import Path
 from typing import Any
 
 from trigrams_toolkit.project_context import current_project_root, discover_project_root
-from trigrams_toolkit.project_context.paths import confined
+from trigrams_toolkit.project_context.paths import confined, resolve_project_path
 from trigrams_toolkit.shared.errors import ProtocolError, require
 from trigrams_toolkit.shared.files import atomic_write
 from trigrams_toolkit.shared.process_lock import state_lock
 from trigrams_toolkit.shared.state_json import json_bytes
 from .arguments import Invocation
-from .identity import read_declaration
+from .identity import declaration, read_declaration
 from .location import identity_candidates
-from .model import Edge, RegistryState, all_entities, entity_kind, identity_sort_key, validate_record
+from .model import Edge, RegistryState, all_entities, validate_record
 from .providers import provider_types
 from .registration import register
 from .relations import change_relation, effective_relations, validate_relations
+from .search import search
 from .store import read_state
-from .views import LocateResult, entity_view, located_entity_view
+from .views import LocateResult, located_entity_view
 
 
 def locate(project_root: Path, state: RegistryState, identity: str) -> LocateResult:
     entity = next((e for e in all_entities(state) if e["id"] == identity), None)
-    require(entity is not None, "invalid_reference", f"Unregistered identity: {identity}. Use list to find the current identity.")
+    require(entity is not None, "invalid_reference", f"Unregistered identity: {identity}. Use project-state find TEXT.")
     assert entity is not None
     return located_entity_view(project_root, state, entity)
 
@@ -51,17 +52,21 @@ def _validate(project_root: Path, state: RegistryState) -> dict[str, bool]:
     return {"valid": True}
 
 
-def _query(project_root: Path, state: RegistryState, invocation: Invocation) -> dict[str, Any]:
-    if invocation.command == "list":
-        kind = invocation.option("--kind")
-        items = [e for e in all_entities(state) if kind is None or kind == entity_kind(e)
-                 or kind == entity_kind(e).removeprefix("core:") and "kind" not in e or kind == "artifact" and "kind" in e]
-        return {"items": [entity_view(e) for e in sorted(items, key=lambda e: identity_sort_key(e["id"]))]}
+def _query(project_root: Path, state: RegistryState, invocation: Invocation, *, cwd: Path) -> dict[str, Any]:
+    if invocation.command == "summary":
+        return {"modules": len(state["modules"]), "features": len(state["features"]),
+                "artifacts": len(state["artifacts"]), "relations": len(state["relations"])}
+    if invocation.command in ("find", "list"):
+        document_id = None
+        if value := invocation.option("--path"):
+            path = resolve_project_path(project_root, value, cwd=cwd)
+            document_id = declaration(path.read_text(encoding="utf-8"), path, ignore_ownership=True).identity
+        return search(state, invocation, document_id=document_id)
     if invocation.command == "locate":
         return dict(locate(project_root, state, invocation.args[0]))
     if invocation.command == "related":
         identity, direction = invocation.args[0], invocation.option("--direction") or "both"
-        require(any(e["id"] == identity for e in all_entities(state)), "invalid_reference", f"Unregistered identity: {identity}. Use list to find current entities.")
+        require(any(e["id"] == identity for e in all_entities(state)), "invalid_reference", f"Unregistered identity: {identity}. Use project-state find TEXT.")
         edges = [e for e in effective_relations(state) if (direction != "incoming" and e["from"] == identity)
                  or (direction != "outgoing" and e["to"] == identity)]
         ids = {e[key] for e in edges for key in ("from", "to")} - {identity}
@@ -74,7 +79,7 @@ def execute(invocation: Invocation, *, cwd: Path | None = None) -> dict[str, Any
     project_root = discover_project_root(start)
     state_file = _registry_path(project_root)
     if not invocation.command.startswith("register ") and invocation.command != "relate":
-        return _query(project_root, read_state(state_file), invocation)
+        return _query(project_root, read_state(state_file), invocation, cwd=start)
     confined(project_root, state_file.with_name(state_file.name + ".lock.sqlite"))
     with state_lock(state_file):
         state = read_state(state_file)

@@ -2,6 +2,12 @@
 
 四个 CLI 共用 `trigrams-toolkit` Python 包。版本号以 `pyproject.toml` 为准。
 
+## 0.9.3
+
+- 新增 `project-state summary`，只返回模块、功能、成果和额外关系的登记数量。
+- 新增 `project-state find`，可按名称、ID、文稿路径、类型或归属组合查询。默认返回 5 条，单页最多 20 条。用 `project-state find --path docs/ARD.md` 可核对文稿声明的身份是否已登记，无需扫描文稿目录。
+- [项目接入模板](knowledge/workbooks/project-setup/assets/templates/.rgignore)在 ripgrep 全仓检索时跳过根目录的 `.project-state/state.json`。已有项目可将 `/.project-state/state.json` 加入 `.rgignore`。本次升级无需迁移登记数据。
+
 ## 0.9.2
 
 - 更新随包交付的[项目接入资料](knowledge/workbooks/project-setup/WORKBOOK.md)与 [Git 关键变更整理流程](knowledge/workbooks/git-history/WORKBOOK.md)。编写项目文档、迁移清单和变更记录时，无需预先加载 `doc-polish`。

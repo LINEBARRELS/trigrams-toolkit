@@ -157,6 +157,8 @@ class ProjectPathTests(StateFixture):
         other.write_text("# Other\n", encoding="utf-8")
         second = self.call("register", "artifact", "other.md", cwd=self.docs)["entity"]
         self.assertEqual(self.call("locate", second["id"], cwd=subdir)["path"], str(other))
+        self.assertEqual(self.call("find", "--path", "docs/spec.md", cwd=subdir)["items"][0]["id"], entity["id"])
+        self.assertEqual(self.call("find", "--path", "other.md", cwd=self.docs)["items"][0]["id"], second["id"])
 
         # Escaping path is still rejected from subdirectory.
         self.assertEqual(resolve_project_path(self.root, "docs/spec.md", cwd=subdir), spec.resolve())

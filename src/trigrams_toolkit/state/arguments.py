@@ -1,16 +1,20 @@
-"""The eight-command argument contract, independent of project state."""
+"""Command argument contracts, independent of project state."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+import re
 from typing import Literal, Sequence
-from trigrams_toolkit.shared.errors import require
+from trigrams_toolkit.shared.errors import ProtocolError, require
 
+FIND_FILTERS = ("--id", "--path", "--kind", "--module", "--feature")
 SPECIFIC = {
     "register module": ("--id",),
     "register feature": ("--id", "--module"), "register artifact": ("--kind", "--module", "--feature"),
+    "summary": (), "find": (*FIND_FILTERS, "--limit", "--offset"),
     "locate": (), "list": ("--kind",), "related": ("--direction",), "relate": ("--remove",), "validate": (),
 }
-ARITY = dict(zip(SPECIFIC, (1, 1, 1, 1, 0, 1, 3, 0)))
+ARITY = {"register module": 1, "register feature": 1, "register artifact": 1,
+         "summary": 0, "locate": 1, "list": 0, "related": 1, "relate": 3, "validate": 0}
 COMMAND_NAMES = tuple(SPECIFIC)
 
 
@@ -24,6 +28,27 @@ class Invocation:
     def option(self, flag: str) -> str | None:
         values = self.options.get(flag)
         return values[0] if values else None
+
+
+def _validate_find(args: tuple[str, ...], options: dict[str, list[str]]) -> None:
+    require(len(args) <= 1 and (not args or bool(args[0].strip())), "invalid_arguments",
+            "Expected at most one nonblank search term.")
+    require(bool(args) or any(flag in options for flag in FIND_FILTERS), "invalid_arguments",
+            "Provide search text or a filter. Use summary for counts.")
+    for flag in ("--module", "--feature"):
+        if flag in options:
+            values = options[flag]
+            require(len(values) == 1 and re.fullmatch(flag[2:] + r"_[A-Za-z0-9_-]+", values[0]) is not None,
+                    "invalid_arguments", f"Expected one {flag[2:]} ID for {flag}.")
+    for flag in ("--limit", "--offset"):
+        if flag in options:
+            value = options[flag][0]
+            require(value.isascii() and value.isdecimal(), "invalid_arguments", f"Expected an integer for {flag}.")
+            try:
+                number = int(value)
+            except ValueError as error:
+                raise ProtocolError("invalid_arguments", f"Integer too large for {flag}.") from error
+            require(flag != "--limit" or 1 <= number <= 20, "invalid_arguments", "--limit must be 1 to 20.")
 
 
 def parse_arguments(argv: Sequence[str]) -> Invocation:
@@ -61,6 +86,9 @@ def parse_arguments(argv: Sequence[str]) -> Invocation:
         return Invocation(command=name, kind="help")
     require(name in SPECIFIC, "invalid_arguments", f"Unknown command: {name}. Use project-state --help.")
     args = tuple(words[count:])
+    if name == "find":
+        _validate_find(args, options)
+        return Invocation(name, args, options)
     require(len(args) == ARITY[name], "invalid_arguments", f"Expected {ARITY[name]} argument(s) for {name}. Use --help.")
     require("--direction" not in options or options["--direction"][0] in ("both", "incoming", "outgoing"),
             "invalid_arguments", "direction must be both, incoming or outgoing.")

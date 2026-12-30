@@ -55,6 +55,8 @@ def locate_identity(project_root: Path, identity: str) -> LocateResult: ...
 project-state register module NAME [--id ID]
 project-state register feature NAME [--module MODULE_ID] [--id ID]
 project-state register artifact PATH [--kind TYPE] [--module MODULE_ID] [--feature FEATURE_ID]...
+project-state summary
+project-state find [TEXT] [--id ID] [--path PATH] [--kind TYPE] [--module MODULE_ID] [--feature FEATURE_ID] [--limit N] [--offset N]
 project-state list [--kind TYPE]
 project-state locate ID
 project-state related ID [--direction DIRECTION]
@@ -73,10 +75,10 @@ project-state validate
 ### 关键算法与规则
 
 - **entity-registration** Module 与 Feature 以 ID 识别，改名沿用原 ID。新 Feature 应指定所属 Module。Artifact 登记复用 YAML 头或清单中的身份，类型以索引为准。传入 `--module` 会以本次全部 `--feature` 替换归属列表，省略归属参数则沿用已登记值。Feature 均应属于该 Module。
-- **entity-query** `list` 返回基础视图。`locate` 只查询目标，`related` 按方向查询直接邻接。返回的 Artifact 按 ID 定位到唯一正文，可在 `docs/`、`plans/` 及登记路径提示中查找。缺失正文返回 `invalid_reference`，重复身份返回 `identity_conflict`。
+- **entity-query** `summary` 只计数。`find` 按条件分页返回登记摘要，`--path` 仅读取指定文稿的身份，不展开清单成员。`list` 返回基础视图。`locate` 只查询目标，`related` 按方向查询直接邻接。这两条命令按 ID 定位到唯一正文，可在 `docs/`、`plans/` 及登记路径提示中查找。缺失正文返回 `invalid_reference`，重复身份返回 `identity_conflict`。
 - **relation-management** 归属关系从登记结果派生。额外关系的端点、类型、基数与环约束由声明约束，重复增删按当前状态收敛。
 - **registry-validation** 校验全局身份、归属边和额外关系。每份 Artifact 应有唯一原件，原件中的归属应与索引一致。手改文稿归属会返回 `declaration_changed`。
 
 ## 运行约束与可靠性
 
-文稿与索引分别落盘。如果文稿已写入而索引发布失败，以原路径和参数重试登记会复用文稿中的 ID。新建 Module 或 Feature 的结果不确定时，先查 `list` 再决定是否重试。定位、写回及查询视图的边界见 [Project State 协议](../../src/trigrams_toolkit/resources/state/PROTOCOL.md)。
+文稿与索引分别落盘。如果文稿已写入而索引发布失败，以原路径和参数重试登记会复用文稿中的 ID。新建 Module 或 Feature 的结果不确定时，先用 `find` 按名称和归属核对再决定是否重试。定位、写回及查询视图的边界见 [Project State 协议](../../src/trigrams_toolkit/resources/state/PROTOCOL.md)。

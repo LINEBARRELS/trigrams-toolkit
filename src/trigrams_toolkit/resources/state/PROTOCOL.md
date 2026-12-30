@@ -1,10 +1,10 @@
 # Project State 协议
 
-公开入口由 [commands.json](commands.json) 声明，共 8 个叶子命令。调用方传入位置参数与选项。业务返回 JSON，帮助返回纯文本。具体签名与默认值见 [README](README.md)。
+公开入口由 [commands.json](commands.json) 声明，共 10 个叶子命令。调用方传入位置参数与选项。业务返回 JSON，帮助返回纯文本。具体签名与默认值见 [README](README.md)。
 
 ## 项目根
 
-项目根为进程当前工作目录的真实路径。调用方在目标项目根运行命令，相对路径以该根解析。每个 Git worktree 使用自身根目录下的 `.project-state/state.json`。超出项目边界的真实路径返回 `path_outside_root`。Windows 比较忽略大小写，Linux 比较区分大小写。`-h`／`--help` 和 `-v`／`--version` 可在任意目录查看。
+从当前目录向上查找 `.agents/harness.json` 确定项目根，找不到时使用当前目录。相对路径优先从项目根解析，根下不存在且当前目录下存在时采用后者。每个 Git worktree 使用自身根目录下的 `.project-state/state.json`。超出项目边界的真实路径返回 `path_outside_root`。Windows 比较忽略大小写，Linux 比较区分大小写。`-h`／`--help` 和 `-v`／`--version` 可在任意目录查看。
 
 ## 架构索引
 
@@ -25,6 +25,23 @@
 | Artifact | `id`、`kind`、`title`、可选 `moduleId`、`featureIds` |
 
 Artifact 无 Module 归属时省略 `moduleId`，无 Feature 归属时返回 `featureIds: []`。`name` 与 `title` 沿用各实体的名称字段。查询不返回 `locatorHint`、`identityMode`、`entity`、`message`、`specs` 或 `viaModule`。注册命令仍沿用原返回契约，内部索引字段与 schema 不变。
+
+### 登记概况与定向查询
+
+`summary` 返回 `modules`、`features`、`artifacts`、`relations` 四个计数。`relations` 只统计已存储的额外关系，不计派生归属。索引缺失按空索引处理。`summary` 和 `find` 均只读，复用索引读取和身份图校验，不扫描文稿目录。
+
+`find` 至少需要一个查询条件，多个条件取交集。
+
+| 条件 | 匹配规则 |
+| --- | --- |
+| `TEXT` | 去掉首尾空白后非空，按名称或标题子串匹配（忽略大小写），也可匹配 ID 子串（区分大小写） |
+| `--id ID` | 精确匹配登记 ID，不验证正文可达性 |
+| `--path PATH` | 读取指定文稿的 `artifact-id` 或清单的 `id`，精确匹配索引。无身份或身份未登记时零命中。路径错误、读取与解析失败沿用现有错误信封。不检查重复正文、归属差异或清单成员 |
+| `--kind TYPE` | 与 `list --kind` 相同 |
+| `--module MODULE_ID` | `moduleId` 匹配的 Feature 与 Artifact |
+| `--feature FEATURE_ID` | `featureIds` 包含该 ID 的 Artifact。允许单独使用，只接受一个 Feature |
+
+`data.total` 是全部匹配数。`data.items` 沿用 `list` 的 ID 顺序和基础字段，Artifact 用 `featureCount` 代替 `featureIds`。`--limit` 默认 5，取值 1 到 20。`--offset` 默认 0，表示跳过的匹配数。仅有后续页时返回 `data.nextOffset`。无匹配或偏移超出范围时成功返回空数组。缺少条件或分页参数非法时返回 `invalid_arguments`。输出分别见 [cli.schema.json](cli.schema.json) 中的 `summaryResponse` 与 `findResponse`。
 
 ### 单实体定位
 
@@ -57,9 +74,9 @@ Feature 的 Module 是直接邻居，Module 的其他文稿不因此进入结果
 
 `locate` 与 `related` 的目标未注册时返回 `invalid_reference`。本次应返回路径的 Artifact 无身份正文时返回 `invalid_reference`，多份正文声明同一身份时返回 `identity_conflict`。定位失败沿用现有错误信封，整体查询失败，不返回部分成功结果。路径边界、索引读取与 IO 错误继续透传。
 
-三类查询的输出分别由 [cli.schema.json](cli.schema.json) 的 `locateResponse`、`relatedResponse`、`listResponse` 约束。[commands.json](commands.json) 引用对应定义；其他命令保留既有信封契约。
+`locate`、`related`、`list` 的输出分别由 [cli.schema.json](cli.schema.json) 的 `locateResponse`、`relatedResponse`、`listResponse` 约束。[commands.json](commands.json) 引用对应定义。
 
-本次查询输出为破坏性变更，不保留旧字段别名。`plan-toolkit inspect` 的 `data.specs` 仍表示 Task 正式输入，继续逐项接收 `locate` 的路径或错误。
+`plan-toolkit inspect` 的 `data.specs` 表示 Task 正式输入，逐项接收 `locate` 的路径或错误。
 
 ## Artifact 类型
 
