@@ -14,7 +14,7 @@ artifact-id: artifact_9O4lkgby9h
 维护项目内的架构实体、正式成果及其关系。
 
 - **entity-registration（feature_pnZtHTlel2）** 登记 Module、Feature 与 Artifact 的身份和归属，回写正式成果的身份声明。
-- **entity-query（feature_afI6IsUnSs）** 枚举实体，按 ID 定位正式成果，并查询一跳关联。
+- **entity-query（feature_afI6IsUnSs）** 汇总登记数量，按名称、身份、文稿或归属筛选实体，枚举实体，按 ID 定位正式成果并查询一跳关联。
 - **relation-management（feature_rnIufYtKgp）** 增删已声明的额外关系，校验端点和关系约束。
 - **registry-validation（feature_eqGM5t4svq）** 检查架构索引中的身份、归属及关系，核对正式成果的声明。
 

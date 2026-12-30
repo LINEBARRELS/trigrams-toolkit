@@ -84,6 +84,43 @@
         { "$ref": "#/$defs/locatedArtifactView" }
       ]
     },
+    "summaryResult": {
+      "type": "object", "additionalProperties": false,
+      "required": ["modules", "features", "artifacts", "relations"],
+      "properties": {
+        "modules": { "type": "integer", "minimum": 0 },
+        "features": { "type": "integer", "minimum": 0 },
+        "artifacts": { "type": "integer", "minimum": 0 },
+        "relations": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "artifactHit": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "kind", "title", "featureCount"],
+      "properties": {
+        "id": { "$ref": "#/$defs/artifactView/properties/id" },
+        "kind": { "$ref": "#/$defs/artifactView/properties/kind" },
+        "title": { "$ref": "#/$defs/artifactView/properties/title" },
+        "moduleId": { "$ref": "#/$defs/artifactView/properties/moduleId" },
+        "featureCount": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "findResult": {
+      "type": "object", "additionalProperties": false,
+      "required": ["items", "total"],
+      "properties": {
+        "items": {
+          "type": "array", "maxItems": 20,
+          "items": { "oneOf": [
+            { "$ref": "#/$defs/moduleView" },
+            { "$ref": "#/$defs/featureView" },
+            { "$ref": "#/$defs/artifactHit" }
+          ] }
+        },
+        "total": { "type": "integer", "minimum": 0 },
+        "nextOffset": { "type": "integer", "minimum": 1 }
+      }
+    },
     "listResult": {
       "type": "object",
       "additionalProperties": false,
@@ -117,6 +154,24 @@
         {
           "type": "object", "additionalProperties": false, "required": ["data"],
           "properties": { "data": { "$ref": "#/$defs/locateResult" } }
+        },
+        { "$ref": "#/$defs/failure" }
+      ]
+    },
+    "summaryResponse": {
+      "oneOf": [
+        {
+          "type": "object", "additionalProperties": false, "required": ["data"],
+          "properties": { "data": { "$ref": "#/$defs/summaryResult" } }
+        },
+        { "$ref": "#/$defs/failure" }
+      ]
+    },
+    "findResponse": {
+      "oneOf": [
+        {
+          "type": "object", "additionalProperties": false, "required": ["data"],
+          "properties": { "data": { "$ref": "#/$defs/findResult" } }
         },
         { "$ref": "#/$defs/failure" }
       ]
@@ -239,6 +294,23 @@
           "type": "string",
           "minLength": 1
         }
+      }
+    },
+    "findInput": {
+      "type": "object", "additionalProperties": false,
+      "anyOf": [
+        { "required": ["text"] }, { "required": ["id"] }, { "required": ["path"] },
+        { "required": ["kind"] }, { "required": ["module"] }, { "required": ["feature"] }
+      ],
+      "properties": {
+        "text": { "type": "string", "pattern": "\\S" },
+        "id": { "$ref": "#/$defs/idInput/properties/id" },
+        "path": { "$ref": "#/$defs/artifactInput/properties/path" },
+        "kind": { "$ref": "#/$defs/listInput/properties/kind" },
+        "module": { "$ref": "#/$defs/featureView/properties/moduleId" },
+        "feature": { "$ref": "#/$defs/featureView/properties/id" },
+        "limit": { "type": "integer", "minimum": 1, "maximum": 20, "default": 5 },
+        "offset": { "type": "integer", "minimum": 0, "default": 0 }
       }
     },
     "listInput": {

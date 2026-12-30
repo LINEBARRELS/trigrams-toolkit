@@ -9,6 +9,9 @@ composer.lock
 poetry.lock
 uv.lock
 
+# Project registry
+/.project-state/state.json
+
 # Work records and retired materials
 /docs/plans/
 /docs/archives/

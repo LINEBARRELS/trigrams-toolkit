@@ -26,6 +26,6 @@
 用户要求调整检索范围时，按需选用以下模板。依赖锁文件是否提交沿用项目约定。
 
 - [.ignore](../assets/templates/.ignore) 过滤覆盖率报告、打包产物和缓存。
-- [.rgignore](../assets/templates/.rgignore) 让 ripgrep 在全仓检索时跳过依赖锁文件、`/docs/plans/` 和 `/docs/archives/`。项目另有目录约定时，按相对项目根的准确路径配置，保留开头的 `/`，避免误过滤同名目录。
+- [.rgignore](../assets/templates/.rgignore) 让 ripgrep 在全仓检索时跳过依赖锁文件、`/.project-state/state.json`、`/docs/plans/` 和 `/docs/archives/`。核对登记时用 `project-state summary` 或 `project-state find`。项目另有目录约定时，按相对项目根的准确路径配置，保留开头的 `/`，避免误过滤同名目录。
 
 核对测试夹具、快照、设计资源、决策和复盘仍可检索。查询计划或归档时，直接指定对应目录，例如 `rg --files docs/plans`。

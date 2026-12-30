@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "trigrams-toolkit"
-version = "0.9.2"
+version = "0.9.3"
 description = "Agent skills, project resources and command-line tools for Trigrams toolkit"
 readme = "docs/pypi-readme.md"
 requires-python = ">=3.11"
@@ -19,7 +19,11 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["build>=1.2.2,<2", "mypy>=1.15,<2", "types-PyYAML", "types-jsonschema"]
+dev = [
+    "build>=1.2.2,<2", "mypy>=1.15,<2", "types-PyYAML", "types-jsonschema",
+    # Newer interpreters can install rpds stubs using syntax beyond mypy's 3.11 target.
+    "rpds-py<2026.12.2",
+]
 
 [project.urls]
 Homepage = "https://github.com/LINEBARRELS/trigrams-toolkit"

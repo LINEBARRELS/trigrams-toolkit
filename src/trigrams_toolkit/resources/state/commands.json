@@ -22,6 +22,18 @@
       "output": "urn:harness:state-cli#/$defs/response"
     },
     {
+      "name": "summary",
+      "mutation": false,
+      "input": "urn:harness:state-cli#/$defs/emptyInput",
+      "output": "urn:harness:state-cli#/$defs/summaryResponse"
+    },
+    {
+      "name": "find",
+      "mutation": false,
+      "input": "urn:harness:state-cli#/$defs/findInput",
+      "output": "urn:harness:state-cli#/$defs/findResponse"
+    },
+    {
       "name": "locate",
       "mutation": false,
       "input": "urn:harness:state-cli#/$defs/idInput",

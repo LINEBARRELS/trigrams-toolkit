@@ -65,4 +65,4 @@
 | 命令 | 用途 |
 | --- | --- |
 | `handbook` | workbook、principle 与 judgement 的发现和加载 |
-| `project-state` | 项目内架构实体、成果与关系的登记和查询 |
+| `project-state` | 用 `summary` 看登记数量，`find --path docs/ARD.md` 核对文稿，`find --kind module <名称>` 查模块。日常核对避免直接读取 `.project-state` 或全量 `list` |

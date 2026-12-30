@@ -48,13 +48,13 @@ class ProtocolContractTests(unittest.TestCase):
     def test_source_contracts_resolve_offline(self) -> None:
         self.assertEqual(CHECK.check_contracts(ROOT), [])
 
-    def test_project_state_contract_uses_local_context_for_all_eight_commands(self) -> None:
+    def test_project_state_contract_uses_local_context_for_all_commands(self) -> None:
         registry, schemas = CHECK._load_schemas(ROOT)
         commands = CHECK.read_json(ROOT / CHECK.CONTRACT_ROOTS[1] / "commands.json")["commands"]
         self.assertNotIn("urn:harness:project", schemas)
         self.assertEqual({command["name"] for command in commands},
                          {"register module", "register feature", "register artifact", "locate", "list",
-                          "related", "relate", "validate"})
+                          "summary", "find", "related", "relate", "validate"})
         for command in commands:
             with self.subTest(command=command["name"]):
                 schema = registry.resolver().lookup(command["input"]).contents
@@ -66,6 +66,9 @@ class ProtocolContractTests(unittest.TestCase):
         error = {"error": {"code": "invalid_reference", "message": "Missing module."}}
         results = {
             "response": {"valid": True},
+            "summaryResponse": {"modules": 1, "features": 2, "artifacts": 1, "relations": 0},
+            "findResponse": {"total": 2, "nextOffset": 1, "items": [
+                {"id": "artifact_ard", "kind": "core:code-architecture", "title": "ARD", "featureCount": 0}]},
             "listResponse": {"items": []},
             "locateResponse": {"kind": "core:module", "id": "module_example", "name": "Example"},
             "relatedResponse": {"items": [], "relations": []},
@@ -78,6 +81,17 @@ class ProtocolContractTests(unittest.TestCase):
                 validator.validate(error)
                 for invalid in ({}, {**success, **error}, {**success, "ok": True}, {**error, "ok": False}):
                     self.assertFalse(validator.is_valid(invalid), invalid)
+
+    def test_find_requires_a_selector_and_limits_result_size(self) -> None:
+        registry, _ = CHECK._load_schemas(ROOT)
+        validator = CHECK.Draft202012Validator({"$ref": "urn:harness:state-cli#/$defs/findInput"}, registry=registry)
+        for query in ({"text": "ARD"}, {"path": "docs/ARD.md"}, {"feature": "feature_slots", "limit": 20}):
+            validator.validate(query)
+        for query in ({}, {"offset": 0}, {"text": " "}, {"kind": "module", "limit": 21}):
+            self.assertFalse(validator.is_valid(query))
+        output = CHECK.Draft202012Validator({"$ref": "urn:harness:state-cli#/$defs/findResult"}, registry=registry)
+        item = {"id": "module_a", "kind": "core:module", "name": "A"}
+        self.assertFalse(output.is_valid({"items": [item] * 21, "total": 21}))
 
     def test_artifact_ownership_contract_requires_module_and_unique_features(self) -> None:
         registry, schemas = CHECK._load_schemas(ROOT)

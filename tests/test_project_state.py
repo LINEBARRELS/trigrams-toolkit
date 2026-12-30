@@ -88,6 +88,58 @@ class ProjectStateCases(StateFixture):
                      ("register", "artifact", "x", "--module", "module_x", "--feature")]:
             self.call(*args, code="invalid_arguments")
 
+    def test_summary_and_filtered_pages_are_read_only_and_bounded(self):
+        self.assertEqual(self.call("summary"), {"modules": 0, "features": 0, "artifacts": 0, "relations": 0})
+        self.assertEqual(self.call("find", "unknown"), {"total": 0, "items": []})
+        self.assertFalse(self.state.parent.exists())
+        self.modules()
+        for name in ("a", "b", "c", "d", "e", "f"):
+            self.artifact("Spec_" + name, "--module", "module_one", "--feature", "feature_a")
+        self.call("relate", "artifact_Spec_a", "core:supersedes", "artifact_Spec_b")
+        before = self.state.read_bytes()
+        (self.docs / "Spec_a.md").unlink()
+        self.assertEqual(self.call("summary"), {"modules": 3, "features": 2, "artifacts": 6, "relations": 1})
+        query = ("find", "sPeC", "--kind", "core:architecture-spec", "--module", "module_one", "--feature", "feature_a")
+        page = self.call(*query)
+        self.assertEqual((page["total"], len(page["items"]), page["nextOffset"]), (6, 5, 5))
+        last = self.call(*query, "--offset", page["nextOffset"])
+        self.assertEqual(set(last), {"items", "total"})
+        self.assertEqual([e["id"] for e in page["items"] + last["items"]],
+                         [e["id"] for e in self.call("list", "--kind", "artifact")["items"]])
+        hit = {"id": "artifact_Spec_a", "title": "Spec_a", "kind": "core:architecture-spec",
+               "featureCount": 1, "moduleId": "module_one"}
+        self.assertEqual(self.call("find", "--id", hit["id"]), {"total": 1, "items": [hit]})
+        self.assertEqual(self.call("find", "--feature", "feature_b"), {"total": 0, "items": []})
+        self.assertEqual(self.call("find", "--feature", "feature_a", "--limit", 1),
+                         {"total": 6, "items": [hit], "nextOffset": 1})
+        self.assertEqual(self.call("find", "--module", "module_one", "--kind", "feature")["total"], 2)
+        self.assertEqual(self.call("find", "ONE", "--kind", "module")["items"][0]["id"], "module_one")
+        self.assertEqual(self.state.read_bytes(), before)
+
+    def test_find_path_checks_declared_identity_without_scanning_or_validating_members(self):
+        self.artifact("ard", kind="core:code-architecture")
+        original = self.docs / "ard.md"
+        moved = self.docs / "new name.md"
+        original.rename(moved)
+        original.write_text("# Unregistered", encoding="utf-8")
+        self.assertEqual(self.call("find", "--path", original), {"items": [], "total": 0})
+        self.assertEqual(self.call("find", "--path", "docs/new name.md"), self.call("find", "--id", "artifact_ard"))
+        self.assertEqual(self.call("find", "--path", moved, "--kind", "module")["total"], 0)
+        manifest = self.docs / "manifest.json"
+        manifest.write_text(json.dumps({"schemaVersion": 1, "id": "artifact_ard", "members": ["missing"]}))
+        self.assertEqual(self.call("find", "--path", manifest)["total"], 1)
+        self.call("find", "--path", "../outside.md", code="path_outside_root")
+        self.call("find", "--path", "missing.md", code="io_error")
+
+    def test_find_requires_filters_and_valid_pagination(self):
+        for args in [(), (" ",), ("a", "b"), ("--limit", "1"), ("--offset", "0"),
+                     ("x", "--limit", "0"), ("x", "--limit", "21"), ("x", "--limit", "1.5"),
+                     ("x", "--offset", "-1"), ("--module", "bad"),
+                     ("--feature", "feature_a", "--feature", "feature_b")]:
+            with self.subTest(args=args), self.assertRaises(ProtocolError) as result:
+                parse_arguments(("find", *args))
+            self.assertEqual(result.exception.code, "invalid_arguments")
+
     def test_public_views_one_hop_direction_and_lazy_paths(self):
         self.modules()
         self.artifact("module", "--module", "module_one")

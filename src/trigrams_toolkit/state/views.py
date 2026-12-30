@@ -19,11 +19,18 @@ class FeatureView(TypedDict):
     moduleId: str
 
 
-class ArtifactView(TypedDict):
+class _ArtifactBase(TypedDict):
     id: str
     kind: str
     title: str
     moduleId: NotRequired[str]
+
+
+class ArtifactHit(_ArtifactBase):
+    featureCount: int
+
+
+class ArtifactView(_ArtifactBase):
     featureIds: list[str]
 
 
@@ -35,12 +42,22 @@ EntityView = ModuleView | FeatureView | ArtifactView
 LocateResult = ModuleView | FeatureView | LocatedArtifactView
 
 
-def _artifact_view(artifact: Artifact) -> ArtifactView:
-    view: ArtifactView = {"id": artifact["id"], "kind": artifact["kind"], "title": artifact["title"],
-                          "featureIds": list(artifact["featureIds"])}
+def _artifact_base(artifact: Artifact) -> _ArtifactBase:
+    view: _ArtifactBase = {"id": artifact["id"], "kind": artifact["kind"], "title": artifact["title"]}
     if "moduleId" in artifact:
         view["moduleId"] = artifact["moduleId"]
     return view
+
+
+def _artifact_view(artifact: Artifact) -> ArtifactView:
+    return {**_artifact_base(artifact), "featureIds": list(artifact["featureIds"])}
+
+
+def search_hit(entity: Entity) -> ModuleView | FeatureView | ArtifactHit:
+    if "kind" in entity:
+        artifact = cast(Artifact, entity)
+        return {**_artifact_base(artifact), "featureCount": len(artifact["featureIds"])}
+    return _named_view(entity)
 
 
 def _named_view(entity: Module | Feature) -> ModuleView | FeatureView:
