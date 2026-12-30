@@ -2,6 +2,11 @@
 
 本页记录工具包版本，版本号以 `toolkit.json` 为准。CLI 版本以 `pyproject.toml` 为准，见 [CLI 更新记录](docs/cli-changelog.md)。
 
+## 0.9.5
+
+- [architect](skills/architect/SKILL.md) 按文稿路径、名称、ID 或归属核对项目登记，减少全量列举。请先将 `trigrams-toolkit` 升级至 [CLI 0.9.3](docs/cli-changelog.md#093) 或更高版本，以使用 `project-state summary` 和 `project-state find`。
+- [项目接入模板](docs/knowledge/workbooks/project-setup/assets/templates/.rgignore) 在 ripgrep 全仓检索时跳过项目登记索引。已有项目可在根目录 `.rgignore` 中添加 `/.project-state/state.json`，保留 Git 对索引的跟踪。
+
 ## 0.9.4
 
 - [architect](skills/architect/SKILL.md) 支持在用户明确确认后，直接按已收敛的设计研究结论实施。Implementation Spec 可在编码前定稿，也可在完工后补写实现摘要和源码索引。

@@ -43,7 +43,17 @@ metadata:
 
 登记 DEVTECH 或 ARD 时，运行 `project-state register artifact <文稿路径> --kind core:code-architecture`。
 
-更新 Spec 时沿用已有身份。登记成功后再回填 ID 或继续使用该身份。写入结果不确定时先通过 `project-state list`、`locate` 或 `related` 核对既有节点。具体参数与选项参考 `project-state <子命令> --help`。
+更新 Spec 时沿用已有身份。登记成功后再回填 ID 或继续使用该身份。写入结果不确定时，先按下表核对，避免直接读取 `.project-state` 或全量 `list`。同名节点需核对 ID 和归属。
+
+| 需要确认 | 命令 |
+| --- | --- |
+| 登记数量 | `project-state summary` |
+| ARD、DEVTECH 或 Spec 是否登记 | `project-state find --path <文稿路径>` |
+| 已知 ID 是否登记 | `project-state find --id <ID>` |
+| 模块或其下的功能 | `project-state find --kind module "<名称>"` 或 `project-state find --kind feature --module <Module ID>` |
+| 某个 Feature 的 Spec | `project-state find --kind core:architecture-spec --feature <Feature ID>` |
+
+`find` 默认返回 5 条。有更多结果时优先加条件缩小范围。需要正文路径时用 `locate <ID>`，需要一跳关系时用 `related <ID>`。参数见 `project-state <子命令> --help`。
 
 ## 架构可视化汇报
 
