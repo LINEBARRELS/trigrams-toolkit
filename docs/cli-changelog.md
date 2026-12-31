@@ -2,6 +2,11 @@
 
 四个 CLI 共用 `trigrams-toolkit` Python 包。版本号以 `pyproject.toml` 为准。
 
+## 0.9.4
+
+- `project-state find` 可重复传入 `--id`，一次核对多个登记 ID。结果自动去重，指定模块、类型等条件时只返回同时满足这些条件的记录。
+- `find` 每页默认返回 20 条，上限提高到 50 条。需要沿用原来每页 5 条的脚本可显式传入 `--limit 5`。本次升级无需迁移登记数据。
+
 ## 0.9.3
 
 - 新增 `project-state summary`，只返回模块、功能、成果和额外关系的登记数量。
