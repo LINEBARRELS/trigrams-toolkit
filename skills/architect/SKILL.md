@@ -18,7 +18,7 @@ metadata:
 | 正式架构规划（Module → Feature） | `docs/ARD.md` | [ARD](references/ard.md) |
 | 正式模块契约、Spec 摘要化（Spec / 源码索引） | `docs/implementation-specs/` | [Implementation Spec](references/implementation-spec.md) |
 
-## 加载纪律与工作边界
+## 注意事项
 
-- **原则按需增量，不重复加载**：已读的适用 principle 直接复用，不重复读取。
+- **原则按需增量**：开始前根据当前工作内容使用 `principles` skill 按需增量读取适用原则，各规范中标注了该任务类型强相关的 principle scope。
 - **探索与正式分离**：探索结论留在 `docs/research/`，不自动正式化、不登记身份；正式文档编写与项目开发时可参阅 `deep-dive` 结论作为参考输入，但不允许链接研究草稿。
