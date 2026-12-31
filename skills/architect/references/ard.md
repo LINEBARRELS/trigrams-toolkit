@@ -23,3 +23,10 @@ ARD 节点格式如下；按实际结构重复 Module 与 Feature。框架模块
 - **<feature-name>（<真实 Feature ID>）**：<Feature 职责简述>
 - **<feature-name>（<真实 Feature ID>）**：<Feature 职责简述>
 ```
+
+## 原则与交付收尾
+
+- **原则**：规划或调整架构结构时，使用 `principles` skill 按需读取 `programming-design-architecture`、`programming-design-module` scope 下的原则。
+- **影响面清理**：变更既有 Module / Feature 边界或归属时，同步核查并清理受影响的 Implementation Spec。
+- **身份登记**：获授权交付且涉及新建 ARD、新建/改名 Module 或 Feature、调整归属时，读取[身份登记与回写](registry.md)登记并回填 ID。
+- **可视化汇报**：新建或修订完成后，读取[架构可视化汇报派发](reports/dispatch.md)，派发独立 subagent 生成 ARD 单页报告。

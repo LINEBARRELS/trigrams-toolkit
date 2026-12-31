@@ -7,7 +7,7 @@ metadata:
 
 # principles
 
-已知原则 ID 时直接读取正文。需要筛选时，按任务涉及的分类运行 `handbook list --kind principle --scope <分类> [<分类> ...]`。分类未知时先查 `handbook scopes --kind principle`。仅在需要盘点全部原则时省略 `--scope`。
+已知原则 ID 时直接读取正文。需要筛选时，按任务涉及的分类运行 `handbook list --kind principle --scope <分类> [<分类> ...]`。分类未知时先查 `handbook scopes --kind principle`。
 
 - 常规候选按 `resources[].description` 判断。
 - 条件候选按 `judgements[].question` 判断。分支的 `when[]` 任一条件满足时，按描述选取该分支中的适用原则，含跨分类候选。
