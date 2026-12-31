@@ -19,8 +19,8 @@
 | --- | --- |
 | 登记数量 | `project-state summary` |
 | ARD、DEVTECH 或 Spec 是否登记 | `project-state find --path <文稿路径>` |
-| 已知 ID 是否登记 | `project-state find --id <ID>` |
+| 已知 ID 是否登记 | `project-state find --id <ID> [--id <ID>...]` |
 | 模块或其下的功能 | `project-state find --kind module "<名称>"` 或 `project-state find --kind feature --module <Module ID>` |
 | 某个 Feature 的 Spec | `project-state find --kind core:architecture-spec --feature <Feature ID>` |
 
-`find` 默认返回 5 条，有更多结果时优先加条件缩小范围。需要正文路径时用 `locate <ID>`，需要一跳关系时用 `related <ID>`。参数见 `project-state <子命令> --help`。
+`find` 默认返回 limit 为 20 条，结果量大时优先加条件、缩小范围。需要正文路径时用 `locate <ID>`，需要查询一跳关系时用 `related <ID>`。参数见 `project-state <子命令> --help`。

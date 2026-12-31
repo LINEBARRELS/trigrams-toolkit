@@ -27,7 +27,13 @@
 
 ## 原则与交付收尾
 
-- **原则**：结合本次设计点，使用 `principles` skill 按需补查上下文缺失的 scope（宏观架构 `programming-design-architecture`、模块边界 `programming-design-module`、抽象与扩展点 `programming-design-abstraction`、状态与不变量 `programming-design-state`、目录与入口 `programming-design-repo`、类型与公共签名查目标语言 scope）。
+- **原则**：结合本次设计点，使用 `principles` skill 从以下 scope 按需补查适用原则：
+  - 宏观架构 `programming-design-architecture`
+  - 模块边界 `programming-design-module`
+  - 抽象与扩展点 `programming-design-abstraction`
+  - 状态与不变量 `programming-design-state`
+  - 目录与入口 `programming-design-repo`
+  - 类型与公共签名查目标语言 scope
 - **术语与影响面**：模块内术语单点维护在此，跨模块共享时上浮至 `DEVTECH.md` 并移除局部重复定义，直接引用上游规则与术语；变更既有契约时同步清理受影响的上下游设计。
 - **身份登记**：获授权交付且涉及新建 Spec 或变更覆盖的 Feature 列表时，读取[身份登记与回写](registry.md)登记。
 - **可视化汇报**：新建或修订完成后，读取[架构可视化汇报派发](reports/dispatch.md)，按 Module 派发独立 subagent 生成 Spec 单页报告。

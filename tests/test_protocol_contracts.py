@@ -85,13 +85,15 @@ class ProtocolContractTests(unittest.TestCase):
     def test_find_requires_a_selector_and_limits_result_size(self) -> None:
         registry, _ = CHECK._load_schemas(ROOT)
         validator = CHECK.Draft202012Validator({"$ref": "urn:harness:state-cli#/$defs/findInput"}, registry=registry)
-        for query in ({"text": "ARD"}, {"path": "docs/ARD.md"}, {"feature": "feature_slots", "limit": 20}):
+        for query in ({"text": "ARD"}, {"path": "docs/ARD.md"}, {"id": "module_a"},
+                      {"id": ["module_a", "module_b"]}, {"feature": "feature_slots", "limit": 50}):
             validator.validate(query)
-        for query in ({}, {"offset": 0}, {"text": " "}, {"kind": "module", "limit": 21}):
+        for query in ({}, {"offset": 0}, {"text": " "}, {"id": []}, {"id": [""]}, {"kind": "module", "limit": 51}):
             self.assertFalse(validator.is_valid(query))
         output = CHECK.Draft202012Validator({"$ref": "urn:harness:state-cli#/$defs/findResult"}, registry=registry)
         item = {"id": "module_a", "kind": "core:module", "name": "A"}
-        self.assertFalse(output.is_valid({"items": [item] * 21, "total": 21}))
+        output.validate({"items": [item] * 50, "total": 50})
+        self.assertFalse(output.is_valid({"items": [item] * 51, "total": 51}))
 
     def test_artifact_ownership_contract_requires_module_and_unique_features(self) -> None:
         registry, schemas = CHECK._load_schemas(ROOT)
