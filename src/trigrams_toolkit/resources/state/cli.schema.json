@@ -110,7 +110,7 @@
       "required": ["items", "total"],
       "properties": {
         "items": {
-          "type": "array", "maxItems": 20,
+          "type": "array", "maxItems": 50,
           "items": { "oneOf": [
             { "$ref": "#/$defs/moduleView" },
             { "$ref": "#/$defs/featureView" },
@@ -304,12 +304,18 @@
       ],
       "properties": {
         "text": { "type": "string", "pattern": "\\S" },
-        "id": { "$ref": "#/$defs/idInput/properties/id" },
+        "id": {
+          "oneOf": [
+            { "$ref": "#/$defs/idInput/properties/id" },
+            { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/idInput/properties/id" } }
+          ],
+          "description": "Single ID or repeated --id values matched by union."
+        },
         "path": { "$ref": "#/$defs/artifactInput/properties/path" },
         "kind": { "$ref": "#/$defs/listInput/properties/kind" },
         "module": { "$ref": "#/$defs/featureView/properties/moduleId" },
         "feature": { "$ref": "#/$defs/featureView/properties/id" },
-        "limit": { "type": "integer", "minimum": 1, "maximum": 20, "default": 5 },
+        "limit": { "type": "integer", "minimum": 1, "maximum": 50, "default": 20 },
         "offset": { "type": "integer", "minimum": 0, "default": 0 }
       }
     },

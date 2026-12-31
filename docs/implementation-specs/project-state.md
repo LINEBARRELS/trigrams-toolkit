@@ -56,7 +56,7 @@ project-state register module NAME [--id ID]
 project-state register feature NAME [--module MODULE_ID] [--id ID]
 project-state register artifact PATH [--kind TYPE] [--module MODULE_ID] [--feature FEATURE_ID]...
 project-state summary
-project-state find [TEXT] [--id ID] [--path PATH] [--kind TYPE] [--module MODULE_ID] [--feature FEATURE_ID] [--limit N] [--offset N]
+project-state find [TEXT] [--id ID]... [--path PATH] [--kind TYPE] [--module MODULE_ID] [--feature FEATURE_ID] [--limit N] [--offset N]
 project-state list [--kind TYPE]
 project-state locate ID
 project-state related ID [--direction DIRECTION]

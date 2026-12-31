@@ -48,16 +48,16 @@
     "details": "Reads only the Registry. A missing Registry gives zero counts."
   },
   "find": {
-    "usage": "find [TEXT] [--id ID] [--path PATH] [--kind TYPE] [--module MODULE_ID] [--feature FEATURE_ID] [--limit N] [--offset N]",
-    "summary": "Check registration by document, ID, name or ownership. Returns up to 5 hits by default.",
-    "details": "Use TEXT or at least one filter. TEXT matches part of a name or title ignoring case, or part of a case-sensitive ID. All filters must match. Returns total, items and nextOffset when more hits exist. Artifacts show featureCount. No document scan. Example: project-state find --path docs/ARD.md",
+    "usage": "find [TEXT] [--id ID]... [--path PATH] [--kind TYPE] [--module MODULE_ID] [--feature FEATURE_ID] [--limit N] [--offset N]",
+    "summary": "Check registration by document, ID, name or ownership. Returns up to 20 hits by default.",
+    "details": "Use TEXT or at least one filter. TEXT matches part of a name or title ignoring case, or part of a case-sensitive ID. Repeat --id to match any listed ID; different filters must all match. Returns total, items and nextOffset when more hits exist. Artifacts show featureCount. No document scan. Example: project-state find --path docs/ARD.md",
     "options": [
-      ["--id ID", "Match a registered ID exactly, even if its document is missing."],
+      ["--id ID", "Match a registered ID exactly (repeatable), even if its document is missing."],
       ["--path PATH", "Read only this document or manifest to match its declared Artifact ID."],
       ["--kind TYPE", "Filter by module, feature, artifact or a full type."],
       ["--module MODULE_ID", "Features and Artifacts owned by this Module."],
       ["--feature FEATURE_ID", "Artifacts covering this Feature."],
-      ["--limit N", "Page size from 1 to 20 (default 5)."],
+      ["--limit N", "Page size from 1 to 50 (default 20)."],
       ["--offset N", "Skip N matches in ID order (default 0)."]
     ]
   },

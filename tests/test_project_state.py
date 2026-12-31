@@ -85,7 +85,9 @@ class ProjectStateCases(StateFixture):
                      ("list", "--config", "."), ("list", "--project", "."), ("list", "--init-root", "."),
                      ("register", "artifact", "x", "--feature", "feature_x"),
                      ("register", "artifact", "x", "--module", "module_x", "--module", "module_y"),
-                     ("register", "artifact", "x", "--module", "module_x", "--feature")]:
+                     ("register", "artifact", "x", "--module", "module_x", "--feature"),
+                     ("register", "module", "x", "--id", "module_x", "--id", "module_y"),
+                     ("register", "feature", "x", "--module", "module_x", "--id", "feature_x", "--id", "feature_y")]:
             self.call(*args, code="invalid_arguments")
 
     def test_summary_and_filtered_pages_are_read_only_and_bounded(self):
@@ -100,15 +102,23 @@ class ProjectStateCases(StateFixture):
         (self.docs / "Spec_a.md").unlink()
         self.assertEqual(self.call("summary"), {"modules": 3, "features": 2, "artifacts": 6, "relations": 1})
         query = ("find", "sPeC", "--kind", "core:architecture-spec", "--module", "module_one", "--feature", "feature_a")
-        page = self.call(*query)
+        all_hits = self.call(*query)
+        self.assertEqual((all_hits["total"], len(all_hits["items"])), (6, 6))
+        self.assertNotIn("nextOffset", all_hits)
+        page = self.call(*query, "--limit", 5)
         self.assertEqual((page["total"], len(page["items"]), page["nextOffset"]), (6, 5, 5))
-        last = self.call(*query, "--offset", page["nextOffset"])
+        last = self.call(*query, "--limit", 5, "--offset", page["nextOffset"])
         self.assertEqual(set(last), {"items", "total"})
         self.assertEqual([e["id"] for e in page["items"] + last["items"]],
                          [e["id"] for e in self.call("list", "--kind", "artifact")["items"]])
         hit = {"id": "artifact_Spec_a", "title": "Spec_a", "kind": "core:architecture-spec",
                "featureCount": 1, "moduleId": "module_one"}
         self.assertEqual(self.call("find", "--id", hit["id"]), {"total": 1, "items": [hit]})
+        batch = self.call("find", "--id", "module_one", "--id", hit["id"], "--id", hit["id"], "--id", "missing")
+        self.assertEqual(batch["total"], 2)
+        self.assertEqual([e["id"] for e in batch["items"]], [hit["id"], "module_one"])
+        filtered_batch = self.call("find", "--id", "module_one", "--id", hit["id"], "--kind", "core:architecture-spec")
+        self.assertEqual(filtered_batch, {"total": 1, "items": [hit]})
         self.assertEqual(self.call("find", "--feature", "feature_b"), {"total": 0, "items": []})
         self.assertEqual(self.call("find", "--feature", "feature_a", "--limit", 1),
                          {"total": 6, "items": [hit], "nextOffset": 1})
@@ -132,13 +142,38 @@ class ProjectStateCases(StateFixture):
         self.call("find", "--path", "missing.md", code="io_error")
 
     def test_find_requires_filters_and_valid_pagination(self):
+        self.assertEqual(parse_arguments(("find", "x", "--limit", "50")).option("--limit"), "50")
+        self.assertEqual(parse_arguments(("find", "--id", "module_a", "--id", "module_b")).options["--id"],
+                         ["module_a", "module_b"])
         for args in [(), (" ",), ("a", "b"), ("--limit", "1"), ("--offset", "0"),
-                     ("x", "--limit", "0"), ("x", "--limit", "21"), ("x", "--limit", "1.5"),
+                     ("x", "--limit", "0"), ("x", "--limit", "51"), ("x", "--limit", "1.5"),
                      ("x", "--offset", "-1"), ("--module", "bad"),
+                     ("--module", "module_a", "--module", "module_b"),
+                     ("--path", "a.md", "--path", "b.md"),
+                     ("--kind", "module", "--kind", "feature"),
                      ("--feature", "feature_a", "--feature", "feature_b")]:
             with self.subTest(args=args), self.assertRaises(ProtocolError) as result:
                 parse_arguments(("find", *args))
             self.assertEqual(result.exception.code, "invalid_arguments")
+
+    def test_find_default_limit_is_twenty_and_allows_up_to_fifty(self):
+        from trigrams_toolkit.state.search import search
+
+        state = {
+            "schemaVersion": 1,
+            "modules": [{"id": f"module_{i:02d}", "name": f"Module {i:02d}"} for i in range(25)],
+            "features": [],
+            "artifacts": [],
+            "relations": [],
+        }
+        first = search(state, parse_arguments(("find", "--kind", "module")))
+        self.assertEqual((first["total"], len(first["items"]), first["nextOffset"]), (25, 20, 20))
+        second = search(state, parse_arguments(("find", "--kind", "module", "--offset", "20")))
+        self.assertEqual((second["total"], len(second["items"])), (25, 5))
+        self.assertNotIn("nextOffset", second)
+        expanded = search(state, parse_arguments(("find", "--kind", "module", "--limit", "50")))
+        self.assertEqual((expanded["total"], len(expanded["items"])), (25, 25))
+        self.assertNotIn("nextOffset", expanded)
 
     def test_public_views_one_hop_direction_and_lazy_paths(self):
         self.modules()
