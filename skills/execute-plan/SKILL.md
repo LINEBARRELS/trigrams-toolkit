@@ -1,6 +1,6 @@
 ---
 name: execute-plan
-description: 调度、完成一个 Plan 的开发流程循环，派发独立执行与审核 subagent，组织交付、整合与 Plan 状态维护。
+description: 调度、完成一个 Plan 的开发流程循环；Use only when explicitly specified。
 metadata:
   harness-toolkit-type: workflow
 ---

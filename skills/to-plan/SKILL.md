@@ -1,6 +1,7 @@
 ---
 name: to-plan
 description: 基于当前工作目标和相关文档，选择 workbook、principle，创建或修订 Plan（工作计划）并完成规划检查；Use only when explicitly specified。
+disable-model-invocation: true
 metadata:
   harness-toolkit-type: workflow
 ---

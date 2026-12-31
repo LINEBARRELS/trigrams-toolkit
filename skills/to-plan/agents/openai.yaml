@@ -1,3 +1,5 @@
 interface:
   display_name: "To Plan"
   short_description: "按 workbook 与正式依据创建或修订可执行、可验收的跨领域计划"
+policy:
+  allow_implicit_invocation: false

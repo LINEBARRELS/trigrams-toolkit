@@ -2,6 +2,14 @@
 
 本页记录工具包版本，版本号以 `toolkit.json` 为准。CLI 版本以 `pyproject.toml` 为准，见 [CLI 更新记录](docs/cli-changelog.md)。
 
+## 0.9.6
+
+请先将 `trigrams-toolkit` 升级至 [CLI 0.9.4](docs/cli-changelog.md#094) 或更高版本，再更新 Skill。已有项目无需迁移登记数据。
+
+- [architect](skills/architect/SKILL.md) 按任务读取设计探索、DEVTECH、ARD 或 Implementation Spec 规范。需要登记或生成可视化报告时，再加载对应说明。
+- [登记核对](skills/architect/references/registry.md) 可在一次 `project-state find` 查询中重复传入 `--id`，批量核对多个实体。默认每页返回 20 条。
+- [to-plan](skills/to-plan/SKILL.md) 和 [execute-plan](skills/execute-plan/SKILL.md) 仅在用户明确指定时调用。
+
 ## 0.9.5
 
 - [architect](skills/architect/SKILL.md) 按文稿路径、名称、ID 或归属核对项目登记，减少全量列举。请先将 `trigrams-toolkit` 升级至 [CLI 0.9.3](docs/cli-changelog.md#093) 或更高版本，以使用 `project-state summary` 和 `project-state find`。
