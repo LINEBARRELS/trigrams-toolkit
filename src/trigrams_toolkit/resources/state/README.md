@@ -10,7 +10,7 @@ Project State 登记 Module、Feature 和正式文稿的身份、归属与额外
 | `register feature NAME [--module MODULE_ID] [--id ID]` | 新建或更新 Feature；新建时提供 Module，更新时可沿用归属 |
 | `register artifact PATH [--kind TYPE] [--module MODULE_ID] [--feature FEATURE_ID]...` | 读取文稿身份与标题，根据参数维护归属、文件头和索引 |
 | `summary` | 只返回 Module、Feature、Artifact 和额外关系的数量 |
-| `find [TEXT] [--id ID] [--path PATH] [--kind TYPE] [--module MODULE_ID] [--feature FEATURE_ID] [--limit N] [--offset N]` | 按至少一个条件查登记摘要，默认 5 条，最多 20 条 |
+| `find [TEXT] [--id ID]... [--path PATH] [--kind TYPE] [--module MODULE_ID] [--feature FEATURE_ID] [--limit N] [--offset N]` | 按至少一个条件查登记摘要，默认 20 条，最多 50 条 |
 | `locate ID` | 只返回目标的公共视图；Artifact 附加实际绝对路径 |
 | `list [--kind TYPE]` | 列出基础公共视图，不解析路径；可按 module、feature、artifact 或完整类型筛选 |
 | `related ID [--direction DIRECTION]` | 返回一跳邻居与关系；Artifact 邻居附加路径；方向默认为 both，也可选 incoming、outgoing |
@@ -36,7 +36,7 @@ project-state find --module module_inventory --kind feature
 project-state find --feature feature_slots --kind core:architecture-spec
 ```
 
-`find` 对名称、标题做忽略大小写的子串匹配，对 ID 子串区分大小写。多个条件同时生效。`data.total` 是全部匹配数，`items` 只含当前页。结果较多时可追加筛选条件，或将 `nextOffset` 传给下一次的 `--offset`。Artifact 仅显示关联 Feature 数量 `featureCount`，需要完整归属和路径时用 `locate`。
+`find` 对名称、标题做忽略大小写的子串匹配，对 ID 子串区分大小写。`--id` 可重复传入以按并集批量核验多个 ID，不同条件之间同时生效。`data.total` 是全部匹配数，`items` 只含当前页。结果较多时可追加筛选条件，或将 `nextOffset` 传给下一次的 `--offset`。Artifact 仅显示关联 Feature 数量 `featureCount`，需要完整归属和路径时用 `locate`。
 
 `find --path` 只核对指定文稿或清单声明的身份是否登记。无身份或未登记时返回零条。它不检查正文唯一性、归属一致性或清单成员。完整校验使用 `validate`。
 

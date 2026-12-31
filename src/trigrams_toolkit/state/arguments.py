@@ -7,6 +7,8 @@ from typing import Literal, Sequence
 from trigrams_toolkit.shared.errors import ProtocolError, require
 
 FIND_FILTERS = ("--id", "--path", "--kind", "--module", "--feature")
+DEFAULT_FIND_LIMIT = 20
+MAX_FIND_LIMIT = 50
 SPECIFIC = {
     "register module": ("--id",),
     "register feature": ("--id", "--module"), "register artifact": ("--kind", "--module", "--feature"),
@@ -48,7 +50,8 @@ def _validate_find(args: tuple[str, ...], options: dict[str, list[str]]) -> None
                 number = int(value)
             except ValueError as error:
                 raise ProtocolError("invalid_arguments", f"Integer too large for {flag}.") from error
-            require(flag != "--limit" or 1 <= number <= 20, "invalid_arguments", "--limit must be 1 to 20.")
+            require(flag != "--limit" or 1 <= number <= MAX_FIND_LIMIT, "invalid_arguments",
+                    f"--limit must be 1 to {MAX_FIND_LIMIT}.")
 
 
 def parse_arguments(argv: Sequence[str]) -> Invocation:
@@ -63,7 +66,7 @@ def parse_arguments(argv: Sequence[str]) -> Invocation:
             words.append(token)
             continue
         flag, equal, value = token.partition("=")
-        require(flag == "--feature" or flag not in options, "invalid_arguments", f"Duplicate option: {flag}")
+        require(flag in ("--feature", "--id") or flag not in options, "invalid_arguments", f"Duplicate option: {flag}")
         toggle = flag in ("--help", "-h", "--version", "-v", "--remove")
         if toggle:
             value = "true"
@@ -89,6 +92,7 @@ def parse_arguments(argv: Sequence[str]) -> Invocation:
     if name == "find":
         _validate_find(args, options)
         return Invocation(name, args, options)
+    require(len(options.get("--id", ())) <= 1, "invalid_arguments", "Duplicate option: --id")
     require(len(args) == ARITY[name], "invalid_arguments", f"Expected {ARITY[name]} argument(s) for {name}. Use --help.")
     require("--direction" not in options or options["--direction"][0] in ("both", "incoming", "outgoing"),
             "invalid_arguments", "direction must be both, incoming or outgoing.")

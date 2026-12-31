@@ -35,13 +35,13 @@ Artifact 无 Module 归属时省略 `moduleId`，无 Feature 归属时返回 `fe
 | 条件 | 匹配规则 |
 | --- | --- |
 | `TEXT` | 去掉首尾空白后非空，按名称或标题子串匹配（忽略大小写），也可匹配 ID 子串（区分大小写） |
-| `--id ID` | 精确匹配登记 ID，不验证正文可达性 |
+| `--id ID` | 精确匹配登记 ID，可重复传入（任一命中即可，自动去重），不验证正文可达性 |
 | `--path PATH` | 读取指定文稿的 `artifact-id` 或清单的 `id`，精确匹配索引。无身份或身份未登记时零命中。路径错误、读取与解析失败沿用现有错误信封。不检查重复正文、归属差异或清单成员 |
 | `--kind TYPE` | 与 `list --kind` 相同 |
 | `--module MODULE_ID` | `moduleId` 匹配的 Feature 与 Artifact |
 | `--feature FEATURE_ID` | `featureIds` 包含该 ID 的 Artifact。允许单独使用，只接受一个 Feature |
 
-`data.total` 是全部匹配数。`data.items` 沿用 `list` 的 ID 顺序和基础字段，Artifact 用 `featureCount` 代替 `featureIds`。`--limit` 默认 5，取值 1 到 20。`--offset` 默认 0，表示跳过的匹配数。仅有后续页时返回 `data.nextOffset`。无匹配或偏移超出范围时成功返回空数组。缺少条件或分页参数非法时返回 `invalid_arguments`。输出分别见 [cli.schema.json](cli.schema.json) 中的 `summaryResponse` 与 `findResponse`。
+`data.total` 是全部匹配数。`data.items` 沿用 `list` 的 ID 顺序和基础字段，Artifact 用 `featureCount` 代替 `featureIds`。`--limit` 默认 20，取值 1 到 50。`--offset` 默认 0，表示跳过的匹配数。仅有后续页时返回 `data.nextOffset`。无匹配或偏移超出范围时成功返回空数组。缺少条件或分页参数非法时返回 `invalid_arguments`。输出分别见 [cli.schema.json](cli.schema.json) 中的 `summaryResponse` 与 `findResponse`。
 
 ### 单实体定位
 
